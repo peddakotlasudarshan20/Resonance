@@ -3,7 +3,7 @@
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, ApiError, setIdTokenSource, setStaffToken, unwrap, type Me } from "./api/client";
+import { api, ApiError, wake, setIdTokenSource, setStaffToken, unwrap, type Me } from "./api/client";
 import { auth } from "./supabase";
 
 type Session = {
@@ -26,6 +26,7 @@ if (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY && typeof window !== "undefined")
 function Provider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const queries = useQueryClient();
+  useEffect(wake, []);
   useEffect(() => {
     const { data } = auth.onAuthStateChange((_event, session) => {
       const next = session?.user ?? null;

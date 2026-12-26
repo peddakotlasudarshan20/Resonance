@@ -102,7 +102,9 @@ public class ProfileReader {
         if (q != null && !q.isBlank()) {
             sql.append(" and (u.display_name ilike :q or p.headline ilike :q or (").append(skillsVisible).append("""
                     ) and exists (select 1 from user_skill us join skill s on s.id = us.skill_id
-                      where us.user_id = u.id and us.kind = 'OFFERS' and s.name ilike :q))""");
+                      where us.user_id = u.id and us.kind = 'OFFERS' and s.name ilike :q)
+                    or exists (select 1 from user_field uf join research_field f on f.id = uf.field_id where uf.user_id = u.id and f.name ilike :q)
+                    or exists (select 1 from user_subtopic ut join subtopic t on t.id = ut.subtopic_id where ut.user_id = u.id and t.name ilike :q))""");
             args.put("q", Page.contains(q));
         }
         if (field != null && !field.isBlank()) {

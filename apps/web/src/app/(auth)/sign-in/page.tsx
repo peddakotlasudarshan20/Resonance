@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { GoogleButton } from "@/components/google-button";
-import { Problem, TextField, useAction } from "@/components/ui";
+import { Loading, Problem, TextField, useAction } from "@/components/ui";
 import { must, readable } from "@/lib/auth-errors";
 import { safeNext } from "@/lib/next-path";
 import { nextStep, useSession } from "@/lib/session";
@@ -14,7 +14,7 @@ import { auth, GOOGLE, pending } from "@/lib/supabase";
 export default function SignIn() {
   const t = useTranslations("auth");
   const router = useRouter();
-  const { me, error: meError } = useSession();
+  const { user, me, error: meError } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { busy, error, run } = useAction();
@@ -36,6 +36,9 @@ export default function SignIn() {
   useEffect(() => {
     if (me) router.replace(nextStep(me) ?? safeNext(new URLSearchParams(location.search).get("next")));
   }, [me, router]);
+
+  // The password was right. What is left is fetching the account, which can take a moment when nobody has visited for a while.
+  if (user && !meError) return <Loading label={t("opening")} />;
 
   return (
     <>

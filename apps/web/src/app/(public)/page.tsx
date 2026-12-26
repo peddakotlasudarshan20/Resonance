@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import { useTranslations } from "next-intl";
+import { FieldExplorer } from "@/components/home/field-explorer";
 import { Matcher } from "@/components/home/matcher";
 import { Story } from "@/components/home/story";
 import { LogoMark } from "@/components/logo";
@@ -17,6 +18,7 @@ export default function Home() {
       <Matcher />
 
       <Story />
+      <FieldExplorer />
 
       <section className="overflow-x-clip bg-surface py-16 lg:py-24">
         <div className="wrap">

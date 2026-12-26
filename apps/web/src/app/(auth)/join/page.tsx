@@ -17,9 +17,11 @@ import { auth, GOOGLE, pending } from "@/lib/supabase";
 export default function Join() {
   const t = useTranslations("auth");
   const router = useRouter();
-  const { user, me, refresh, leave } = useSession();
+  const { user, me, error: meError, refresh, leave } = useSession();
   const [step, setStep] = useState<"about" | "sign-in" | "young">("about");
-  const [name, setName] = useState("");
+  const [typed, setName] = useState<string | null>(null);
+  // Google already told us the name; it stays editable.
+  const name = typed ?? (user?.user_metadata.full_name as string | undefined) ?? "";
   const [born, setBorn] = useState("");
   const [terms, setTerms] = useState(false);
   const [email, setEmail] = useState("");
@@ -53,7 +55,7 @@ export default function Join() {
     attempt(() => register(kept));
   });
 
-  if (user === undefined || me?.registered) return <Loading />;
+  if (user === undefined || me?.registered || (user && !me && !meError)) return <Loading label={user ? t("opening") : undefined} />;
 
   if (step === "young") {
     return (

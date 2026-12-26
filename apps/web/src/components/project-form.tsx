@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { Schemas } from "@/lib/api/client";
-import { useReference } from "@/lib/reference";
+import { groupedSkills, useReference } from "@/lib/reference";
 import { TermPicker } from "./term-picker";
 import { Loading, Problem, SelectField, TextArea, TextField, useAction } from "./ui";
 
@@ -25,7 +25,7 @@ export function ProjectForm({ start, action, onSave }: { start: ProjectInput; ac
       <TextArea label={t("problem")} hint={t("problem-hint")} maxLength={2000} value={form.problem} onChange={(x) => set({ problem: x.target.value })} />
       <TextArea label={t("description")} maxLength={6000} value={form.description} onChange={(x) => set({ description: x.target.value })} />
       <TextArea label={t("objective")} maxLength={2000} value={form.objective} onChange={(x) => set({ objective: x.target.value })} />
-      <TermPicker label={t("skills-needed")} options={reference.data.skills} value={form.skillIds} max={12} add={{ kind: "SKILL" }} onChange={(skillIds) => set({ skillIds })} />
+      <TermPicker label={t("skills-needed")} options={groupedSkills(reference.data, t("more-skills"))} value={form.skillIds} max={12} add={{ kind: "SKILL" }} onChange={(skillIds) => set({ skillIds })} />
       <SelectField label={t("who-sees")} hint={t("who-sees-hint")} value={form.visibility} onChange={(x) => set({ visibility: x.target.value })} options={[["MEMBERS", t("see-MEMBERS")], ["TEAM", t("see-TEAM")]]} />
       <Problem error={error} />
       <button className="btn btn-primary" disabled={busy}>{action}</button>

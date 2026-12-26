@@ -6,15 +6,16 @@ import { useId, useState } from "react";
 import { api, unwrap, type Schemas } from "@/lib/api/client";
 import { Problem, useAction } from "./ui";
 
-type Option = { id: string; name: string };
+type Option = { id: string; name: string; group?: string };
 type Props = {
   label: string; hint?: string; options: Option[]; value: string[]; max: number; onChange: (ids: string[]) => void;
   /** Lets a member add something that is missing. It works for them at once and is checked for everyone else. */
   add?: { kind: Schemas["TermInput"]["kind"]; fieldId?: string };
+  /** For very long lists, how many to show before anything is typed. Without it, everything is there to see. */
   shown?: number;
 };
 
-export function TermPicker({ label, hint, options, value, max, onChange, add, shown = 12 }: Props) {
+export function TermPicker({ label, hint, options, value, max, onChange, add, shown = Infinity }: Props) {
   const t = useTranslations("picker");
   const id = useId();
   const [q, setQ] = useState("");
@@ -22,7 +23,9 @@ export function TermPicker({ label, hint, options, value, max, onChange, add, sh
   const { busy, error, run } = useAction();
   const needle = q.trim().toLowerCase();
   const picked = options.filter((o) => value.includes(o.id));
-  const found = options.filter((o) => !value.includes(o.id) && o.name.toLowerCase().includes(needle));
+  const found = options.filter((o) => !value.includes(o.id) && (o.name.toLowerCase().includes(needle) || !!o.group?.toLowerCase().includes(needle)));
+  const list = found.slice(0, needle ? Math.max(shown, 60) : shown);
+  const groups = [...new Set(list.map((o) => o.group ?? ""))];
   const full = value.length >= max;
   const canAdd = add && needle.length > 1 && !options.some((o) => o.name.toLowerCase() === needle);
 
@@ -43,11 +46,22 @@ export function TermPicker({ label, hint, options, value, max, onChange, add, sh
         </ul>
       )}
       <input id={id} className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} autoComplete="off" maxLength={60}
-        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const first = found[0]; if (needle && first && !full) { onChange([...value, first.id]); setQ(""); } } }} />
-      <div className="mt-3 flex flex-wrap gap-2">
-        {full ? <p className="hint">{t("full", { max })}</p> : found.slice(0, needle ? 20 : shown).map((o) => (
-          <button key={o.id} type="button" className="chip" aria-pressed="false" onClick={() => { onChange([...value, o.id]); setQ(""); }}>{o.name}</button>
-        ))}
+        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const first = found[0]; if (needle && first && !full) { onChange([...value, (found.find((o) => o.name.toLowerCase().startsWith(needle)) ?? first).id]); setQ(""); } } }} />
+      {full ? <p className="hint mt-3">{t("full", { max })}</p> : list.length > 0 && (
+        <div className={`mt-3 grid gap-4 ${list.length > 24 ? "max-h-[24rem] overflow-y-auto overscroll-contain rounded-md border p-3" : ""}`}>
+          {groups.map((g) => (
+            <div key={g} role={g ? "group" : undefined} aria-label={g || undefined}>
+              {g && <p className="mb-2 text-[.92rem] font-semibold text-muted">{g}</p>}
+              <div className="flex flex-wrap gap-2">
+                {list.filter((o) => (o.group ?? "") === g).map((o) => (
+                  <button key={o.id} type="button" className="chip" aria-pressed="false" onClick={() => { onChange([...value, o.id]); setQ(""); }}>{o.name}</button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="mt-2 flex flex-wrap gap-2">
         {!full && canAdd && (
           <button type="button" className="chip border-dashed" disabled={busy} onClick={() => run(async () => {
             const term = await unwrap(api.POST("/api/v1/terms", { body: { kind: add.kind, fieldId: add.fieldId, name: q.trim() } }));

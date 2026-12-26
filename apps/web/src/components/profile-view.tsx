@@ -3,6 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { Schemas } from "@/lib/api/client";
 import { countryName, languageName } from "@/lib/countries";
+import { Photo } from "./photo";
 import { Signature } from "./member-card";
 
 export function ProfileView({ profile: p }: { profile: Schemas["ProfileView"] }) {
@@ -22,7 +23,7 @@ export function ProfileView({ profile: p }: { profile: Schemas["ProfileView"] })
   return (
     <article>
       <header className="flex flex-wrap items-start gap-5">
-        <Signature fields={p.fields} className="h-28 w-28" />
+        {p.photoUrl ? <Photo name={p.displayName} src={p.photoUrl} className="h-28 w-28" /> : <Signature fields={p.fields} className="h-28 w-28" />}
         <div className="min-w-0 grow basis-64">
           <h1 className="title break-words">{p.displayName}</h1>
           {p.headline && <p className="mt-1 text-[1.05rem]">{p.headline}</p>}

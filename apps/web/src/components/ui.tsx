@@ -52,14 +52,15 @@ export function TextArea({ label, hint, error, ...rest }: FieldProps & Component
   );
 }
 
-export function SelectField({ label, hint, error, options, ...rest }: Omit<FieldProps, "children"> & Omit<ComponentProps<"select">, "children"> & { options: readonly (readonly [value: string, label: string])[] }) {
+export function SelectField({ label, hint, error, options, ...rest }: Omit<FieldProps, "children"> & Omit<ComponentProps<"select">, "children"> & { options: readonly (readonly [value: string, label: string, group?: string])[] }) {
   const id = useId();
   return (
     <div>
       <label htmlFor={id} className="field-label">{label}</label>
       {hint && <p id={`${id}h`} className="hint mb-1.5">{hint}</p>}
       <select id={id} className="input" aria-invalid={!!error} aria-describedby={[hint && `${id}h`, error && `${id}e`].filter(Boolean).join(" ") || undefined} {...rest}>
-        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        {options.filter(([, , g]) => !g).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        {[...new Set(options.flatMap(([, , g]) => g ?? []))].map((g) => <optgroup key={g} label={g}>{options.filter((o) => o[2] === g).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</optgroup>)}
       </select>
       {error && <p id={`${id}e`} className="mt-1 text-danger">{error}</p>}
     </div>

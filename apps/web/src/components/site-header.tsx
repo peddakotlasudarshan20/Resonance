@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useRef } from "react";
 import { Logo } from "./logo";
 
-const LINKS = ["/how-it-works", "/explore/researchers", "/explore/projects", "/communities", "/companies", "/universities", "/opportunities"] as const;
+const LINKS = ["/how-it-works", "/fields", "/explore/researchers", "/explore/projects", "/communities", "/companies", "/universities", "/opportunities"] as const;
 
 export function SiteHeader() {
   const t = useTranslations("nav");
@@ -14,7 +14,7 @@ export function SiteHeader() {
   const menu = useRef<HTMLDialogElement>(null);
   const items = LINKS.map((href) => (
     <Link key={href} href={href} aria-current={path === href ? "page" : undefined} onClick={() => menu.current?.close()}
-      className="flex min-h-11 items-center rounded-full px-3 whitespace-nowrap text-[.95rem] font-medium min-[1340px]:px-1.5 min-[1440px]:px-2.5 text-muted hover:bg-raised hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink">
+      className="flex min-h-11 items-center rounded-full px-3 whitespace-nowrap text-[.95rem] font-medium min-[1340px]:px-1.5 min-[1500px]:px-2.5 text-muted hover:bg-raised hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink">
       {t(href.slice(1).replace("/", "-"))}
     </Link>
   ));
@@ -22,7 +22,7 @@ export function SiteHeader() {
     <header className="pointer-events-none sticky top-0 z-40 -mb-[84px] px-3 pt-3 sm:px-5">
       <div aria-hidden="true" className="read-bar" />
       <a href="#main" className="btn skip pointer-events-auto">{t("skip")}</a>
-      <div className="midnight float-bar pointer-events-auto mx-auto flex min-h-[60px] max-w-[1320px] items-center gap-2 pr-2.5 pl-5 sm:gap-3 sm:pl-7">
+      <div className="midnight float-bar pointer-events-auto mx-auto flex min-h-[60px] max-w-[82.5rem] items-center gap-2 pr-2.5 pl-5 sm:gap-3 sm:pl-7">
         <Link href="/" className="mr-auto shrink-0 flex min-h-11 items-center min-[1340px]:mr-3"><Logo /></Link>
         <nav aria-label={t("main")} className="mr-auto hidden min-[1340px]:flex">{items}</nav>
         <Link href="/sign-in" className="btn btn-quiet hidden px-3 whitespace-nowrap sm:inline-flex">{t("sign-in")}</Link>

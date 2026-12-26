@@ -1,0 +1,870 @@
+{
+ "fields": [
+  {
+   "slug": "physics",
+   "name": "Physics",
+   "mode": [
+    2,
+    3
+   ],
+   "topics": [
+    "Quantum physics",
+    "Nuclear physics",
+    "Particle physics",
+    "Astrophysics",
+    "Astronomy",
+    "Cosmology",
+    "Optics",
+    "Photonics and lasers",
+    "Thermodynamics",
+    "Classical mechanics",
+    "Electromagnetism",
+    "Relativity",
+    "Condensed matter physics",
+    "Plasma physics",
+    "Acoustics",
+    "Fluid dynamics",
+    "Statistical physics",
+    "Biophysics",
+    "Geophysics",
+    "Medical physics",
+    "Computational physics",
+    "Quantum computing hardware"
+   ]
+  },
+  {
+   "slug": "chemistry",
+   "name": "Chemistry",
+   "mode": [
+    1,
+    4
+   ],
+   "topics": [
+    "Organic chemistry",
+    "Inorganic chemistry",
+    "Physical chemistry",
+    "Analytical chemistry",
+    "Biochemistry",
+    "Polymer chemistry",
+    "Medicinal chemistry",
+    "Electrochemistry",
+    "Green chemistry",
+    "Computational chemistry",
+    "Industrial chemistry",
+    "Food chemistry",
+    "Environmental chemistry",
+    "Nuclear chemistry",
+    "Catalysis",
+    "Nanochemistry",
+    "Forensic chemistry"
+   ]
+  },
+  {
+   "slug": "mathematics",
+   "name": "Mathematics",
+   "mode": [
+    3,
+    4
+   ],
+   "topics": [
+    "Algebra",
+    "Calculus",
+    "Geometry",
+    "Topology",
+    "Number theory",
+    "Statistics",
+    "Probability",
+    "Applied mathematics",
+    "Differential equations",
+    "Linear algebra",
+    "Discrete mathematics",
+    "Graph theory",
+    "Optimisation",
+    "Numerical analysis",
+    "Mathematical logic",
+    "Cryptography mathematics",
+    "Game theory",
+    "Financial mathematics",
+    "Operations research",
+    "Mathematical biology"
+   ]
+  },
+  {
+   "slug": "electronics",
+   "name": "Electronics",
+   "mode": [
+    2,
+    5
+   ],
+   "topics": [
+    "Analogue electronics",
+    "Digital electronics",
+    "Communication systems",
+    "Embedded systems",
+    "Avionics",
+    "VLSI and chip design",
+    "Power electronics",
+    "Signal processing",
+    "Control systems",
+    "Robotics",
+    "Internet of Things",
+    "Sensors and instrumentation",
+    "Antennas and radio frequency",
+    "Semiconductor devices",
+    "Wearable electronics",
+    "Electric vehicles",
+    "Drones",
+    "Satellite systems",
+    "FPGA design",
+    "Photovoltaics",
+    "Biomedical electronics",
+    "Automotive electronics"
+   ]
+  },
+  {
+   "slug": "computer-science",
+   "name": "Computer Science",
+   "mode": [
+    1,
+    5
+   ],
+   "topics": [
+    "Artificial intelligence",
+    "Machine learning",
+    "Deep learning",
+    "Generative AI and large language models",
+    "Natural language processing",
+    "Computer vision",
+    "Data science",
+    "Data engineering",
+    "Big data",
+    "Software development",
+    "Web development",
+    "Front-end development",
+    "Back-end development",
+    "Full-stack development",
+    "Mobile app development",
+    "Game development",
+    "Cloud computing",
+    "AWS",
+    "Microsoft Azure",
+    "Google Cloud",
+    "DevOps",
+    "Site reliability engineering",
+    "Cybersecurity",
+    "Ethical hacking",
+    "Cryptography",
+    "Networking",
+    "Operating systems",
+    "Databases",
+    "Distributed systems",
+    "Algorithms and data structures",
+    "Programming languages and compilers",
+    "Blockchain",
+    "Internet of Things software",
+    "Robotics software",
+    "Augmented and virtual reality",
+    "Computer graphics",
+    "Human-computer interaction",
+    "UI and UX design",
+    "Quantum computing",
+    "Bioinformatics",
+    "High-performance computing",
+    "Software testing and quality",
+    "Open-source software",
+    "Embedded software"
+   ]
+  },
+  {
+   "slug": "biology",
+   "name": "Biology",
+   "mode": [
+    1,
+    3
+   ],
+   "topics": [
+    "Genetics",
+    "Genomics",
+    "Molecular biology",
+    "Cell biology",
+    "Microbiology",
+    "Biotechnology",
+    "Ecology",
+    "Zoology",
+    "Botany",
+    "Marine biology",
+    "Evolutionary biology",
+    "Neuroscience",
+    "Immunology",
+    "Virology",
+    "Physiology",
+    "Structural biology",
+    "Systems biology",
+    "Synthetic biology",
+    "Developmental biology",
+    "Entomology",
+    "Mycology",
+    "Conservation biology"
+   ]
+  },
+  {
+   "slug": "medicine",
+   "name": "Medicine",
+   "mode": [
+    3,
+    5
+   ],
+   "topics": [
+    "Medical technology",
+    "Biomedical research",
+    "Healthcare innovation",
+    "Biomedical engineering",
+    "Pharmacology",
+    "Pharmacy",
+    "Public health",
+    "Epidemiology",
+    "Oncology",
+    "Cardiology",
+    "Neurology",
+    "Paediatrics",
+    "Mental health and psychiatry",
+    "Surgery",
+    "Radiology and medical imaging",
+    "Dentistry",
+    "Nursing",
+    "Nutrition and dietetics",
+    "Physiotherapy",
+    "Ayurveda and traditional medicine",
+    "Digital health",
+    "Clinical trials",
+    "Infectious diseases",
+    "Women's health",
+    "Veterinary medicine"
+   ]
+  },
+  {
+   "slug": "agriculture",
+   "name": "Agriculture",
+   "mode": [
+    1,
+    2
+   ],
+   "topics": [
+    "Soil science",
+    "Crop technology",
+    "Agricultural engineering",
+    "Horticulture",
+    "Plant breeding",
+    "Plant pathology",
+    "Irrigation and water management",
+    "Precision farming",
+    "Organic farming",
+    "Animal husbandry",
+    "Dairy science",
+    "Fisheries and aquaculture",
+    "Food technology",
+    "Agribusiness",
+    "Forestry",
+    "Hydroponics",
+    "Agricultural robotics",
+    "Post-harvest technology"
+   ]
+  },
+  {
+   "slug": "environment",
+   "name": "Environment",
+   "mode": [
+    2,
+    4
+   ],
+   "topics": [
+    "Climate science",
+    "Renewable energy",
+    "Sustainability",
+    "Solar energy",
+    "Wind energy",
+    "Energy storage",
+    "Waste management",
+    "Water treatment",
+    "Air quality",
+    "Biodiversity",
+    "Oceanography",
+    "Geology",
+    "Meteorology",
+    "Hydrology",
+    "Environmental engineering",
+    "Carbon capture",
+    "Disaster management",
+    "Remote sensing and GIS",
+    "Circular economy",
+    "Environmental policy"
+   ]
+  },
+  {
+   "slug": "engineering",
+   "name": "Engineering",
+   "mode": [
+    1,
+    6
+   ],
+   "topics": [
+    "Mechanical engineering",
+    "Civil engineering",
+    "Structural engineering",
+    "Electrical engineering",
+    "Aerospace engineering",
+    "Automotive engineering",
+    "Chemical engineering",
+    "Industrial engineering",
+    "Manufacturing",
+    "Mechatronics",
+    "Materials engineering",
+    "Marine engineering",
+    "Mining engineering",
+    "Petroleum engineering",
+    "Nuclear engineering",
+    "Textile engineering",
+    "Transport engineering",
+    "Construction technology",
+    "Additive manufacturing",
+    "Thermal engineering",
+    "Architecture",
+    "Urban planning"
+   ]
+  },
+  {
+   "slug": "materials",
+   "name": "Materials and Nanotechnology",
+   "mode": [
+    2,
+    6
+   ],
+   "topics": [
+    "Nanomaterials",
+    "Metallurgy",
+    "Ceramics",
+    "Polymers",
+    "Composites",
+    "Biomaterials",
+    "Semiconductors",
+    "Superconductors",
+    "Battery materials",
+    "Thin films and coatings",
+    "Smart materials",
+    "Graphene and 2D materials",
+    "Corrosion"
+   ]
+  },
+  {
+   "slug": "business",
+   "name": "Business and Management",
+   "mode": [
+    3,
+    6
+   ],
+   "topics": [
+    "Entrepreneurship and startups",
+    "Marketing",
+    "Digital marketing",
+    "Finance",
+    "Accounting",
+    "Economics of business",
+    "Human resources",
+    "Operations management",
+    "Supply chain and logistics",
+    "Product management",
+    "Business analytics",
+    "Financial technology",
+    "International business",
+    "Innovation management",
+    "Social enterprise",
+    "E-commerce",
+    "Hospitality and tourism"
+   ]
+  },
+  {
+   "slug": "social-sciences",
+   "name": "Social Sciences",
+   "mode": [
+    4,
+    6
+   ],
+   "topics": [
+    "Psychology",
+    "Sociology",
+    "Anthropology",
+    "Political science",
+    "International relations",
+    "Geography",
+    "Development studies",
+    "Gender studies",
+    "Communication and media",
+    "Journalism",
+    "Linguistics",
+    "Demography",
+    "Archaeology",
+    "Criminology",
+    "Social work",
+    "Rural development"
+   ]
+  },
+  {
+   "slug": "education",
+   "name": "Education",
+   "mode": [
+    5,
+    6
+   ],
+   "topics": [
+    "Teaching methods",
+    "Educational technology",
+    "Curriculum design",
+    "Science education",
+    "Special education",
+    "Early childhood education",
+    "Higher education",
+    "Language learning",
+    "Assessment and evaluation",
+    "Vocational training",
+    "Online learning"
+   ]
+  },
+  {
+   "slug": "arts-design",
+   "name": "Arts, Design and Humanities",
+   "mode": [
+    1,
+    7
+   ],
+   "topics": [
+    "Graphic design",
+    "Product design",
+    "Industrial design",
+    "Fashion design",
+    "Interior design",
+    "Animation and visual effects",
+    "Film and photography",
+    "Music and sound",
+    "Fine arts",
+    "Literature",
+    "History",
+    "Philosophy",
+    "Languages and translation",
+    "Cultural heritage",
+    "Digital humanities",
+    "Game design"
+   ]
+  },
+  {
+   "slug": "law-policy",
+   "name": "Law and Public Policy",
+   "mode": [
+    2,
+    7
+   ],
+   "topics": [
+    "Constitutional law",
+    "Corporate law",
+    "Intellectual property",
+    "Technology and data law",
+    "Environmental law",
+    "Human rights",
+    "Public policy",
+    "Governance",
+    "Health policy",
+    "Science policy",
+    "Ethics of technology"
+   ]
+  },
+  {
+   "slug": "other",
+   "name": "Other",
+   "mode": [
+    4,
+    5
+   ],
+   "topics": [
+    "Economics",
+    "Social sciences",
+    "Humanities",
+    "Entrepreneurship",
+    "Industrial research",
+    "Sports science",
+    "Defence and security studies",
+    "Aviation",
+    "Space technology",
+    "Interdisciplinary research"
+   ]
+  }
+ ],
+ "skills": [
+  {
+   "group": "Programming languages",
+   "skills": [
+    "Programming",
+    "Python",
+    "Java",
+    "JavaScript",
+    "TypeScript",
+    "C",
+    "C++",
+    "C#",
+    "Go",
+    "Rust",
+    "Kotlin",
+    "Swift",
+    "PHP",
+    "Ruby",
+    "R",
+    "MATLAB",
+    "Scala",
+    "Dart",
+    "SQL",
+    "Bash and shell scripting",
+    "Assembly"
+   ]
+  },
+  {
+   "group": "Web development",
+   "skills": [
+    "Web development",
+    "HTML and CSS",
+    "React",
+    "Next.js",
+    "Angular",
+    "Vue.js",
+    "Svelte",
+    "Node.js",
+    "Express.js",
+    "Django",
+    "Flask",
+    "FastAPI",
+    "Spring Boot",
+    "Laravel",
+    "Ruby on Rails",
+    "ASP.NET",
+    "WordPress",
+    "Tailwind CSS",
+    "Three.js and WebGL",
+    "REST API design",
+    "GraphQL",
+    "Web accessibility",
+    "Front-end development",
+    "Back-end development",
+    "Full-stack development"
+   ]
+  },
+  {
+   "group": "Mobile and desktop apps",
+   "skills": [
+    "Android development",
+    "iOS development",
+    "Flutter",
+    "React Native",
+    "Desktop application development",
+    "Progressive web apps"
+   ]
+  },
+  {
+   "group": "Cloud and DevOps",
+   "skills": [
+    "AWS",
+    "Microsoft Azure",
+    "Google Cloud",
+    "DevOps",
+    "Docker",
+    "Kubernetes",
+    "Terraform",
+    "Ansible",
+    "Jenkins",
+    "GitHub Actions",
+    "CI/CD pipelines",
+    "Linux administration",
+    "Site reliability engineering",
+    "Monitoring and observability",
+    "Serverless computing",
+    "Cloud architecture",
+    "Cloud security",
+    "Nginx",
+    "Git and version control",
+    "System administration",
+    "Computer networking"
+   ]
+  },
+  {
+   "group": "Data and databases",
+   "skills": [
+    "Data analysis",
+    "Data science",
+    "Data engineering",
+    "Data visualisation",
+    "PostgreSQL",
+    "MySQL",
+    "MongoDB",
+    "Redis",
+    "Firebase",
+    "Supabase",
+    "Apache Spark",
+    "Apache Kafka",
+    "Hadoop",
+    "Power BI",
+    "Tableau",
+    "Microsoft Excel",
+    "Pandas and NumPy",
+    "Database design",
+    "Web scraping"
+   ]
+  },
+  {
+   "group": "AI and machine learning",
+   "skills": [
+    "Machine learning",
+    "Deep learning",
+    "Computer vision",
+    "Natural language processing",
+    "Generative AI",
+    "Large language models",
+    "Prompt engineering",
+    "PyTorch",
+    "TensorFlow",
+    "Scikit-learn",
+    "Reinforcement learning",
+    "MLOps",
+    "AI agents",
+    "Speech recognition",
+    "Recommendation systems"
+   ]
+  },
+  {
+   "group": "Cybersecurity",
+   "skills": [
+    "Cybersecurity",
+    "Ethical hacking",
+    "Penetration testing",
+    "Network security",
+    "Application security",
+    "Digital forensics",
+    "Incident response",
+    "Cryptography",
+    "Security auditing"
+   ]
+  },
+  {
+   "group": "Software practice",
+   "skills": [
+    "Software development",
+    "Software architecture",
+    "System design",
+    "Software testing",
+    "Test automation",
+    "Algorithms and data structures",
+    "Object-oriented design",
+    "Microservices",
+    "Agile and Scrum",
+    "Code review",
+    "Open-source contribution",
+    "Game development",
+    "Unity",
+    "Unreal Engine",
+    "Blockchain development",
+    "Smart contracts",
+    "AR and VR development",
+    "Quantum programming",
+    "Low-code development"
+   ]
+  },
+  {
+   "group": "Electronics and hardware",
+   "skills": [
+    "Hardware development",
+    "Circuit design",
+    "PCB design",
+    "Embedded programming",
+    "Arduino",
+    "Raspberry Pi",
+    "ESP32",
+    "Internet of Things",
+    "FPGA programming",
+    "VHDL and Verilog",
+    "VLSI design",
+    "Signal processing",
+    "Control systems",
+    "Robotics",
+    "ROS",
+    "Sensor integration",
+    "Power electronics",
+    "Soldering",
+    "Drone building",
+    "Radio-frequency design",
+    "PLC and industrial automation"
+   ]
+  },
+  {
+   "group": "Engineering and making",
+   "skills": [
+    "CAD and 3D modelling",
+    "AutoCAD",
+    "SolidWorks",
+    "Fusion 360",
+    "CATIA",
+    "Ansys",
+    "Finite element analysis",
+    "Computational fluid dynamics",
+    "3D printing",
+    "CNC machining",
+    "Mechanical fabrication",
+    "Welding",
+    "Structural analysis",
+    "Building information modelling",
+    "Geographic information systems",
+    "Prototyping",
+    "Quality control",
+    "Lean and Six Sigma"
+   ]
+  },
+  {
+   "group": "Research methods",
+   "skills": [
+    "Theoretical modelling",
+    "Mathematical modelling",
+    "Experimental design",
+    "Simulation",
+    "Statistics",
+    "Survey design",
+    "Field sampling",
+    "Literature review",
+    "Systematic review",
+    "Qualitative research",
+    "Reproducible research",
+    "Peer review",
+    "LaTeX",
+    "SPSS",
+    "Technical writing",
+    "Scientific writing",
+    "Grant writing",
+    "Patent writing",
+    "Scientific illustration",
+    "Research ethics"
+   ]
+  },
+  {
+   "group": "Laboratory",
+   "skills": [
+    "Laboratory techniques",
+    "Microscopy",
+    "Electron microscopy",
+    "Spectroscopy",
+    "Chromatography",
+    "Mass spectrometry",
+    "Nuclear magnetic resonance",
+    "X-ray diffraction",
+    "Chemical synthesis",
+    "Cell culture",
+    "PCR",
+    "DNA sequencing",
+    "CRISPR gene editing",
+    "Gel electrophoresis",
+    "Protein purification",
+    "Flow cytometry",
+    "Histology",
+    "Microbial culture",
+    "Clean-room work",
+    "Laboratory safety",
+    "Instrument calibration",
+    "Bioinformatics analysis",
+    "Molecular docking"
+   ]
+  },
+  {
+   "group": "Health and medicine",
+   "skills": [
+    "Clinical research",
+    "Clinical trial management",
+    "Patient care",
+    "Medical imaging",
+    "Epidemiology",
+    "Biostatistics",
+    "Pharmacology",
+    "Medical writing",
+    "Nutrition planning",
+    "Physiotherapy",
+    "Counselling",
+    "First aid",
+    "Ayurvedic practice",
+    "Medical device testing"
+   ]
+  },
+  {
+   "group": "Agriculture and environment",
+   "skills": [
+    "Crop management",
+    "Soil testing",
+    "Irrigation design",
+    "Plant breeding",
+    "Greenhouse management",
+    "Livestock care",
+    "Food processing",
+    "Water quality testing",
+    "Environmental impact assessment",
+    "Climate modelling",
+    "Remote sensing",
+    "Solar system installation",
+    "Waste management",
+    "Energy auditing",
+    "Biodiversity surveying"
+   ]
+  },
+  {
+   "group": "Design and media",
+   "skills": [
+    "UI design",
+    "UX research",
+    "Figma",
+    "Graphic design",
+    "Adobe Photoshop",
+    "Adobe Illustrator",
+    "Canva",
+    "Product design",
+    "Video editing",
+    "Animation",
+    "Blender",
+    "Photography",
+    "Sound design",
+    "Content writing",
+    "Copywriting",
+    "Storytelling"
+   ]
+  },
+  {
+   "group": "Business and people",
+   "skills": [
+    "Product development",
+    "Product management",
+    "Business planning",
+    "Project management",
+    "Market research",
+    "Digital marketing",
+    "Search engine optimisation",
+    "Social media management",
+    "Sales",
+    "Fundraising",
+    "Financial modelling",
+    "Accounting",
+    "Business analysis",
+    "Supply chain management",
+    "Operations management",
+    "Human resources",
+    "Legal advice",
+    "Intellectual property",
+    "Public speaking",
+    "Teaching and mentoring",
+    "Team leadership",
+    "Event organising",
+    "Community building",
+    "Negotiation",
+    "Translation",
+    "Customer support"
+   ]
+  }
+ ]
+}

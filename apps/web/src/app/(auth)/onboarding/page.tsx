@@ -8,7 +8,7 @@ import { TermPicker } from "@/components/term-picker";
 import { Loading, Problem, TextArea, useAction } from "@/components/ui";
 import { api, unwrap, type Me, type Schemas } from "@/lib/api/client";
 import { toInput } from "@/lib/profile-form";
-import { useReference } from "@/lib/reference";
+import { groupedSkills, topicsOf, useReference } from "@/lib/reference";
 import { safeNext } from "@/lib/next-path";
 import { useSession } from "@/lib/session";
 
@@ -36,6 +36,7 @@ function Questions({ me, reference }: { me: Me; reference: Schemas["Reference"] 
   useEffect(() => { heading.current?.focus(); }, [step]);
   const set = (part: Partial<typeof form>) => setForm((f) => ({ ...f, ...part }));
   const last = step === 3;
+  const skills = groupedSkills(reference, t("more-skills"));
   return (
     <form onSubmit={(e) => {
       e.preventDefault();
@@ -49,11 +50,12 @@ function Questions({ me, reference }: { me: Me; reference: Schemas["Reference"] 
       <div className="grid gap-6">
         {step === 0 && <>
           <TermPicker label={t("fields")} options={reference.fields} value={form.fieldIds} max={8} onChange={(fieldIds) => set({ fieldIds, subtopicIds: form.subtopicIds.filter((s) => fieldIds.includes(reference.subtopics.find((x) => x.id === s)?.fieldId ?? "")) })} add={{ kind: "FIELD" }} />
+          {form.fieldIds.length > 0 && <TermPicker label={t("topics")} hint={t("topics-hint")} options={topicsOf(reference, form.fieldIds)} value={form.subtopicIds} max={20} onChange={(subtopicIds) => set({ subtopicIds })} add={{ kind: "SUBTOPIC", fieldId: form.fieldIds[0] }} />}
           <TextArea label={t("curious")} hint={t("curious-hint")} maxLength={1000} value={form.curiosity} onChange={(e) => set({ curiosity: e.target.value })} />
         </>}
-        {step === 1 && <TermPicker label={t("skills")} options={reference.skills} value={form.skillIds} max={30} onChange={(skillIds) => set({ skillIds })} add={{ kind: "SKILL" }} />}
+        {step === 1 && <TermPicker label={t("skills")} options={skills} value={form.skillIds} max={30} onChange={(skillIds) => set({ skillIds })} add={{ kind: "SKILL" }} />}
         {step === 2 && <>
-          <TermPicker label={t("needs")} options={reference.skills} value={form.neededSkillIds} max={30} onChange={(neededSkillIds) => set({ neededSkillIds })} add={{ kind: "SKILL" }} />
+          <TermPicker label={t("needs")} options={skills} value={form.neededSkillIds} max={30} onChange={(neededSkillIds) => set({ neededSkillIds })} add={{ kind: "SKILL" }} />
           <TextArea label={t("help")} hint={t("help-hint")} maxLength={1000} value={form.helpNeeded} onChange={(e) => set({ helpNeeded: e.target.value })} />
         </>}
         {step === 3 && <IdentityPicker reference={reference} value={form.identities} onChange={(identities) => set({ identities })} />}

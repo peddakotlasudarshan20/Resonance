@@ -2317,8 +2317,9 @@
           },
           "photoUrl" : {
             "type" : "string",
-            "maxLength" : 500,
-            "minLength" : 0
+            "maxLength" : 80000,
+            "minLength" : 0,
+            "pattern" : "|https://\\S+|data:image/jpeg;base64,[A-Za-z0-9+/=]+"
           },
           "university" : {
             "type" : "string",
@@ -4050,6 +4051,9 @@
             "format" : "uuid"
           },
           "name" : {
+            "type" : "string"
+          },
+          "groupName" : {
             "type" : "string"
           }
         },

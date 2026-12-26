@@ -1,4 +1,15 @@
 {
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Resonance",
+        "supportEmail": "resonanceinnovation11@gmail.com",
+        "authorizedRedirectUris": [
+          "https://bstttmebroiewbhopgyh.supabase.co/auth/v1/callback"
+        ]
+      }
+    }
+  },
   "firestore": {
     "rules": "firestore.rules"
   },

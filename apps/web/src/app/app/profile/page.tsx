@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, type ReactNode } from "react";
 import { IdentityPicker } from "@/components/identity-picker";
+import { PhotoPicker } from "@/components/photo";
 import { TermPicker } from "@/components/term-picker";
 import { Check, Loading, Problem, SelectField, TextArea, TextField, useAction } from "@/components/ui";
 import { api, unwrap, type Me, type Schemas } from "@/lib/api/client";
 import { countries, languages } from "@/lib/countries";
 import { toInput, type ProfileInput } from "@/lib/profile-form";
-import { useReference } from "@/lib/reference";
+import { groupedSkills, topicsOf, useReference } from "@/lib/reference";
 import { useMe } from "@/lib/session";
 
 type SectionKey = keyof ProfileInput["sections"];
@@ -34,6 +35,7 @@ function Editor({ me, reference }: { me: Me; reference: Schemas["Reference"] }) 
   const lands = useMemo(() => countries(locale), [locale]);
   const tongues = useMemo(() => languages(locale).map(([id, name]) => ({ id, name })), [locale]);
   const e = error?.fields ?? {};
+  const skills = groupedSkills(reference, o("more-skills"));
 
   const section = (key: SectionKey, children: ReactNode) => (
     <section id={String(key).toLowerCase()} className="panel scroll-mt-6">
@@ -50,19 +52,18 @@ function Editor({ me, reference }: { me: Me; reference: Schemas["Reference"] }) 
       <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="title">{t("title")}</h1><Link href={`/app/people/${me.profile!.id}`} className="btn">{t("see-mine")}</Link></div>
       <section className="panel grid gap-5">
         <div className="flex items-center gap-4">
-          {form.photoUrl ? <img src={form.photoUrl} alt="" className="tilt h-20 w-20 shrink-0 rounded-full object-cover shadow-lg" /> : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-raised text-2xl font-semibold text-muted">{form.displayName.charAt(0).toUpperCase()}</div>}
-          <div className="w-full"><TextField label={t("photo")} hint={t("photo-hint")} type="url" value={form.photoUrl ?? ""} onChange={(x) => set({ photoUrl: x.target.value || undefined })} /></div>
+          <PhotoPicker name={form.displayName} value={form.photoUrl ?? undefined} onChange={(photoUrl) => set({ photoUrl })} />
         </div>
         <TextField label={t("name")} required maxLength={80} value={form.displayName} error={e.displayName} onChange={(x) => set({ displayName: x.target.value })} />
         <TextField label={t("headline")} hint={t("headline-hint")} maxLength={140} value={form.headline} error={e.headline} onChange={(x) => set({ headline: x.target.value })} />
         <TextField label={t("phone")} hint={t("phone-hint")} type="tel" maxLength={30} value={form.phone ?? ""} error={e.phone} onChange={(x) => set({ phone: x.target.value || undefined })} />
         <TermPicker label={o("fields")} options={reference.fields} value={form.fieldIds} max={8} add={{ kind: "FIELD" }} onChange={(fieldIds) => set({ fieldIds, subtopicIds: form.subtopicIds.filter((s) => fieldIds.includes(reference.subtopics.find((x) => x.id === s)?.fieldId ?? "")) })} />
-        {form.fieldIds.length > 0 && <TermPicker label={t("subtopics")} options={reference.subtopics.filter((s) => form.fieldIds.includes(s.fieldId))} value={form.subtopicIds} max={20} add={{ kind: "SUBTOPIC", fieldId: form.fieldIds[0] }} onChange={(subtopicIds) => set({ subtopicIds })} />}
+        {form.fieldIds.length > 0 && <TermPicker label={t("subtopics")} options={topicsOf(reference, form.fieldIds)} value={form.subtopicIds} max={20} add={{ kind: "SUBTOPIC", fieldId: form.fieldIds[0] }} onChange={(subtopicIds) => set({ subtopicIds })} />}
       </section>
       <section className="panel"><h2 className="heading">{t("roles")}</h2><p className="mt-1 mb-5 text-muted">{t("roles-hint")}</p><IdentityPicker reference={reference} value={form.identities} onChange={(identities) => set({ identities })} /></section>
       {section("SKILLS", <>
-        <TermPicker label={o("skills")} options={reference.skills} value={form.skillIds} max={30} add={{ kind: "SKILL" }} onChange={(skillIds) => set({ skillIds })} />
-        <TermPicker label={o("needs")} options={reference.skills} value={form.neededSkillIds} max={30} add={{ kind: "SKILL" }} onChange={(neededSkillIds) => set({ neededSkillIds })} />
+        <TermPicker label={o("skills")} options={skills} value={form.skillIds} max={30} add={{ kind: "SKILL" }} onChange={(skillIds) => set({ skillIds })} />
+        <TermPicker label={o("needs")} options={skills} value={form.neededSkillIds} max={30} add={{ kind: "SKILL" }} onChange={(neededSkillIds) => set({ neededSkillIds })} />
         <TextArea label={t("help")} maxLength={1000} value={form.helpNeeded} onChange={(x) => set({ helpNeeded: x.target.value })} />
       </>)}
       {section("ABOUT", <>

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import catalogue from "../content/en/topics.json";
 import en from "../../messages/en.json";
 import { isAdult } from "./age";
 import { toCsv } from "./csv";
@@ -20,9 +21,17 @@ describe("figures", () => {
     for (const { mode } of FIELDS) for (const x of [0.13, 0.5, 0.9]) { expect(displacement(mode, x, x)).toBeCloseTo(0); expect(displacement(mode, x, -x)).toBeCloseTo(0); }
   });
   it("uses the same numbers as the database", () => {
-    const sql = readFileSync(new URL("../../../../services/api/src/main/resources/db/migration/V2__reference_data.sql", import.meta.url), "utf8");
+    const sql = readFileSync(new URL("../../../../services/api/src/main/resources/db/migration/V6__full_catalogue.sql", import.meta.url), "utf8");
     for (const { slug, mode } of FIELDS) expect(sql).toMatch(new RegExp(`\\('${slug}', '[^']+', ${mode.n}, ${mode.m}\\)`));
   });
+});
+
+it("offers the same topics and skills as the database", () => {
+  const sql = readFileSync(new URL("../../../../services/api/src/main/resources/db/migration/V6__full_catalogue.sql", import.meta.url), "utf8");
+  const q = (s: string) => `'${s.replaceAll("'", "''")}'`;
+  for (const f of catalogue.fields) for (const topic of f.topics) expect(sql).toContain(`(${q(f.name)}, ${q(topic)})`);
+  for (const g of catalogue.skills) for (const skill of g.skills) expect(sql).toContain(`(${q(g.group)}, ${q(skill)})`);
+  expect(catalogue.fields.map((f) => f.slug)).toEqual(expect.arrayContaining(FIELDS.map((f) => f.slug)));
 });
 
 describe("age", () => {

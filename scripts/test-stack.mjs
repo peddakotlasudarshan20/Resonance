@@ -12,6 +12,7 @@ const must = (r, what) => { if (r.status !== 0) { console.error(`${what} failed.
 const config = JSON.parse(readFileSync(`${ROOT}/supabase/config.jsonc`, "utf8").replace(/^\s*\/\/.*$/gm, ""));
 Object.assign(config, { project_id: "resonance-test", api: { enabled: true, port: 54321, schemas: [] }, db: { port: 54322, major_version: 17 }, local_smtp: { enabled: true, port: 54324 } });
 for (const k of ["studio", "realtime", "storage", "edge_runtime", "analytics"]) config[k] = { enabled: false };
+delete config.auth.external; // Google cannot be reached from a test, and its secret stays out of it.
 Object.assign(config.auth, { site_url: TEST.web, additional_redirect_urls: [`${TEST.web}/**`], rate_limit: { email_sent: 10000, sign_in_sign_ups: 10000, token_refresh: 10000, token_verifications: 10000 } });
 Object.assign(config.auth.email, { max_frequency: "1s" });
 mkdirSync(`${TEST.folder}/supabase`, { recursive: true });

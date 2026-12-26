@@ -45,3 +45,11 @@ export async function unwrap<T>(call: Promise<Reply<T>>): Promise<T> {
   const p = (reply.error ?? {}) as { code?: string; detail?: string; fields?: Record<string, string> };
   throw new ApiError(reply.response.status, p.code ?? "UNKNOWN", p.detail ?? "Something went wrong. Please try again.", p.fields);
 }
+
+let woken = false;
+/** The server sleeps when nobody is here. Knocking as soon as someone arrives means it is up by the time they sign in. */
+export function wake() {
+  if (woken) return;
+  woken = true;
+  void api.GET("/api/v1/status").catch(() => { woken = false; });
+}

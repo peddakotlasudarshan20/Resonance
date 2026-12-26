@@ -39,7 +39,7 @@ public final class ProfileDtos {
             boolean openToMentoring,
             boolean discoverable,
             @NotNull @Pattern(regexp = "PUBLIC|MEMBERS|PRIVATE") String visibility,
-            @Size(max = 500, message = "That link is too long.") String photoUrl,
+            @Size(max = 80_000, message = "That photo is too large.") @Pattern(regexp = "|https://\\S+|data:image/jpeg;base64,[A-Za-z0-9+/=]+", message = "Choose a photo.") String photoUrl,
             @NotNull @Size(max = 200) String university,
             @Size(max = 30, message = "Use 30 characters or fewer.") @Pattern(regexp = "|\\+?[0-9 ()-]{5,30}", message = "Enter a valid phone number.") String phone,
             @NotNull @Size(max = 6, message = "Choose up to 6.") List<@NotNull String> identities,

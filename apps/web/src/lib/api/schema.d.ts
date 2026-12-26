@@ -1700,6 +1700,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+            groupName?: string;
         };
         Subtopic: {
             /** Format: uuid */
