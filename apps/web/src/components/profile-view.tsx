@@ -13,7 +13,7 @@ export function ProfileView({ profile: p }: { profile: Schemas["ProfileView"] })
   const month = (d: string) => format.dateTime(new Date(d), { month: "long", year: "numeric" });
   const parts: [string, string | undefined | null][] = [
     [t("curiosity"), p.about?.curiosity], [t("bio"), p.about?.bio], [t("learning"), p.goals?.learningGoals],
-    [t("education"), p.background?.education], [t("affiliation"), p.background?.affiliation], [t("experience"), p.background?.experience],
+    [t("university"), p.background?.university], [t("education"), p.background?.education], [t("affiliation"), p.background?.affiliation], [t("experience"), p.background?.experience],
     [t("country"), p.location?.country && countryName(p.location.country, locale)],
     [t("languages"), p.location?.languages.map((l) => languageName(l, locale)).join(", ")],
     [t("availability"), p.availability?.hours && t(`hours-${p.availability.hours}`)],

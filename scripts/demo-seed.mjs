@@ -35,6 +35,7 @@ class Person {
     await p.api("POST", "/accounts/register", { displayName: name, dateOfBirth: "1995-04-12", acceptTerms: true });
     await p.api("PUT", "/me/profile", {
       displayName: name, headline: "", bio: "", curiosity: "", helpNeeded: "", learningGoals: "", education: "", affiliation: "", experience: "", country: "IN", availability: "FEW_HOURS",
+      photoUrl: null, university: "", phone: null,
       openToMentoring: false, discoverable: true, visibility: "MEMBERS", languages: ["en", "te"], subtopicIds: [], fieldIds: [], skillIds: [], neededSkillIds: [], identities: [],
       sections: { ABOUT: "MEMBERS", BACKGROUND: "MEMBERS", SKILLS: "MEMBERS", GOALS: "MEMBERS", LOCATION: "MEMBERS", AVAILABILITY: "MEMBERS" }, ...profile,
     });

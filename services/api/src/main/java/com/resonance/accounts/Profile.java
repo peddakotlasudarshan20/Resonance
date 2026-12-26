@@ -22,6 +22,10 @@ public class Profile {
     private boolean openToMentoring;
     private boolean discoverable = true;
     private String visibility = "MEMBERS";
+    private String photoUrl;
+    private String university = "";
+    private String phone;
+    private boolean phoneVerified;
     private OffsetDateTime updatedAt;
     // A Long, so Spring Data can tell a new row from an existing one when the id is assigned.
     @Version private Long version;
@@ -47,6 +51,11 @@ public class Profile {
         openToMentoring = in.openToMentoring();
         discoverable = in.discoverable();
         visibility = in.visibility();
+        photoUrl = in.photoUrl();
+        university = in.university();
+        // A changed number stops counting as verified; there is no verification flow yet.
+        if (!java.util.Objects.equals(phone, in.phone())) phoneVerified = false;
+        phone = in.phone();
         updatedAt = now;
     }
 
@@ -64,4 +73,8 @@ public class Profile {
     public boolean openToMentoring() { return openToMentoring; }
     public boolean discoverable() { return discoverable; }
     public String visibility() { return visibility; }
+    public String photoUrl() { return photoUrl; }
+    public String university() { return university; }
+    public String phone() { return phone; }
+    public boolean phoneVerified() { return phoneVerified; }
 }

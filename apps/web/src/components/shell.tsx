@@ -16,12 +16,13 @@ const ICONS = {
   projects: "M9 3h6M10 3v6L4.500 18.500A1.700 1.700 0 0 0 6 21h12a1.700 1.700 0 0 0 1.500-2.500L14 9V3M7.500 15h9",
   messages: "M4 5h16v11H9l-5 4z",
   organisations: "M4 20V5l8-2v17M12 20V9l8 2v9M2 20h20M7.500 8v.01M7.500 12v.01M7.500 16v.01M16 14v.01M16 17v.01",
+  publications: "M6 2h9l5 5v15H6zM15 2v5h5M9 13h6M9 17h6M9 9h2",
   profile: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.500 3.500-7 8-7s8 2.500 8 7",
   settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM9 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z",
 } as const;
-const NAV = [["home", "/app"], ["people", "/app/people"], ["projects", "/app/projects"], ["messages", "/app/messages"], ["organisations", "/app/organisations"], ["profile", "/app/profile"], ["settings", "/app/settings"]] as const;
-/** Five fit on a phone; the other two sit at the top of the screen. */
-const TOP = ["organisations", "settings"] as const;
+const NAV = [["home", "/app"], ["people", "/app/people"], ["projects", "/app/projects"], ["messages", "/app/messages"], ["organisations", "/app/organisations"], ["publications", "/app/publications"], ["profile", "/app/profile"], ["settings", "/app/settings"]] as const;
+/** Five fit on a phone; the other three sit at the top of the screen. */
+const TOP = ["organisations", "publications", "settings"] as const;
 const BAR = NAV.filter(([k]) => !(TOP as readonly string[]).includes(k));
 
 function Icon({ name }: { name: keyof typeof ICONS }) {

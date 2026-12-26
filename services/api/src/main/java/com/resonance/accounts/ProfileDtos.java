@@ -39,6 +39,9 @@ public final class ProfileDtos {
             boolean openToMentoring,
             boolean discoverable,
             @NotNull @Pattern(regexp = "PUBLIC|MEMBERS|PRIVATE") String visibility,
+            @Size(max = 500, message = "That link is too long.") String photoUrl,
+            @NotNull @Size(max = 200) String university,
+            @Size(max = 30, message = "Use 30 characters or fewer.") @Pattern(regexp = "|\\+?[0-9 ()-]{5,30}", message = "Enter a valid phone number.") String phone,
             @NotNull @Size(max = 6, message = "Choose up to 6.") List<@NotNull String> identities,
             @NotNull @Size(max = 10, message = "Choose up to 10.") List<@NotNull @Pattern(regexp = "[a-z]{2,3}") String> languages,
             @NotNull @Size(max = 8, message = "Choose up to 8.") List<@NotNull UUID> fieldIds,
@@ -53,15 +56,32 @@ public final class ProfileDtos {
     public record Badge(String kind, OffsetDateTime checkedAt, String basis) {}
     public record Affiliation(String organisationSlug, String organisationName, String title, OffsetDateTime confirmedAt) {}
 
+    public record Publication(@NotNull UUID id, @NotNull String title, @NotNull String authors, @NotNull String venue, Integer year, String url) {}
+    public record Achievement(@NotNull UUID id, @NotNull String title, @NotNull String description, Integer year) {}
+
+    public record PublicationInput(
+            @NotBlank(message = "Enter a title.") @Size(max = 300) String title,
+            @NotNull @Size(max = 500) String authors,
+            @NotNull @Size(max = 300) String venue,
+            @jakarta.validation.constraints.Min(1900) @jakarta.validation.constraints.Max(2100) Integer year,
+            @Size(max = 500) String url) {}
+
+    public record AchievementInput(
+            @NotBlank(message = "Enter a title.") @Size(max = 200) String title,
+            @NotNull @Size(max = 1000) String description,
+            @jakarta.validation.constraints.Min(1900) @jakarta.validation.constraints.Max(2100) Integer year) {}
+
     /** A hidden section is absent from the response, not blank, so nothing leaks by mistake. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ProfileView(
-            @NotNull UUID id, @NotNull String displayName, @NotNull String headline,
+            @NotNull UUID id, @NotNull String displayName, @NotNull String headline, String photoUrl,
+            String phone, boolean phoneVerified,
             @NotNull List<Identity> identities, @NotNull List<FieldRef> fields, @NotNull List<Named> subtopics,
-            @NotNull List<Badge> badges, @NotNull List<Affiliation> affiliations, @NotNull OffsetDateTime joinedAt,
+            @NotNull List<Badge> badges, @NotNull List<Affiliation> affiliations,
+            @NotNull List<Publication> publications, @NotNull List<Achievement> achievements, @NotNull OffsetDateTime joinedAt,
             About about, Background background, Skills skills, Goals goals, Location location, Availability availability) {
         public record About(@NotNull String bio, @NotNull String curiosity) {}
-        public record Background(@NotNull String education, @NotNull String affiliation, @NotNull String experience) {}
+        public record Background(@NotNull String education, @NotNull String university, @NotNull String affiliation, @NotNull String experience) {}
         public record Skills(@NotNull List<Named> offers, @NotNull List<Named> needs, @NotNull String helpNeeded) {}
         public record Goals(@NotNull String learningGoals) {}
         public record Location(String country, @NotNull List<String> languages) {}

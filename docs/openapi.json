@@ -1244,6 +1244,53 @@
         }
       }
     },
+    "/api/v1/me/publications" : {
+      "get" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "publications",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Publication"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "addPublication",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PublicationInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Publication"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/appeals" : {
       "get" : {
         "tags" : [ "trust-controller" ],
@@ -1280,6 +1327,53 @@
         "responses" : {
           "201" : {
             "description" : "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/me/achievements" : {
+      "get" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "achievements",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Achievement"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "addAchievement",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AchievementInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Achievement"
+                }
+              }
+            }
           }
         }
       }
@@ -1979,6 +2073,46 @@
           }
         }
       }
+    },
+    "/api/v1/me/publications/{id}" : {
+      "delete" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "deletePublication",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/me/achievements/{id}" : {
+      "delete" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "deleteAchievement",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
     }
   },
   "components" : {
@@ -2181,6 +2315,22 @@
             "type" : "string",
             "pattern" : "PUBLIC|MEMBERS|PRIVATE"
           },
+          "photoUrl" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "university" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "phone" : {
+            "type" : "string",
+            "maxLength" : 30,
+            "minLength" : 0,
+            "pattern" : "|\\+?[0-9 ()-]{5,30}"
+          },
           "identities" : {
             "type" : "array",
             "items" : {
@@ -2242,7 +2392,7 @@
             }
           }
         },
-        "required" : [ "affiliation", "bio", "curiosity", "displayName", "education", "experience", "fieldIds", "headline", "helpNeeded", "identities", "languages", "learningGoals", "neededSkillIds", "sections", "skillIds", "subtopicIds", "visibility" ]
+        "required" : [ "affiliation", "bio", "curiosity", "displayName", "education", "experience", "fieldIds", "headline", "helpNeeded", "identities", "languages", "learningGoals", "neededSkillIds", "sections", "skillIds", "subtopicIds", "university", "visibility" ]
       },
       "About" : {
         "type" : "object",
@@ -2255,6 +2405,26 @@
           }
         },
         "required" : [ "bio", "curiosity" ]
+      },
+      "Achievement" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "description", "id", "title" ]
       },
       "Affiliation" : {
         "type" : "object",
@@ -2291,6 +2461,9 @@
           "education" : {
             "type" : "string"
           },
+          "university" : {
+            "type" : "string"
+          },
           "affiliation" : {
             "type" : "string"
           },
@@ -2298,7 +2471,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "affiliation", "education", "experience" ]
+        "required" : [ "affiliation", "education", "experience", "university" ]
       },
       "Badge" : {
         "type" : "object",
@@ -2528,6 +2701,15 @@
           "headline" : {
             "type" : "string"
           },
+          "photoUrl" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "phoneVerified" : {
+            "type" : "boolean"
+          },
           "identities" : {
             "type" : "array",
             "items" : {
@@ -2558,6 +2740,18 @@
               "$ref" : "#/components/schemas/Affiliation"
             }
           },
+          "publications" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Publication"
+            }
+          },
+          "achievements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Achievement"
+            }
+          },
           "joinedAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -2581,7 +2775,33 @@
             "$ref" : "#/components/schemas/Availability"
           }
         },
-        "required" : [ "affiliations", "badges", "displayName", "fields", "headline", "id", "identities", "joinedAt", "subtopics" ]
+        "required" : [ "achievements", "affiliations", "badges", "displayName", "fields", "headline", "id", "identities", "joinedAt", "publications", "subtopics" ]
+      },
+      "Publication" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "authors" : {
+            "type" : "string"
+          },
+          "venue" : {
+            "type" : "string"
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "authors", "id", "title", "venue" ]
       },
       "Skills" : {
         "type" : "object",
@@ -2959,6 +3179,38 @@
         },
         "required" : [ "kind", "note", "url" ]
       },
+      "PublicationInput" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "authors" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "venue" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2100,
+            "minimum" : 1900
+          },
+          "url" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "authors", "title", "venue" ]
+      },
       "AppealInput" : {
         "type" : "object",
         "properties" : {
@@ -2969,6 +3221,28 @@
           }
         },
         "required" : [ "message" ]
+      },
+      "AchievementInput" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2100,
+            "minimum" : 1900
+          }
+        },
+        "required" : [ "description", "title" ]
       },
       "Joined" : {
         "type" : "object",

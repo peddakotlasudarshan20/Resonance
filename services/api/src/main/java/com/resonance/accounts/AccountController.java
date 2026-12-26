@@ -18,12 +18,14 @@ public class AccountController {
     private final AccountService accounts;
     private final ProfileReader profiles;
     private final BlockService blocks;
+    private final PortfolioService portfolio;
     private final Access access;
 
-    public AccountController(AccountService accounts, ProfileReader profiles, BlockService blocks, Access access) {
+    public AccountController(AccountService accounts, ProfileReader profiles, BlockService blocks, PortfolioService portfolio, Access access) {
         this.accounts = accounts;
         this.profiles = profiles;
         this.blocks = blocks;
+        this.portfolio = portfolio;
         this.access = access;
     }
 
@@ -70,4 +72,24 @@ public class AccountController {
 
     @GetMapping("/members/{id}")
     public ProfileView member(@PathVariable UUID id) { return profiles.view(id, access.memberOrNull()); }
+
+    @GetMapping("/me/publications")
+    public List<Publication> publications() { return portfolio.publications(); }
+
+    @PostMapping("/me/publications")
+    public Publication addPublication(@Valid @RequestBody PublicationInput in) { return portfolio.addPublication(in); }
+
+    @DeleteMapping("/me/publications/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePublication(@PathVariable UUID id) { portfolio.deletePublication(id); }
+
+    @GetMapping("/me/achievements")
+    public List<Achievement> achievements() { return portfolio.achievements(); }
+
+    @PostMapping("/me/achievements")
+    public Achievement addAchievement(@Valid @RequestBody AchievementInput in) { return portfolio.addAchievement(in); }
+
+    @DeleteMapping("/me/achievements/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAchievement(@PathVariable UUID id) { portfolio.deleteAchievement(id); }
 }

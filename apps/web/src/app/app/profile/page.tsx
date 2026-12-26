@@ -49,8 +49,13 @@ function Editor({ me, reference }: { me: Me; reference: Schemas["Reference"] }) 
     <form className="grid gap-6" onSubmit={(x) => { x.preventDefault(); void run(async () => { queries.setQueriesData({ queryKey: ["me"] }, await unwrap(api.PUT("/api/v1/me/profile", { body: form }))); setSaved(true); }); }}>
       <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="title">{t("title")}</h1><Link href={`/app/people/${me.profile!.id}`} className="btn">{t("see-mine")}</Link></div>
       <section className="panel grid gap-5">
+        <div className="flex items-center gap-4">
+          {form.photoUrl ? <img src={form.photoUrl} alt="" className="tilt h-20 w-20 shrink-0 rounded-full object-cover shadow-lg" /> : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-raised text-2xl font-semibold text-muted">{form.displayName.charAt(0).toUpperCase()}</div>}
+          <div className="w-full"><TextField label={t("photo")} hint={t("photo-hint")} type="url" value={form.photoUrl ?? ""} onChange={(x) => set({ photoUrl: x.target.value || undefined })} /></div>
+        </div>
         <TextField label={t("name")} required maxLength={80} value={form.displayName} error={e.displayName} onChange={(x) => set({ displayName: x.target.value })} />
         <TextField label={t("headline")} hint={t("headline-hint")} maxLength={140} value={form.headline} error={e.headline} onChange={(x) => set({ headline: x.target.value })} />
+        <TextField label={t("phone")} hint={t("phone-hint")} type="tel" maxLength={30} value={form.phone ?? ""} error={e.phone} onChange={(x) => set({ phone: x.target.value || undefined })} />
         <TermPicker label={o("fields")} options={reference.fields} value={form.fieldIds} max={8} add={{ kind: "FIELD" }} onChange={(fieldIds) => set({ fieldIds, subtopicIds: form.subtopicIds.filter((s) => fieldIds.includes(reference.subtopics.find((x) => x.id === s)?.fieldId ?? "")) })} />
         {form.fieldIds.length > 0 && <TermPicker label={t("subtopics")} options={reference.subtopics.filter((s) => form.fieldIds.includes(s.fieldId))} value={form.subtopicIds} max={20} add={{ kind: "SUBTOPIC", fieldId: form.fieldIds[0] }} onChange={(subtopicIds) => set({ subtopicIds })} />}
       </section>
@@ -65,6 +70,7 @@ function Editor({ me, reference }: { me: Me; reference: Schemas["Reference"] }) 
         <TextArea label={t("bio")} maxLength={3000} value={form.bio} onChange={(x) => set({ bio: x.target.value })} />
       </>)}
       {section("BACKGROUND", <>
+        <TextField label={t("university")} maxLength={200} value={form.university} onChange={(x) => set({ university: x.target.value })} />
         <TextField label={t("education")} maxLength={500} value={form.education} onChange={(x) => set({ education: x.target.value })} />
         <TextField label={t("affiliation")} maxLength={200} value={form.affiliation} onChange={(x) => set({ affiliation: x.target.value })} />
         <TextArea label={t("experience")} maxLength={2000} value={form.experience} onChange={(x) => set({ experience: x.target.value })} />
@@ -78,6 +84,7 @@ function Editor({ me, reference }: { me: Me; reference: Schemas["Reference"] }) 
         <SelectField label={t("availability")} value={form.availability ?? ""} onChange={(x) => set({ availability: x.target.value || undefined })} options={[["", t("not-said")], ...(["FEW_HOURS", "HALF_DAY", "DAY", "MORE", "NOT_NOW"] as const).map((h) => [h, t(`hours-${h}`)] as const)]} />
         <Check label={t("mentoring")} checked={form.openToMentoring ?? false} onChange={(x) => set({ openToMentoring: x.target.checked })} />
       </>)}
+      <p className="panel lift flex flex-wrap items-center justify-between gap-3">{t("portfolio-hint")} <Link href="/app/publications" className="btn">{t("portfolio-link")}</Link></p>
       <section className="panel grid gap-5">
         <h2 className="heading">{t("whole")}</h2>
         <SelectField label={t("who-opens")} value={form.visibility} onChange={(x) => set({ visibility: x.target.value })} options={(["PUBLIC", "MEMBERS", "PRIVATE"] as const).map((v) => [v, t(`see-${v}`)] as const)} />

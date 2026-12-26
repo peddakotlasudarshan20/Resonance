@@ -53,7 +53,7 @@ public class ProfileReader {
             case CONNECTIONS -> connected;
             case PRIVATE -> false;
         };
-        return new ProfileView(id, user.displayName(), p.headline(), identities(id),
+        return new ProfileView(id, user.displayName(), p.headline(), p.photoUrl(), own ? p.phone() : null, own && p.phoneVerified(), identities(id),
                 db.sql("select f.id, f.slug, f.name, f.mode_n, f.mode_m from user_field uf join research_field f on f.id = uf.field_id where uf.user_id = ? order by f.name")
                         .param(id).query(FieldRef.class).list(),
                 db.sql("select s.id, s.name from user_subtopic us join subtopic s on s.id = us.subtopic_id where us.user_id = ? order by s.name")
@@ -64,9 +64,10 @@ public class ProfileReader {
                         from organisation_member m join organisation o on o.id = m.organisation_id
                         where m.user_id = ? and m.affiliation_confirmed_at is not null and o.verified_at is not null order by o.name""")
                         .param(id).query(Affiliation.class).list(),
+                publications(id), achievements(id),
                 user.createdAt(),
                 show.test(Section.ABOUT) ? new ProfileView.About(p.bio(), p.curiosity()) : null,
-                show.test(Section.BACKGROUND) ? new ProfileView.Background(p.education(), p.affiliation(), p.experience()) : null,
+                show.test(Section.BACKGROUND) ? new ProfileView.Background(p.education(), p.university(), p.affiliation(), p.experience()) : null,
                 show.test(Section.SKILLS) ? new ProfileView.Skills(skills(id, "OFFERS"), skills(id, "NEEDS"), p.helpNeeded()) : null,
                 show.test(Section.GOALS) ? new ProfileView.Goals(p.learningGoals()) : null,
                 show.test(Section.LOCATION) ? new ProfileView.Location(p.country(),
@@ -198,5 +199,15 @@ public class ProfileReader {
     private List<Named> skills(UUID id, String kind) {
         return db.sql("select s.id, s.name from user_skill us join skill s on s.id = us.skill_id where us.user_id = ? and us.kind = ? order by s.name")
                 .params(id, kind).query(Named.class).list();
+    }
+
+    List<Publication> publications(UUID id) {
+        return db.sql("select id, title, authors, venue, year, url from user_publication where user_id = ? order by coalesce(year, 0) desc, created_at desc")
+                .param(id).query(Publication.class).list();
+    }
+
+    List<Achievement> achievements(UUID id) {
+        return db.sql("select id, title, description, year from user_achievement where user_id = ? order by coalesce(year, 0) desc, created_at desc")
+                .param(id).query(Achievement.class).list();
     }
 }
