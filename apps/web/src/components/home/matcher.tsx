@@ -45,7 +45,7 @@ export function Matcher() {
             <path d="M58 104Q100 40 142 104" fill="none" stroke="#ffd27a" strokeWidth="1.6" />
             <circle cx="58" cy="104" r="6" fill="#5cc8f2" /><circle cx="142" cy="104" r="6" fill="#f58bb7" />
           </svg>
-          {show && <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "" : "opacity-0"}`}><NetworkScene pair={{ index: at, from: pair.from, to: pair.to }} visible={visible} onReady={onReady} /></div>}
+          {show && <div className={`absolute inset-[-7%] transition-opacity duration-700 ${ready ? "" : "opacity-0"}`}><NetworkScene pair={{ index: at, from: pair.from, to: pair.to }} visible={visible} onReady={onReady} /></div>}
         </div>
       </div>
     </section>

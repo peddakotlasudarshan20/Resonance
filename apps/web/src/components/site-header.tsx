@@ -14,14 +14,14 @@ export function SiteHeader() {
   const menu = useRef<HTMLDialogElement>(null);
   const items = LINKS.map((href) => (
     <Link key={href} href={href} aria-current={path === href ? "page" : undefined} onClick={() => menu.current?.close()}
-      className="flex min-h-11 items-center rounded-sm px-2 whitespace-nowrap text-[.95rem] text-muted hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-brass aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">
+      className="flex min-h-11 items-center rounded-sm px-2 whitespace-nowrap text-[.95rem] xl:px-1.5 2xl:px-2 text-muted hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-brass aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">
       {t(href.slice(1).replace("/", "-"))}
     </Link>
   ));
   return (
     <header className="midnight glass-bar sticky top-0 z-40 border-b">
       <a href="#main" className="btn skip">{t("skip")}</a>
-      <div className="wrap flex min-h-[72px] items-center gap-2 sm:gap-3">
+      <div className="wrap max-w-[1360px] flex min-h-[72px] items-center gap-2 sm:gap-3">
         <Link href="/" className="mr-auto shrink-0 flex min-h-11 items-center xl:mr-4"><Logo /></Link>
         <nav aria-label={t("main")} className="mr-auto hidden xl:flex">{items}</nav>
         <Link href="/sign-in" className="btn btn-quiet hidden whitespace-nowrap sm:inline-flex">{t("sign-in")}</Link>

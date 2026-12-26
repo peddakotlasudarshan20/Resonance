@@ -106,9 +106,10 @@ function Web({ pair, labels }: { pair: Pair; labels: Labels }) {
     for (const [mesh, label] of [[a, labels.from], [b, labels.to]] as const) {
       if (!mesh.current || !label.current) continue;
       mesh.current.getWorldPosition(sway.point).project(camera);
-      const half = label.current.offsetWidth / 2 + 4;
+      // The canvas reaches a little past its place on the page, so labels keep clear of its edges.
+      const half = label.current.offsetWidth / 2 + size.width * 0.065 + 4;
       const x = Math.min(size.width - half, Math.max(half, (sway.point.x * 0.5 + 0.5) * size.width));
-      label.current.style.transform = `translate(${x}px, ${(-sway.point.y * 0.5 + 0.5) * size.height + 26}px) translateX(-50%)`;
+      label.current.style.transform = `translate(${x}px, ${(-sway.point.y * 0.5 + 0.5) * size.height + (label === labels.from && size.width < 520 ? -66 : 26)}px) translateX(-50%)`;
     }
   });
 
@@ -131,7 +132,7 @@ export default function NetworkScene({ pair, visible, onReady }: { pair: Pair; v
   const label = "absolute top-0 left-0 rounded-md border bg-surface px-3 py-1 text-[.95rem] font-semibold whitespace-nowrap shadow-lg";
   return (
     <div aria-hidden="true" className="relative h-full w-full">
-      <Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.6]} camera={{ fov: 36, position: [0, 0, 6.1] }} gl={{ alpha: true, antialias: true }} onCreated={onReady} style={{ touchAction: "pan-y" }}>
+      <Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.6]} camera={{ fov: 36, position: [0, 0, 6.9] }} gl={{ alpha: true, antialias: true }} onCreated={onReady} style={{ touchAction: "pan-y" }}>
         <ambientLight intensity={0.9} />
         <directionalLight position={[-3, 4, 5]} intensity={2.2} color="#dfe9ff" />
         <mesh scale={1.16}><sphereGeometry args={[RADIUS, 48, 32]} /><shaderMaterial args={[GLOW]} side={THREE.BackSide} transparent depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>

@@ -10,7 +10,7 @@ function capable(): boolean {
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
   if ((nav.hardwareConcurrency ?? 8) <= 2 || (nav.deviceMemory ?? 8) <= 2 || nav.connection?.saveData) return (supported = false);
   try {
-    const gl = document.createElement("canvas").getContext("webgl2");
+    const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); // No graphics card: drawing on the processor would make the page itself lag.
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
     return (supported = gl !== null);
   } catch {
