@@ -1,0 +1,52 @@
+spring:
+  application.name: resonance-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/resonance}
+    username: ${DATABASE_USER:resonance}
+    password: ${DATABASE_PASSWORD:}
+    hikari:
+      # Neon pauses when idle, so the pool is allowed to drain completely.
+      minimum-idle: 0
+      maximum-pool-size: 8
+      idle-timeout: 60000
+      connection-timeout: 20000
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+    properties.hibernate.jdbc.time_zone: UTC
+  mvc.problemdetails.enabled: true
+  mail:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASSWORD:}
+    properties.mail.smtp: { auth: true, starttls.enable: true, connectiontimeout: 5000, timeout: 5000 }
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: native
+  shutdown: graceful
+  tomcat.max-http-form-post-size: 1MB
+
+management:
+  endpoints.web.exposure.include: health
+  endpoint.health.probes.enabled: true
+  health.mail.enabled: false
+
+springdoc.api-docs.enabled: ${API_DOCS_ENABLED:false}
+
+resonance:
+  # local | staging | production. Emulator tokens are refused unless this is "local".
+  environment: ${RESONANCE_ENV:local}
+  web-origin: ${WEB_ORIGIN:http://localhost:3000}
+  firebase-project-id: ${FIREBASE_PROJECT_ID:demo-resonance}
+  firebase-project-number: ${FIREBASE_PROJECT_NUMBER:}
+  auth-emulator-host: ${FIREBASE_AUTH_EMULATOR_HOST:}
+  # off | monitor | enforce
+  app-check: ${APP_CHECK_MODE:off}
+  # 32 random bytes, base64. Encrypts staff authenticator secrets.
+  mfa-key: ${MFA_ENCRYPTION_KEY:}
+  mail-from: ${MAIL_FROM:}
+  # One-time job: PROVISION_FOUNDER=true grants the owner role to FOUNDER_EMAIL, then exits.
+  founder-email: ${FOUNDER_EMAIL:}
+  provision-founder: ${PROVISION_FOUNDER:false}
