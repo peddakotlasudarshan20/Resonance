@@ -1,0 +1,21 @@
+node_modules/
+.next/
+out/
+build/
+.gradle/
+*.log
+.env
+.env.*
+!.env.example
+.demo-logins.local
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+.idea/
+.vscode/
+.DS_Store
+firebase/.emulator-data/
+service-account*.json
+# Written by `next dev` every time it runs
+apps/web/AGENTS.md

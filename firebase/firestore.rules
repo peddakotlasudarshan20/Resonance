@@ -1,0 +1,9 @@
+rules_version = '2';
+// Everything is closed. Chat (milestone 5) opens exactly the paths it needs, and nothing else.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

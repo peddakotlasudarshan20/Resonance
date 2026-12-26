@@ -1,0 +1,9 @@
+rules_version = '2';
+// Everything is closed. Files (milestone 7) are reached only through links the API signs after checking permissions.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}
