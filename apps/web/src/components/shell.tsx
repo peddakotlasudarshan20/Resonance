@@ -1,0 +1,84 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import { useSession } from "@/lib/session";
+import { Gate } from "./gate";
+import { Logo, LogoMark } from "./logo";
+
+const ICONS = {
+  home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z",
+  people: "M8.500 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.200M18 14.500c2.500.8 4 2.700 4 5.500",
+  organisations: "M4 20V5l8-2v17M12 20V9l8 2v9M2 20h20M7.500 8v.01M7.500 12v.01M7.500 16v.01M16 14v.01M16 17v.01",
+  profile: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.500 3.500-7 8-7s8 2.500 8 7",
+  settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM9 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z",
+} as const;
+const NAV = [["home", "/app"], ["people", "/app/people"], ["organisations", "/app/organisations"], ["profile", "/app/profile"], ["settings", "/app/settings"]] as const;
+
+function Icon({ name }: { name: keyof typeof ICONS }) {
+  return <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[name]} /></svg>;
+}
+
+/** Switches between your own space and the organisations you belong to. Same sign-in, different room. */
+function Switcher() {
+  const t = useTranslations("shell");
+  const { me } = useSession();
+  const router = useRouter();
+  const path = usePathname();
+  const current = me?.organisations.find((o) => path.startsWith(`/app/organisations/${o.slug}`))?.slug ?? "";
+  if (!me?.organisations.length) return null;
+  return (
+    <label className="flex min-w-0 items-center gap-2">
+      <span className="sr-only">{t("switch")}</span>
+      <select className="input max-w-full truncate" value={current} onChange={(e) => router.push(e.target.value ? `/app/organisations/${e.target.value}` : "/app")}>
+        <option value="">{t("personal", { name: me.profile?.displayName ?? "" })}</option>
+        {me.organisations.map((o) => <option key={o.slug} value={o.slug}>{o.name}</option>)}
+      </select>
+    </label>
+  );
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  const t = useTranslations("shell");
+  const { me, leave } = useSession();
+  const path = usePathname();
+  const active = (href: string) => (href === "/app" ? path === href : path.startsWith(href));
+  return (
+    <div className="lg:grid lg:min-h-dvh lg:grid-cols-[15.5rem_1fr]">
+      <a href="#main" className="btn skip">{t("skip")}</a>
+      <aside className="midnight sticky top-0 hidden h-dvh flex-col gap-6 p-5 lg:flex">
+        <Link href="/app" className="flex min-h-11 items-center"><Logo /></Link>
+        <Switcher />
+        <nav aria-label={t("main")}>
+          <ul className="grid gap-1">
+            {NAV.map(([k, href]) => (
+              <li key={k}><Link href={href} aria-current={active(href) ? "page" : undefined} className="flex min-h-11 items-center gap-3 rounded-md px-3 text-muted hover:bg-raised hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_3px_0_0_var(--brass)]"><Icon name={k} />{t(k)}</Link></li>
+            ))}
+          </ul>
+        </nav>
+        <div className="mt-auto grid gap-1">
+          {!!me?.staffRoles.length && <Link href="/staff" className="btn">{t("staff")}</Link>}
+          <Link href="/help" className="flex min-h-11 items-center px-3 text-muted hover:text-ink">{t("help")}</Link>
+          <button type="button" className="flex min-h-11 cursor-pointer items-center px-3 text-start text-muted hover:text-ink" onClick={() => void leave()}>{t("sign-out")}</button>
+        </div>
+      </aside>
+      <div className="min-w-0">
+        <header className="midnight flex min-h-16 items-center gap-3 px-4 py-2 lg:hidden">
+          <Link href="/app" aria-label={t("home")} className="grid h-11 w-11 shrink-0 place-items-center"><LogoMark className="h-9 w-9" /></Link>
+          <Switcher />
+          {!!me?.staffRoles.length && <Link href="/staff" className="btn ml-auto shrink-0">{t("staff-short")}</Link>}
+        </header>
+        <main id="main" tabIndex={-1} className="mx-auto max-w-[70rem] px-4 pt-7 pb-28 outline-none sm:px-8 lg:py-10"><Gate>{children}</Gate></main>
+      </div>
+      <nav aria-label={t("main")} className="midnight fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <ul className="grid grid-cols-5">
+          {NAV.map(([k, href]) => (
+            <li key={k} className="min-w-0"><Link href={href} aria-current={active(href) ? "page" : undefined} className="flex min-h-16 flex-col items-center justify-center gap-0.5 text-[.78rem] text-muted aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_3px_0_var(--brass)]"><Icon name={k} /><span className="max-w-full truncate px-0.5">{t(`${k}-short`)}</span></Link></li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  );
+}

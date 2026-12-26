@@ -1,0 +1,45 @@
+"use client";
+
+import { signInWithEmailAndPassword } from "firebase/auth";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { GoogleButton } from "@/components/google-button";
+import { Problem, TextField, useAction } from "@/components/ui";
+import { readable } from "@/lib/auth-errors";
+import { auth } from "@/lib/firebase";
+import { safeNext } from "@/lib/next-path";
+import { nextStep, useSession } from "@/lib/session";
+
+export default function SignIn() {
+  const t = useTranslations("auth");
+  const router = useRouter();
+  const { me, error: meError } = useSession();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const { busy, error, run } = useAction();
+  const attempt = (work: () => Promise<unknown>) => void run(() => work().catch((e) => { throw readable(e, t); }));
+
+  // One place decides where a signed-in person goes, however they got here.
+  useEffect(() => {
+    if (me) router.replace(nextStep(me) ?? safeNext(new URLSearchParams(location.search).get("next")));
+  }, [me, router]);
+
+  return (
+    <>
+      <h1 className="title">{t("sign-in-title")}</h1>
+      <p className="mt-2 mb-7 text-muted">{t("sign-in-lead")}</p>
+      <GoogleButton disabled={busy} run={attempt} />
+      <p className="my-5 text-center text-muted">{t("or-email")}</p>
+      <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); attempt(() => signInWithEmailAndPassword(auth, email.trim(), password)); }}>
+        <TextField label={t("email")} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <TextField label={t("password")} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Problem error={error ?? meError} />
+        <button className="btn btn-primary" disabled={busy}>{busy ? t("signing-in") : t("sign-in")}</button>
+      </form>
+      <p className="mt-5"><Link href="/reset-password" className="link inline-flex min-h-11 items-center">{t("forgot")}</Link></p>
+      <p>{t("new-here")} <Link href="/join" className="link inline-flex min-h-11 items-center">{t("join")}</Link></p>
+    </>
+  );
+}
