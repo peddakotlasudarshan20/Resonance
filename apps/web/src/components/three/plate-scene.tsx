@@ -15,7 +15,7 @@ const VERTEX = /* glsl */ `
   uniform vec4 uFrom, uTo;       // n1, m1, n2, m2 (n2 = m2 = 0 means one mode)
   uniform float uT, uSettle, uTime, uSize, uPush;
   uniform vec2 uPointer;
-  varying float vTone;
+  varying float vTone, vMix;
   const float PI = 3.14159265;
 
   vec3 wave(vec2 k, vec2 p) {    // value, d/dx, d/dy
@@ -56,20 +56,21 @@ const VERTEX = /* glsl */ `
     hop += push * 0.09 * seed.w;
     p = clamp(p, -0.99, 0.99);
     vTone = 0.72 + 0.5 * seed.w;
+    vMix = smoothstep(-0.55, 0.55, p.x + (seed.w - 0.5) * 0.7);
     vec4 view = modelViewMatrix * vec4(p.x, 0.006 + hop, p.y, 1.0);
     gl_Position = projectionMatrix * view;
     gl_PointSize = uSize * (0.75 + 0.6 * seed.w) / -view.z;
   }`;
 
 const FRAGMENT = /* glsl */ `
-  uniform vec3 uColour;
-  varying float vTone;
+  uniform vec3 uColour, uSecond;
+  varying float vTone, vMix;
   void main() {
     vec2 c = gl_PointCoord * 2.0 - 1.0;
     float r = dot(c, c);
     if (r > 1.0) discard;
     float light = 0.55 + 0.6 * max(0.0, dot(vec3(c.x, -c.y, sqrt(1.0 - r)), normalize(vec3(-0.45, 0.65, 0.6))));
-    gl_FragColor = vec4(uColour * light * vTone, 1.0);
+    gl_FragColor = vec4(mix(uColour, uSecond, vMix) * light * vTone, 1.0);
     #include <colorspace_fragment>
   }`;
 
@@ -89,9 +90,9 @@ function seeds(count: number): Float32Array {
   return out;
 }
 
-type PlateProps = { modes: readonly Mode[]; settle: number; grains: number; brass: string; position?: [number, number, number]; interactive: boolean };
+type PlateProps = { modes: readonly Mode[]; settle: number; grains: number; brass: string; second?: string; position?: [number, number, number]; interactive: boolean };
 
-function Plate({ modes, settle, grains, brass, position = [0, 0, 0], interactive }: PlateProps) {
+export function Plate({ modes, settle, grains, brass, second = brass, position = [0, 0, 0], interactive }: PlateProps) {
   const { invalidate, size } = useThree();
   const target = useRef(settle);
   const push = useRef(0);
@@ -108,7 +109,7 @@ function Plate({ modes, settle, grains, brass, position = [0, 0, 0], interactive
       fragmentShader: FRAGMENT,
       uniforms: {
         uFrom: { value: pack(modes) }, uTo: { value: pack(modes) }, uT: { value: 0 }, uSettle: { value: 0 }, uTime: { value: 0 },
-        uSize: { value: 10 }, uPush: { value: 0 }, uPointer: { value: new THREE.Vector2(9, 9) }, uColour: { value: new THREE.Color(brass) },
+        uSize: { value: 10 }, uPush: { value: 0 }, uPointer: { value: new THREE.Vector2(9, 9) }, uColour: { value: new THREE.Color(brass) }, uSecond: { value: new THREE.Color(second) },
       },
     });
     return { geometry, material };
@@ -117,7 +118,7 @@ function Plate({ modes, settle, grains, brass, position = [0, 0, 0], interactive
   }, [grains]);
 
   useEffect(() => () => { geometry.dispose(); material.dispose(); }, [geometry, material]);
-  useEffect(() => { material.uniforms.uColour!.value.set(brass); invalidate(); }, [brass, material, invalidate]);
+  useEffect(() => { material.uniforms.uColour!.value.set(brass); material.uniforms.uSecond!.value.set(second); invalidate(); }, [brass, second, material, invalidate]);
 
   /* Uniforms and the draw range are GPU state, not React state: they are meant to change every frame. */
   /* eslint-disable react-hooks/immutability */
@@ -174,7 +175,7 @@ function Plate({ modes, settle, grains, brass, position = [0, 0, 0], interactive
       {interactive && (
         <mesh
           rotation={[-Math.PI / 2, 0, 0]}
-          onPointerMove={(e) => { material.uniforms.uPointer!.value.set(e.point.x - position[0], e.point.z - position[2]); push.current = 1; invalidate(); }}
+          onPointerMove={(e) => { const at = e.eventObject.parent!.worldToLocal(e.point.clone()); material.uniforms.uPointer!.value.set(at.x, at.z); push.current = 1; invalidate(); }}
           onPointerOut={() => { push.current = 0; invalidate(); }}
         >
           <planeGeometry args={[2.05, 2.05]} />
@@ -185,7 +186,7 @@ function Plate({ modes, settle, grains, brass, position = [0, 0, 0], interactive
   );
 }
 
-function Studio({ wide }: { wide: boolean }) {
+export function Studio({ wide, reach = 1 }: { wide: boolean; reach?: number }) {
   const { gl, scene, camera, size, invalidate } = useThree();
   useEffect(() => {
     const maker = new THREE.PMREMGenerator(gl);
@@ -198,11 +199,11 @@ function Studio({ wide }: { wide: boolean }) {
     return () => { room.dispose(); maker.dispose(); };
   }, [gl, scene, invalidate]);
   useEffect(() => {
-    const fit = Math.max(1, (wide ? 2 : 1.12) / (size.width / size.height));
+    const fit = reach * Math.max(1, (wide ? 2 : 1.12) / (size.width / size.height));
     camera.position.set(wide ? 0 : -0.55 * fit, 2.35 * fit, 2.15 * fit);
     camera.lookAt(0, -0.08, 0);
     invalidate();
-  }, [camera, size, wide, invalidate]);
+  }, [camera, size, wide, reach, invalidate]);
   return (
     <>
       <directionalLight position={[-3, 4, 1.5]} intensity={1.7} color="#dfe9ff" />

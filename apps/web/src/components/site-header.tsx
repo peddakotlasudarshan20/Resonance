@@ -19,7 +19,7 @@ export function SiteHeader() {
     </Link>
   ));
   return (
-    <header className="midnight border-b">
+    <header className="midnight glass-bar sticky top-0 z-40 border-b">
       <a href="#main" className="btn skip">{t("skip")}</a>
       <div className="wrap flex min-h-[72px] items-center gap-2 sm:gap-3">
         <Link href="/" className="mr-auto shrink-0 flex min-h-11 items-center xl:mr-4"><Logo /></Link>

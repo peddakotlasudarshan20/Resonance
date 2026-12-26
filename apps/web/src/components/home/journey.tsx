@@ -18,7 +18,7 @@ export function Journey() {
   const step = JOURNEY[at]!;
   return (
     <div className="grid gap-x-12 lg:grid-cols-[1.25fr_1fr]">
-      <div className="sticky top-0 z-10 self-start overflow-x-clip max-lg:-mx-[clamp(1.1rem,4vw,2.5rem)] max-lg:bg-ground lg:top-[12vh]">
+      <div className="sticky top-[73px] z-10 self-start overflow-x-clip max-lg:-mx-[clamp(1.1rem,4vw,2.5rem)] max-lg:bg-ground lg:top-[12vh]">
         <PlateStage modes={JOURNEY_MODES} settle={step.settle} twin={step.twin} className="aspect-[2/1] max-h-[46vh] w-full lg:aspect-[1.35/1] lg:max-h-[70vh]" />
       </div>
       <ol>

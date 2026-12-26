@@ -35,7 +35,7 @@ function WhoCanHelp({ me }: { me: Me }) {
   const t = useTranslations("dashboard");
   const format = useFormatter();
   const needs = me.profile!.skills?.needs.slice(0, 3) ?? [];
-  const found = useQueries({ queries: needs.map((s) => ({ queryKey: ["members", "", "", s.name, 0], queryFn: () => unwrap(api.GET("/api/v1/members", { params: { query: { skill: s.name, page: 0 } } })) })) });
+  const found = useQueries({ queries: needs.map((s) => ({ queryKey: ["members", "", "", s.name, 0], refetchInterval: 15_000, queryFn: () => unwrap(api.GET("/api/v1/members", { params: { query: { skill: s.name, page: 0 } } })) })) });
   if (!needs.length) return <Empty title={t("no-needs")}><Link className="link" href="/app/profile">{t("add-needs")}</Link></Empty>;
   if (found.some((f) => f.isPending)) return <Loading />;
   const failed = found.find((f) => f.error);
@@ -49,7 +49,7 @@ function WhoCanHelp({ me }: { me: Me }) {
   if (!people.size) return <Empty title={t("nobody-yet")}>{t("nobody-yet-text", { skills: format.list(needs.map((n) => n.name!)) })}</Empty>;
   const best = [...people.values()].sort((a, b) => b.skills.length - a.skills.length).slice(0, 6);
   return (
-    <ul className="grid gap-x-4 gap-y-6 xl:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-x-4 gap-y-6 xl:grid-cols-2">
       {best.map(({ member, skills }) => (
         <li key={member.id} className="grid grid-rows-[auto_1fr] gap-2"><p className="text-muted">{t("because", { skills: format.list(skills), name: member.displayName, count: skills.length })}</p><MemberCard member={member} href={`/app/people/${member.id}`} /></li>
       ))}

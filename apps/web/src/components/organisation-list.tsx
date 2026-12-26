@@ -15,7 +15,7 @@ export function OrganisationList({ category, empty }: { category: string; empty:
   const [q, setQ] = useState("");
   const [page, setPage] = useState(0);
   useEffect(() => { const timer = setTimeout(() => { setQ(typed); setPage(0); }, 300); return () => clearTimeout(timer); }, [typed]);
-  const list = useQuery({ queryKey: ["organisations", category, q, page], queryFn: () => unwrap(api.GET("/api/v1/organisations", { params: { query: { category, q: q || undefined, page } } })) });
+  const list = useQuery({ queryKey: ["organisations", category, q, page], refetchInterval: 15_000, queryFn: () => unwrap(api.GET("/api/v1/organisations", { params: { query: { category, q: q || undefined, page } } })) });
   return (
     <>
       <div className="max-w-md"><TextField label={t("search")} type="search" maxLength={100} value={typed} onChange={(e) => setTyped(e.target.value)} /></div>

@@ -22,7 +22,7 @@ function Tabs() {
   const t = useTranslations("staff");
   const me = useMe();
   const path = usePathname();
-  const queues = useQuery({ queryKey: ["staff", "queues"], queryFn: () => unwrap(api.GET("/api/v1/staff/queues")) });
+  const queues = useQuery({ queryKey: ["staff", "queues"], refetchInterval: 15_000, queryFn: () => unwrap(api.GET("/api/v1/staff/queues")) });
   const count = (k: string) => queues.data?.[k as keyof typeof queues.data] ?? 0;
   return (
     <nav aria-label={t("area")} className="mb-8 border-b">

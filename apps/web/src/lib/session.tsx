@@ -33,7 +33,7 @@ function Provider({ children }: { children: ReactNode }) {
     });
   }), [queries]);
 
-  const me = useQuery({ queryKey: ["me", user?.uid], enabled: !!user, queryFn: () => unwrap(api.GET("/api/v1/me")) });
+  const me = useQuery({ queryKey: ["me", user?.uid], enabled: !!user, refetchInterval: 10_000, queryFn: () => unwrap(api.GET("/api/v1/me")) });
 
   const refresh = useCallback(async () => {
     // A confirmed email reaches the API inside a new token.
@@ -50,7 +50,7 @@ function Provider({ children }: { children: ReactNode }) {
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [client] = useState(() => new QueryClient({
-    defaultOptions: { queries: { staleTime: 30_000, retry: (n, e) => n < 2 && (!(e instanceof ApiError) || e.status === 0 || e.status >= 500) } },
+    defaultOptions: { queries: { staleTime: 5_000, refetchOnWindowFocus: true, refetchOnReconnect: true, retry: (n, e) => n < 2 && (!(e instanceof ApiError) || e.status === 0 || e.status >= 500) } },
   }));
   return <QueryClientProvider client={client}><Provider>{children}</Provider></QueryClientProvider>;
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { InstallApp } from "./install-app";
 import { Logo } from "./logo";
 import { ThemeSwitch } from "./theme-switch";
 
@@ -39,6 +40,7 @@ export function SiteFooter() {
         ))}
         <div className="grid content-start gap-6">
           <ThemeSwitch />
+          <InstallApp />
           <div><p className="field-label">{t("language")}</p><p className="text-muted">{t("language-now")}</p></div>
         </div>
       </div>

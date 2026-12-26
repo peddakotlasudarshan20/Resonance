@@ -54,7 +54,7 @@ function Members({ org }: { org: Org }) {
   const [title, setTitle] = useState("");
   const changed = useMembersChanged(org.slug);
   const { busy, error, run, setError } = useAction();
-  const members = useQuery({ queryKey: ["org-members", org.slug, page], queryFn: () => unwrap(api.GET("/api/v1/organisations/{slug}/members", { params: { path: { slug: org.slug }, query: { page } } })) });
+  const members = useQuery({ queryKey: ["org-members", org.slug, page], refetchInterval: 15_000, queryFn: () => unwrap(api.GET("/api/v1/organisations/{slug}/members", { params: { path: { slug: org.slug }, query: { page } } })) });
   const mine = org.myRole!;
   const act = (work: () => Promise<unknown>) => run(async () => { await work(); await changed(); setEditing(null); });
   const at = editing && { params: { path: { slug: org.slug, userId: editing.userId } } };
@@ -107,7 +107,7 @@ function Invite({ org }: { org: Org }) {
   const [sent, setSent] = useState<Schemas["Invited"] | null>(null);
   const changed = useMembersChanged(org.slug);
   const { busy, error, run } = useAction();
-  const open = useQuery({ queryKey: ["org-invitations", org.slug], queryFn: () => unwrap(api.GET("/api/v1/organisations/{slug}/invitations", { params: { path: { slug: org.slug } } })) });
+  const open = useQuery({ queryKey: ["org-invitations", org.slug], refetchInterval: 15_000, queryFn: () => unwrap(api.GET("/api/v1/organisations/{slug}/invitations", { params: { path: { slug: org.slug } } })) });
   return (
     <section className="panel">
       <h2 className="heading">{t("invite")}</h2>

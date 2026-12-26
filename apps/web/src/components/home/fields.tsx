@@ -26,7 +26,7 @@ export function FieldNeeds() {
           ))}
         </div>
       </fieldset>
-      <div className="panel grid items-center gap-8 md:grid-cols-[1fr_minmax(0,20rem)]" aria-live="polite">
+      <div className="panel lift grid items-center gap-8 md:grid-cols-[1fr_minmax(0,20rem)]" aria-live="polite">
         <div>
           <h3 className="title" style={{ color: fieldColour(field) }}>{text.name}</h3>
           <dl className="mt-4 grid gap-4 text-[1.1rem]">

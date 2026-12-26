@@ -21,7 +21,7 @@ export function PeopleSearch({ base }: { base: string }) {
   useEffect(() => { const p = new URLSearchParams(location.search); setField(p.get("field") ?? ""); setSkill(p.get("skill") ?? ""); }, []);
   useEffect(() => { const timer = setTimeout(() => { setQ(typed); setPage(0); }, 300); return () => clearTimeout(timer); }, [typed]);
   const people = useQuery({
-    queryKey: ["members", q, field, skill, page], placeholderData: keepPreviousData,
+    queryKey: ["members", q, field, skill, page], refetchInterval: 15_000, placeholderData: keepPreviousData,
     queryFn: () => unwrap(api.GET("/api/v1/members", { params: { query: { q: q || undefined, field: field || undefined, skill: skill || undefined, page } } })),
   });
   const filtered = !!(q || field || skill);
@@ -32,12 +32,12 @@ export function PeopleSearch({ base }: { base: string }) {
         <SelectField label={t("field")} value={field} onChange={(e) => { setField(e.target.value); setPage(0); }} options={[["", t("any-field")], ...(reference.data?.fields ?? []).map((f) => [f.slug, f.name] as const)]} />
         <SelectField label={t("skill")} value={skill} onChange={(e) => { setSkill(e.target.value); setPage(0); }} options={[["", t("any-skill")], ...(reference.data?.skills ?? []).map((s) => [s.name, s.name] as const)]} />
       </form>
-      <div className="mt-8" aria-live="polite" aria-busy={people.isFetching}>
+      <div className="mt-8" aria-live="polite" aria-busy={people.isPlaceholderData}>
         {people.error ? <Problem error={people.error} retry={() => void people.refetch()} /> : !people.data ? <Loading /> : people.data.items!.length === 0 ? (
           <Empty title={filtered ? t("none-match") : t("none")}>{filtered ? t("none-match-text") : t("none-text")}</Empty>
         ) : (
           <>
-            <ul className="grid gap-4 md:grid-cols-2">{people.data.items!.map((m) => <li key={m.id}><MemberCard member={m} href={`${base}/${m.id}`} /></li>)}</ul>
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">{people.data.items!.map((m) => <li key={m.id}><MemberCard member={m} href={`${base}/${m.id}`} /></li>)}</ul>
             <Pager page={page} hasMore={!!people.data.hasMore} onPage={setPage} />
           </>
         )}

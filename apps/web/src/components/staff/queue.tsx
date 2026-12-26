@@ -19,7 +19,7 @@ export function Queue<T extends Item>({ name, load, render, decide }: Props<T>) 
   const queries = useQueryClient();
   const [page, setPage] = useState(0);
   const [asking, setAsking] = useState<{ id: string; approve: boolean } | null>(null);
-  const q = useQuery({ queryKey: ["staff", name, page], queryFn: () => load(page) });
+  const q = useQuery({ queryKey: ["staff", name, page], refetchInterval: 15_000, queryFn: () => load(page) });
   return (
     <>
       <h1 className="title mb-2">{t(name)}</h1>

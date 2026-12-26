@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import type { Schemas } from "@/lib/api/client";
 import { fieldColour } from "@/lib/fields";
 import { Figure } from "./figure";
+import { Tilt } from "./tilt";
 
 type FieldRef = Schemas["FieldRef"];
 
@@ -19,9 +20,9 @@ export function Signature({ fields, className }: { fields: FieldRef[]; className
 export function MemberCard({ member, href }: { member: Schemas["MemberCard"]; href?: string }) {
   const t = useTranslations("people");
   return (
-    <article className="panel flex h-full gap-4">
+    <article className="h-full"><Tilt className="panel lift flex h-full gap-4">
       <Signature fields={member.fields} />
-      <div className="min-w-0 grow">
+      <div className="min-w-0 grow wrap-anywhere">
         <h3 className="heading break-words">{href ? <Link href={href} className="hover:underline">{member.displayName}</Link> : member.displayName}</h3>
         {member.headline && <p className="break-words">{member.headline}</p>}
         {member.identities.length > 0 && <p className="text-muted">{member.identities.join(", ")}</p>}
@@ -32,6 +33,6 @@ export function MemberCard({ member, href }: { member: Schemas["MemberCard"]; hr
         </dl>
         {member.badges.length > 0 && <p className="mt-2 text-good">{member.badges.map((b) => t(`badge-${b}`)).join(" · ")}</p>}
       </div>
-    </article>
+    </Tilt></article>
   );
 }
