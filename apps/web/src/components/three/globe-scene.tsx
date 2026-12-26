@@ -3,6 +3,7 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
+import { useWarm } from "./use-3d";
 import land from "@/components/land.json";
 import { ROUTES, toSphere } from "./globe-data";
 
@@ -26,7 +27,7 @@ function Earth({ ink, brass }: { ink: string; brass: string }) {
   return (
     <group rotation={[0.32, 0, 0]}>
       <group ref={group} rotation={[0, -2.45, 0]}>
-        <mesh><sphereGeometry args={[1, 64, 48]} /><meshStandardMaterial color="#101b30" metalness={0.5} roughness={0.55} /></mesh>
+        <mesh><sphereGeometry args={[1, 64, 48]} /><meshStandardMaterial color="#0b3127" metalness={0.5} roughness={0.55} /></mesh>
         <points geometry={dots}><pointsMaterial color={ink} size={0.017} /></points>
         {arcs.map((g, i) => <mesh key={i} geometry={g}><meshBasicMaterial color={brass} /></mesh>)}
         <points geometry={ends}><pointsMaterial color={brass} size={0.05} /></points>
@@ -36,11 +37,12 @@ function Earth({ ink, brass }: { ink: string; brass: string }) {
 }
 
 export default function GlobeScene({ visible, mono, onReady }: { visible: boolean; mono: boolean; onReady: () => void }) {
+  const { warm, onCreated } = useWarm(onReady);
   return (
-    <Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.5]} camera={{ fov: 32, position: [0, 0, 3.9] }} gl={{ alpha: true, powerPreference: "low-power" }} onCreated={onReady} aria-hidden="true">
-      <directionalLight position={[-3, 3, 4]} intensity={2.6} color="#dfe9ff" />
+    <Canvas frameloop={visible && warm ? "always" : "never"} dpr={[1, 1.5]} camera={{ fov: 32, position: [0, 0, 3.9] }} gl={{ alpha: true, powerPreference: "low-power" }} onCreated={onCreated} aria-hidden="true">
+      <directionalLight position={[-3, 3, 4]} intensity={2.6} color="#fff6e0" />
       <ambientLight intensity={0.5} />
-      <Earth ink={mono ? "#bbbbbb" : "#93a5c4"} brass={mono ? "#ffffff" : "#e6b85c"} />
+      <Earth ink={mono ? "#bbbbbb" : "#8cc7b1"} brass={mono ? "#ffffff" : "#ffbe3d"} />
     </Canvas>
   );
 }

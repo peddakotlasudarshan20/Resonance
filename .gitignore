@@ -1,5 +1,6 @@
 node_modules/
 .next/
+.next-test/
 out/
 build/
 .gradle/
@@ -23,3 +24,8 @@ service-account*.json
 # Written by `next dev` every time it runs
 apps/web/AGENTS.md
 /services/api/bin/
+supabase/.temp/
+supabase/.branches/
+# Helper files the Supabase tool installs for itself
+.agents/
+skills-lock.json

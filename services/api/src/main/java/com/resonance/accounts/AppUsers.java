@@ -5,5 +5,5 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface AppUsers extends JpaRepository<AppUser, UUID> {
-    Optional<AppUser> findByFirebaseUid(String firebaseUid);
+    Optional<AppUser> findByAuthUid(String authUid);
 }

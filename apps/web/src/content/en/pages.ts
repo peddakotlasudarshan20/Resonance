@@ -31,7 +31,7 @@ export const PAGES = {
     title: "Security and trust",
     intro: "What we do to protect your account and your work, and what we do not claim.",
     sections: [
-      { heading: "Your account", list: ["Passwords are handled by Firebase Authentication. We never see or store them.", "You can sign out of every device at once from Settings.", "Resonance staff need an authenticator app as well as a password, and a fresh code for any action that changes someone's access."] },
+      { heading: "Your account", list: ["Passwords are handled by Supabase Auth. We never see or store them.", "You can sign out of every device at once from Settings.", "Resonance staff need an authenticator app as well as a password, and a fresh code for any action that changes someone's access."] },
       { heading: "Your information", list: ["Every request is checked on our server. Hiding a button is never the only protection.", "You choose who sees each part of your profile. Hidden parts are not sent to anyone else's browser.", "Data is encrypted while it travels and where it is stored. We do not offer end-to-end encryption, and we will not say that we do.", "We use no advertising trackers."] },
       { heading: "What a badge means", text: ["A badge says exactly what was checked and when, for example \"Student status checked, March 2027\". It does not say that someone's research is right. An organisation that changes its name loses its badge until it is checked again."] },
       { heading: "What staff can see", text: ["Staff can see account details, reports and verification requests, and only the parts their role needs. No screen shows them private messages or files. Each privileged action is written to a log that cannot be edited without leaving a visible break."] },
@@ -58,7 +58,7 @@ export const PAGES = {
       { heading: "What we do not collect", list: ["Identity numbers such as Aadhaar. Please never send one.", "Your location, contacts or browsing on other sites.", "Anything for advertising."] },
       { heading: "Under 18", text: ["The pilot is for adults. If the date of birth you enter shows you are under 18, we create no profile and keep none of what you typed."] },
       { heading: "Who sees it", text: ["You decide, section by section: everyone, members only, or nobody. Your email address and date of birth are never shown to other members. Staff who need them for their work can see your name, email address and account status."] },
-      { heading: "Who processes it for us", list: ["Google Firebase, for signing in.", "A managed PostgreSQL provider and Google Cloud, for storing and serving the platform. The final list and regions will be named here before launch."] },
+      { heading: "Who processes it for us", list: ["Supabase, for signing in and for storing the platform's data, in Mumbai, India.", "Vercel, for serving the website and the API."] },
       { heading: "Your choices", list: ["Download your data from Settings.", "Delete your account from Settings. Your profile goes at once, and copies in backups expire on schedule. Staff action logs keep an internal number, not your name.", "Ask us anything at resonanceinnovation11@gmail.com."] },
     ],
   },

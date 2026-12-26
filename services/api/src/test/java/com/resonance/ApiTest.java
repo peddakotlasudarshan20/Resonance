@@ -29,7 +29,7 @@ import org.testcontainers.utility.DockerImageName;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** Real HTTP routing, real security chain, real PostgreSQL. Only Firebase and the clock are replaced. */
+/** Real HTTP routing, real security chain, real PostgreSQL. Only Supabase Auth and the clock are replaced. */
 @SpringBootTest(properties = "springdoc.api-docs.enabled=true")
 @AutoConfigureMockMvc
 @Import(ApiTest.Fakes.class)
@@ -60,7 +60,7 @@ public abstract class ApiTest {
         }
         @Override public void revokeSessions(String uid) { revoked.add(uid); }
         @Override public void delete(String uid) {
-            if (failing) throw new IllegalStateException("Firebase is down");
+            if (failing) throw new IllegalStateException("Supabase is down");
             deleted.add(uid);
         }
         @Override public VerifiedIdentity findByEmail(String email) { return byEmail; }
@@ -128,7 +128,7 @@ public abstract class ApiTest {
     protected Person registered(String name) {
         var p = new Person();
         p.post("/api/v1/accounts/register", "{\"displayName\":\"" + name + "\",\"dateOfBirth\":\"1998-04-02\",\"acceptTerms\":true}").ok();
-        p.id = db.sql("select id from app_user where firebase_uid = ?").param(p.uid).query(UUID.class).single();
+        p.id = db.sql("select id from app_user where auth_uid = ?").param(p.uid).query(UUID.class).single();
         return p;
     }
 
@@ -140,7 +140,7 @@ public abstract class ApiTest {
 
     protected java.util.Map<String, Object> profile(String name) {
         var m = new java.util.HashMap<String, Object>();
-        for (String s : List.of("headline", "bio", "curiosity", "helpNeeded", "learningGoals", "education", "affiliation", "experience")) m.put(s, "");
+        for (String s : List.of("headline", "bio", "curiosity", "helpNeeded", "learningGoals", "education", "affiliation", "experience", "university")) m.put(s, "");
         m.put("displayName", name);
         m.put("openToMentoring", false);
         m.put("discoverable", true);

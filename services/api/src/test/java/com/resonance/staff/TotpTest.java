@@ -32,7 +32,7 @@ class TotpTest {
 
     @Test
     void aSealedSecretOpensOnlyForItsOwner() {
-        var box = new SecretBox(new ResonanceProperties("local", "", "", "", "", "off", "", "", "", false));
+        var box = new SecretBox(new ResonanceProperties("local", "", "", "", "off", "", "", "", false));
         UUID owner = UUID.randomUUID();
         String sealed = box.seal(RFC_SECRET, owner);
         assertThat(box.open(sealed, owner)).isEqualTo(RFC_SECRET);
@@ -41,9 +41,9 @@ class TotpTest {
 
     @Test
     void aDeployedServiceRefusesDevelopmentSettings() {
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new ResonanceProperties("production", "", "", "", "localhost:9099", "off", "", "", "", false))
-                .hasMessageContaining("EMULATOR");
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new ResonanceProperties("staging", "", "", "", "", "off", "", "", "", false))
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new ResonanceProperties("production", "", "http://insecure.example", "", "off", "", "", "", false))
+                .hasMessageContaining("SUPABASE_URL");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new ResonanceProperties("staging", "", "https://x.supabase.co", "", "off", "", "", "", false))
                 .hasMessageContaining("MFA_ENCRYPTION_KEY");
     }
 }

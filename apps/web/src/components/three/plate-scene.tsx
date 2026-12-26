@@ -3,7 +3,7 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { useWarm } from "./use-3d";
 import type { Mode } from "@/lib/figure";
 
 /**
@@ -165,11 +165,11 @@ export function Plate({ modes, settle, grains, brass, second = brass, position =
     <group position={position}>
       <mesh position={[0, -0.045, 0]}>
         <boxGeometry args={[2.08, 0.09, 2.08]} />
-        <meshStandardMaterial color="#26324a" metalness={0.92} roughness={0.36} />
+        <meshStandardMaterial color="#1b4a3c" metalness={0.35} roughness={0.42} />
       </mesh>
       <mesh position={[0, -0.36, 0]}>
         <cylinderGeometry args={[0.07, 0.1, 0.55, 40]} />
-        <meshStandardMaterial color="#9aa6ba" metalness={0.95} roughness={0.25} />
+        <meshStandardMaterial color="#9dbdb0" metalness={0.4} roughness={0.35} />
       </mesh>
       <points geometry={geometry} material={material} />
       {interactive && (
@@ -187,17 +187,7 @@ export function Plate({ modes, settle, grains, brass, second = brass, position =
 }
 
 export function Studio({ wide, reach = 1 }: { wide: boolean; reach?: number }) {
-  const { gl, scene, camera, size, invalidate } = useThree();
-  useEffect(() => {
-    const maker = new THREE.PMREMGenerator(gl);
-    const room = maker.fromScene(new RoomEnvironment(), 0.05);
-    // Setting scene state is how three.js is configured; React never reads it back.
-    // eslint-disable-next-line react-hooks/immutability
-    scene.environment = room.texture;
-    scene.environmentIntensity = 0.32;
-    invalidate();
-    return () => { room.dispose(); maker.dispose(); };
-  }, [gl, scene, invalidate]);
+  const { camera, size, invalidate } = useThree();
   useEffect(() => {
     const fit = reach * Math.max(1, (wide ? 2 : 1.36) / (size.width / size.height));
     camera.position.set(wide ? 0 : -0.55 * fit, 2.35 * fit, 2.15 * fit);
@@ -206,8 +196,9 @@ export function Studio({ wide, reach = 1 }: { wide: boolean; reach?: number }) {
   }, [camera, size, wide, reach, invalidate]);
   return (
     <>
-      <directionalLight position={[-3, 4, 1.5]} intensity={1.7} color="#dfe9ff" />
-      <pointLight position={[1.9, 1.1, -1.7]} intensity={7} color="#e6b85c" />
+      <hemisphereLight args={["#bff5df", "#04130f", 1.1]} />
+      <directionalLight position={[-3, 4, 1.5]} intensity={1.7} color="#fff6e0" />
+      <pointLight position={[1.9, 1.1, -1.7]} intensity={7} color="#ffbe3d" />
     </>
   );
 }
@@ -215,14 +206,15 @@ export function Studio({ wide, reach = 1 }: { wide: boolean; reach?: number }) {
 export type SceneProps = { modes: readonly Mode[]; settle?: number; twin?: boolean; grains: number; brass: string; visible: boolean; onReady: () => void };
 
 export default function PlateScene({ modes, settle = 1, twin, grains, brass, visible, onReady }: SceneProps) {
+  const { warm, onCreated } = useWarm(onReady);
   const pair = twin !== undefined;
   return (
     <Canvas
-      frameloop={visible ? "demand" : "never"}
+      frameloop={visible && warm ? "demand" : "never"}
       dpr={[1, 1.75]}
       camera={{ fov: 38, near: 0.1, far: 30 }}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
-      onCreated={onReady}
+      onCreated={onCreated}
       style={{ touchAction: "pan-y" }}
       aria-hidden="true"
     >

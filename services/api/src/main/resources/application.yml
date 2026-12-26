@@ -5,11 +5,14 @@ spring:
     username: ${DATABASE_USER:resonance}
     password: ${DATABASE_PASSWORD:}
     hikari:
-      # Neon pauses when idle, so the pool is allowed to drain completely.
+      # Kept apart from "public", which Supabase can open to the internet.
+      schema: ${DATABASE_SCHEMA:public}
+      # The service sleeps when idle, so the pool is allowed to drain completely.
       minimum-idle: 0
-      maximum-pool-size: 8
+      maximum-pool-size: ${DATABASE_POOL:8}
       idle-timeout: 60000
       connection-timeout: 20000
+  flyway.schemas: ${DATABASE_SCHEMA:public}
   jpa:
     open-in-view: false
     hibernate.ddl-auto: validate
@@ -36,12 +39,12 @@ management:
 springdoc.api-docs.enabled: ${API_DOCS_ENABLED:false}
 
 resonance:
-  # local | staging | production. Emulator tokens are refused unless this is "local".
+  # local | staging | production
   environment: ${RESONANCE_ENV:local}
   web-origin: ${WEB_ORIGIN:http://localhost:3000}
-  firebase-project-id: ${FIREBASE_PROJECT_ID:demo-resonance}
+  # Signs people in. The matching auth schema is in the same database.
+  supabase-url: ${SUPABASE_URL:http://127.0.0.1:54321}
   firebase-project-number: ${FIREBASE_PROJECT_NUMBER:}
-  auth-emulator-host: ${FIREBASE_AUTH_EMULATOR_HOST:}
   # off | monitor | enforce
   app-check: ${APP_CHECK_MODE:off}
   # 32 random bytes, base64. Encrypts staff authenticator secrets.

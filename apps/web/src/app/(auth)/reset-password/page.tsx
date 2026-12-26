@@ -1,12 +1,11 @@
 "use client";
 
-import { sendPasswordResetEmail } from "firebase/auth";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Problem, TextField, useAction } from "@/components/ui";
-import { readable } from "@/lib/auth-errors";
-import { auth } from "@/lib/firebase";
+import { must, readable } from "@/lib/auth-errors";
+import { auth } from "@/lib/supabase";
 
 export default function ResetPassword() {
   const t = useTranslations("auth");
@@ -20,8 +19,8 @@ export default function ResetPassword() {
         <form className="mt-6 grid gap-4" onSubmit={(e) => {
           e.preventDefault();
           void run(async () => {
-            // The same answer whether or not the address has an account.
-            await sendPasswordResetEmail(auth, email.trim()).catch((x) => { if (x.code !== "auth/user-not-found") throw readable(x, t); });
+            // Supabase gives the same answer whether or not the address has an account.
+            await must(auth.resetPasswordForEmail(email.trim(), { redirectTo: `${location.origin}/new-password` })).catch((x) => { throw readable(x, t); });
             setSent(true);
           });
         }}>

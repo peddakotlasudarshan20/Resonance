@@ -15,7 +15,7 @@ import org.hibernate.annotations.DynamicUpdate;
 @DynamicUpdate
 public class AppUser {
     @Id private UUID id;
-    private String firebaseUid;
+    private String authUid;
     private String email;
     private boolean emailVerified;
     private String displayName;
@@ -30,9 +30,9 @@ public class AppUser {
 
     protected AppUser() {}
 
-    public AppUser(String firebaseUid, String email, boolean emailVerified, String displayName, LocalDate dateOfBirth, OffsetDateTime now) {
+    public AppUser(String authUid, String email, boolean emailVerified, String displayName, LocalDate dateOfBirth, OffsetDateTime now) {
         this.id = UUID.randomUUID();
-        this.firebaseUid = firebaseUid;
+        this.authUid = authUid;
         this.email = email;
         this.emailVerified = emailVerified;
         this.displayName = displayName;
@@ -42,7 +42,7 @@ public class AppUser {
     }
 
     public UUID id() { return id; }
-    public String firebaseUid() { return firebaseUid; }
+    public String authUid() { return authUid; }
     public String email() { return email; }
     public boolean emailVerified() { return emailVerified; }
     public String displayName() { return displayName; }

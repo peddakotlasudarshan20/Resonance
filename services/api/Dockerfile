@@ -1,4 +1,4 @@
-# The API as Render runs it. Build from this folder: docker build -t resonance-api .
+# The API as Vercel runs it, and any other container host can. Build from this folder: docker build -t resonance-api .
 FROM eclipse-temurin:25-jdk AS build
 WORKDIR /src
 COPY gradlew settings.gradle.kts build.gradle.kts ./
@@ -14,5 +14,5 @@ RUN useradd --system resonance
 COPY --from=build /src/build/libs/*.jar app.jar
 USER resonance
 EXPOSE 8080
-# Render hands over the database in parts; the driver wants one address. An explicit DATABASE_URL wins.
-CMD ["sh", "-c", "export DATABASE_URL=\"${DATABASE_URL:-jdbc:postgresql://$DB_HOST:$DB_PORT/$DB_NAME}\"; exec java -XX:MaxRAMPercentage=65 -XX:+UseSerialGC -jar app.jar"]
+# Serial collector and one compiler tier: a quick start matters more here than peak speed, because the service sleeps when idle.
+CMD ["java", "-XX:MaxRAMPercentage=65", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-jar", "app.jar"]

@@ -1,4 +1,4 @@
-import { emailedLink, expect, finishQuestions, hasSignIn, join, newEmail, PASSWORD, signIn, test } from "./helpers";
+import { emailedLink, expect, finishQuestions, hasSignIn, join, newEmail, PASSWORD, SITE, signIn, test } from "./helpers";
 
 test("someone under 18 gets a kind answer, and no account is made", async ({ page }) => {
   await page.goto("/join");
@@ -39,7 +39,7 @@ test("joining, answering the questions, signing out and recovering a password", 
   await page.goto("/app/profile");
   await expect(page).toHaveURL(/sign-in\?next=%2Fapp%2Fprofile/);
 
-  problems.allow(/400/); // Firebase answers a wrong password with 400, which the browser logs.
+  problems.allow(/400/); // Supabase answers a wrong password with 400, which the browser logs.
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password").fill("not the password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -50,12 +50,19 @@ test("joining, answering the questions, signing out and recovering a password", 
   await page.getByLabel("Email address").fill(email);
   await page.getByRole("button", { name: "Send the link" }).click();
   await expect(page.getByRole("status")).toContainText("a link is on its way");
-  expect((await fetch(`${await emailedLink(email, "PASSWORD_RESET")}&newPassword=a-brand-new-password`)).ok).toBe(true);
+  await page.goto(await emailedLink(email, /reset/i));
+  await page.getByLabel("New password").fill("a-brand-new-password");
+  await page.getByRole("button", { name: "Save and continue" }).click();
+  await expect(page.getByRole("heading", { name: "Hello, Asha" })).toBeVisible();
+  await page.goto("/app/settings");
+  await page.locator("main").getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(page).toHaveURL(/sign-in/);
   await signIn(page, email, "a-brand-new-password");
   await expect(page.getByRole("heading", { name: "Hello, Asha" })).toBeVisible();
 });
 
-test("deleting an account removes the sign-in as well", async ({ page }) => {
+test("deleting an account removes the sign-in as well", async ({ page, problems }) => {
+  problems.allow(/403/); // Signing out of an account that is already gone.
   const email = newEmail("leaver");
   await join(page, "Leaver", email);
   await finishQuestions(page);
@@ -75,7 +82,25 @@ test("a sign-in link cannot send anyone to another site", async ({ page }) => {
   await finishQuestions(page);
   for (const next of ["//evil.example", "https://evil.example", "/\\evil.example"]) {
     await page.goto(`/sign-in?next=${encodeURIComponent(next)}`);
-    await expect(page).toHaveURL("http://localhost:3000/app");
+    await expect(page).toHaveURL(`${SITE}/app`);
   }
   expect(PASSWORD.length).toBeGreaterThan(9);
+});
+
+test("signing in before confirming the address explains what to do", async ({ page, problems }) => {
+  problems.allow(/400/);
+  const email = newEmail("early");
+  await page.goto("/join");
+  await page.getByLabel("Your name").fill("Early Bird");
+  await page.getByLabel("Date of birth").fill("1998-03-14");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page.getByRole("heading", { name: "Confirm your email address" })).toBeVisible();
+  await page.getByRole("link", { name: "I have confirmed it" }).click();
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await signIn(page, email, PASSWORD);
+  await expect(page.getByRole("heading", { name: "Confirm your email address" })).toBeVisible();
 });

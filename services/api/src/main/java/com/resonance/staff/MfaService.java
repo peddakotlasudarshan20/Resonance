@@ -16,8 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The second step for staff. Kept in our own service because Firebase's authenticator support needs the paid
- * Identity Platform upgrade, and because the check must happen in Java whatever the browser does.
+ * The second step for staff. Kept in our own service so that it does not depend on the sign-in provider
+ * and because the check must happen in Java whatever the browser does.
  */
 @Service
 @Transactional(noRollbackFor = ApiException.class) // A wrong code must still be counted.

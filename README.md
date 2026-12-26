@@ -2,11 +2,11 @@
 
 Connect Minds. Discover Knowledge. Build Together.
 
-A platform where people with ideas find the skills they are missing. The website is Next.js, the API is Java and Spring Boot, data lives in PostgreSQL, and Firebase handles sign-in.
+A platform where people with ideas find the skills they are missing. The website is Next.js, the API is Java and Spring Boot, and Supabase handles sign-in and holds the data.
 
 ## Start it on your computer
 
-You need [Node.js 24](https://nodejs.org), [JDK 25](https://adoptium.net) and [Docker Desktop](https://www.docker.com/products/docker-desktop/), with Docker running.
+You need [Node.js 24](https://nodejs.org) and [JDK 25](https://adoptium.net).
 
 ```bash
 npm install
@@ -14,25 +14,21 @@ npm run setup
 npm run dev
 ```
 
-When it says "Resonance is running", open a second terminal in the same folder:
+There is one database, the live one, so what you change locally is real. Its address and password are read from `.resonance/api.env` in your home folder, never from this repository. The file needs `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_SCHEMA` and `MFA_ENCRYPTION_KEY`.
+
+## The first administrator
+
+Join on the website and confirm your email address. Then run this once; it refuses to make a second owner:
 
 ```bash
-npm run demo
+npm run founder -- you@example.com
 ```
 
-This creates the demo accounts and prints their logins. Then open http://localhost:3000/sign-in.
-
-Staff accounts also need a 6-digit code. Print the current codes with:
-
-```bash
-npm run demo:code
-```
-
-Demo accounts exist only on your computer. The script refuses to run against a real project. No password is stored in this repository.
+Open the administration area at `/staff` and set up an authenticator app when it asks.
 
 ## What works today
 
-- Joining with email or Google, email confirmation, password recovery, and a kind refusal for under-18s
+- Joining with email, email confirmation, password recovery, and a kind refusal for under-18s
 - Profiles with several roles, and a separate privacy setting for each section
 - Finding people by name, field and skill; blocking and reporting
 - Suggestions that find people whose skills complete yours, and say why
@@ -44,16 +40,20 @@ Demo accounts exist only on your computer. The script refuses to run against a r
 
 Files, publications, communities, the feed, opportunities, company alerts and offline use are not built yet.
 
-## Put it online
+## Where it runs
 
-The API and its database run on Render, the website on Vercel, and sign-in on your own Firebase project.
+| Part | Where |
+| --- | --- |
+| Website | Vercel, project `resonance-connect`, from `apps/web` |
+| API | Vercel, project `resonance-api`, from the `Dockerfile` in `services/api` |
+| Sign-in and data | Supabase, project `resonance`, Mumbai |
+| Files (not built yet) | Firebase, project `resonance-77beb` |
 
-1. **Firebase.** Create a project and a web app. Under Authentication, turn on Email/Password and Google. Under Project settings > Service accounts, generate a private key and keep it out of Git.
-2. **Render.** Choose New > Blueprint and pick this repository; `render.yaml` describes the rest. Enter `FIREBASE_PROJECT_ID` and `WEB_ORIGIN`, and upload the private key as a Secret File named `firebase.json`.
-3. **Vercel.** Import this repository with `apps/web` as the root directory. Set `NEXT_PUBLIC_API_URL` to the Render address, `NEXT_PUBLIC_SITE_URL` to the Vercel address, and the `NEXT_PUBLIC_FIREBASE_*` values from step 1. Leave out `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR`.
-4. Add the Vercel domain under Firebase Authentication > Settings > Authorized domains, and make sure `WEB_ORIGIN` on Render matches it exactly.
+Deploy each one from its folder with `npx vercel deploy --prod`. The API applies new database migrations when it starts.
 
-Render's free plan sleeps when idle, so the first request can take a minute, and its free database expires after 30 days. Choose paid plans before real members join.
+Sign-in settings live in `supabase/config.jsonc`: preview with `npm run supabase:diff`, apply with `npm run supabase:push`. Supabase's built-in email reaches only the project's own team, about two messages an hour, so real members need an SMTP provider under Authentication > Emails.
+
+The API's tables are in a private `resonance` schema, and Supabase's own data API is off. Keep it that way: the API is what checks who may see what.
 
 ## Tests
 
@@ -65,10 +65,16 @@ cd services/api && ./gradlew test
 cd apps/web && npm run typecheck && npm run lint && npm test
 ```
 
-The browser tests need the site running with `npm run start:built` and the demo accounts:
+The browser tests use a throwaway copy with its own empty database, which needs Docker and is erased when it stops. They never touch the live project.
 
 ```bash
-cd apps/web && npm run e2e
+npm run test:stack
+```
+
+Then, in a second terminal:
+
+```bash
+npm run demo && cd apps/web && npm run e2e
 ```
 
 ## Where things are
@@ -77,8 +83,9 @@ cd apps/web && npm run e2e
 | --- | --- |
 | `apps/web` | The website |
 | `services/api` | The API and database migrations |
-| `firebase` | Access rules and emulator settings |
-| `scripts` | Local start, demo accounts, first owner |
+| `firebase` | Access rules for files |
+| `supabase` | Sign-in settings |
+| `scripts` | Local start, test copy, first owner |
 | `docs` | The API description |
 
 Every setting is explained in `.env.example`.

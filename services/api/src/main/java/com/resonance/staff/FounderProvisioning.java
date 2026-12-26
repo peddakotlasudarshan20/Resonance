@@ -57,7 +57,7 @@ public class FounderProvisioning implements ApplicationRunner {
         return tx.execute(s -> {
             db.sql("select pg_advisory_xact_lock(727002)").query().listOfRows();
             if (!db.sql("select 1 from user_platform_role where role_code = 'PLATFORM_OWNER'").query().listOfRows().isEmpty()) return "an owner already exists.";
-            UUID user = db.sql("select id from app_user where firebase_uid = ?").param(identity.uid()).query(UUID.class).optional().orElse(null);
+            UUID user = db.sql("select id from app_user where auth_uid = ?").param(identity.uid()).query(UUID.class).optional().orElse(null);
             if (user == null) return "sign-up was not finished. Sign in on the site and complete it first.";
             db.sql("insert into user_platform_role (user_id, role_code, granted_at) values (?, 'PLATFORM_OWNER', ?)").params(user, time.now()).update();
             audit.record(null, "FOUNDER_PROVISIONED", "USER", user, "One-time server script", "");

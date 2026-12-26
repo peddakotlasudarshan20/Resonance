@@ -7,9 +7,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record ResonanceProperties(
         String environment,
         String webOrigin,
-        String firebaseProjectId,
+        String supabaseUrl,
         String firebaseProjectNumber,
-        String authEmulatorHost,
         String appCheck,
         String mfaKey,
         String mailFrom,
@@ -22,8 +21,8 @@ public record ResonanceProperties(
             throw new IllegalStateException("RESONANCE_ENV must be local, staging or production");
         }
         boolean local = environment.equals("local");
-        if (!local && !authEmulatorHost.isBlank()) {
-            throw new IllegalStateException("FIREBASE_AUTH_EMULATOR_HOST is only allowed when RESONANCE_ENV=local");
+        if (!local && !supabaseUrl.startsWith("https://")) {
+            throw new IllegalStateException("SUPABASE_URL must be the project's https address outside local development");
         }
         if (mfaKey.isBlank()) {
             if (!local) throw new IllegalStateException("MFA_ENCRYPTION_KEY is required outside local development");
@@ -40,9 +39,5 @@ public record ResonanceProperties(
 
     public boolean local() {
         return environment.equals("local");
-    }
-
-    public boolean emulated() {
-        return !authEmulatorHost.isBlank();
     }
 }

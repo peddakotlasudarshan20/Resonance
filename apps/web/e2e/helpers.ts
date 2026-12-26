@@ -1,10 +1,9 @@
 import { expect, test as base, type Browser, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { totp } from "../../../scripts/lib.mjs";
+import { TEST, totp } from "../../../scripts/lib.mjs";
 
-const AUTH = "http://127.0.0.1:9099";
-const PROJECT = "demo-resonance";
-export const API = "http://localhost:8080/api/v1";
+export const SITE = TEST.web;
+export const API = `${TEST.api}/api/v1`;
 export const PASSWORD = "correct horse battery";
 
 /** Any console error or uncaught exception fails the test, unless the test expected that refusal. */
@@ -13,8 +12,7 @@ export const test = base.extend<{ problems: { allow: (r: RegExp) => void } }>({
     const seen: string[] = [];
     const allowed: RegExp[] = [];
     page.on("pageerror", (e) => seen.push(e.message));
-    // Google is not reachable from every test machine.
-    page.on("console", (m) => { if (m.type() === "error" && !m.location().url.startsWith("https://apis.google.com/")) seen.push(m.text()); });
+    page.on("console", (m) => { if (m.type() === "error") seen.push(m.text()); });
     await use({ allow: (r) => allowed.push(r) });
     expect(seen.filter((s) => !allowed.some((r) => r.test(s)))).toEqual([]);
   }, { auto: true }],
@@ -24,20 +22,25 @@ export { expect };
 let made = 0;
 export const newEmail = (name: string) => `${name}-${Date.now()}-${process.pid}-${++made}@e2e.test`;
 
-/** The emulator keeps the links it would have emailed. */
-export async function emailedLink(email: string, type: "VERIFY_EMAIL" | "PASSWORD_RESET"): Promise<string> {
+/** The test copy keeps every email instead of sending it. Waits for the newest one with this subject and gives its link. */
+export async function emailedLink(email: string, subject: RegExp): Promise<string> {
   let link: string | undefined;
   await expect(async () => {
-    const { oobCodes } = await (await fetch(`${AUTH}/emulator/v1/projects/${PROJECT}/oobCodes`)).json();
-    link = oobCodes.findLast((o: { email: string; requestType: string }) => o.email === email && o.requestType === type)?.oobLink;
+    const { messages } = await (await fetch(`${TEST.mail}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json();
+    const mail = messages.find((m: { Subject: string }) => subject.test(m.Subject));
+    expect(mail).toBeTruthy();
+    const { HTML } = await (await fetch(`${TEST.mail}/api/v1/message/${mail.ID}`)).json();
+    link = /href="([^"]+)"/.exec(HTML)?.[1]?.replaceAll("&amp;", "&");
     expect(link).toBeTruthy();
   }).toPass();
   return link!;
 }
 
 export async function hasSignIn(email: string): Promise<boolean> {
-  const r = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:lookup`, { method: "POST", headers: { Authorization: "Bearer owner", "Content-Type": "application/json" }, body: JSON.stringify({ email: [email] }) });
-  return !!(await r.json()).users?.length;
+  const keys = JSON.parse(readFileSync(`${TEST.folder}/keys.json`, "utf8")) as Record<string, string>;
+  const secret = keys.SECRET_KEY ?? keys.SERVICE_ROLE_KEY!;
+  const r = await fetch(`${TEST.supabase}/auth/v1/admin/users?per_page=1000`, { headers: { apikey: secret, Authorization: `Bearer ${secret}` } });
+  return (await r.json()).users.some((u: { email: string }) => u.email === email);
 }
 
 /** Joins through the screens, exactly as a person would. */
@@ -51,8 +54,7 @@ export async function join(page: Page, name: string, email: string) {
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create my account" }).click();
   await expect(page.getByRole("heading", { name: "Confirm your email address" })).toBeVisible();
-  expect((await fetch(await emailedLink(email, "VERIFY_EMAIL"))).ok).toBe(true);
-  await page.getByRole("button", { name: "I have confirmed it" }).click();
+  await page.goto(await emailedLink(email, /confirm/i));
   await expect(page.getByRole("heading", { name: "What are you curious about?" })).toBeVisible();
 }
 

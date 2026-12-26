@@ -53,18 +53,18 @@ export function Shell({ children }: { children: ReactNode }) {
   const { me, leave } = useSession();
   const path = usePathname();
   const waiting = useWaiting();
-  const badge = (k: string) => k === "messages" && waiting > 0 && <span className="rounded-md bg-primary px-2 text-[.85rem] font-semibold text-on-primary">{waiting}<span className="sr-only"> {t("waiting")}</span></span>;
+  const badge = (k: string) => k === "messages" && waiting > 0 && <span className="rounded-full bg-brass px-2 text-[.85rem] font-semibold text-[#06281d]">{waiting}<span className="sr-only"> {t("waiting")}</span></span>;
   const active = (href: string) => (href === "/app" ? path === href : path.startsWith(href));
   return (
-    <div className="lg:grid lg:min-h-dvh lg:grid-cols-[15.5rem_1fr]">
+    <div className="lg:grid lg:min-h-dvh lg:grid-cols-[17rem_1fr]">
       <a href="#main" className="btn skip">{t("skip")}</a>
-      <aside className="midnight aurora sticky top-0 hidden h-dvh flex-col gap-6 p-5 lg:flex">
+      <aside className="midnight aurora sticky top-3 m-3 mr-0 hidden h-[calc(100dvh-1.5rem)] flex-col gap-6 overflow-y-auto rounded-lg p-5 lg:flex">
         <Link href="/app" className="flex min-h-11 items-center"><Logo /></Link>
         <Switcher />
         <nav aria-label={t("main")}>
           <ul className="grid gap-1">
             {NAV.map(([k, href]) => (
-              <li key={k}><Link href={href} aria-current={active(href) ? "page" : undefined} className="flex min-h-11 items-center gap-3 rounded-md px-3 text-muted transition-[transform,background-color] duration-200 hover:translate-x-1 hover:bg-raised hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_3px_0_0_var(--brass)]"><Icon name={k} />{t(k)}{badge(k)}</Link></li>
+              <li key={k}><Link href={href} aria-current={active(href) ? "page" : undefined} className="flex min-h-11 items-center gap-3 rounded-full px-4 text-muted transition-[transform,background-color] duration-200 hover:translate-x-1 hover:bg-raised hover:text-ink aria-[current=page]:bg-primary aria-[current=page]:font-semibold aria-[current=page]:text-on-primary"><Icon name={k} />{t(k)}{badge(k)}</Link></li>
             ))}
           </ul>
         </nav>

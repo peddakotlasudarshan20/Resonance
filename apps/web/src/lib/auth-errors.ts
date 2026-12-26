@@ -1,15 +1,23 @@
 import { ApiError } from "./api/client";
 
 const KNOWN: Record<string, string> = {
-  "auth/invalid-credential": "wrong", "auth/wrong-password": "wrong", "auth/user-not-found": "wrong",
-  "auth/email-already-in-use": "taken", "auth/weak-password": "weak", "auth/password-does-not-meet-requirements": "weak",
-  "auth/invalid-email": "email", "auth/too-many-requests": "slow", "auth/network-request-failed": "offline",
-  "auth/popup-closed-by-user": "closed", "auth/cancelled-popup-request": "closed", "auth/popup-blocked": "blocked",
+  invalid_credentials: "wrong", user_not_found: "wrong",
+  user_already_exists: "taken", email_exists: "taken", weak_password: "weak", same_password: "same",
+  validation_failed: "email", email_address_invalid: "email", email_address_not_authorized: "mail", email_not_confirmed: "unconfirmed",
+  over_request_rate_limit: "slow", over_email_send_rate_limit: "mail-slow", otp_expired: "expired",
 };
 
-/** Firebase speaks in codes; people do not. Never says whether an address has an account at sign-in. */
+/** Supabase speaks in codes; people do not. Never says whether an address has an account at sign-in. */
 export function readable(e: unknown, t: (key: string) => string): ApiError {
   if (e instanceof ApiError) return e;
-  const code = (e as { code?: string }).code ?? "";
-  return new ApiError(0, code, t(`error-${KNOWN[code] ?? "other"}`));
+  const { code = "", name } = e as { code?: string; name?: string };
+  const key = name === "AuthRetryableFetchError" ? "offline" : KNOWN[code] ?? "other";
+  return new ApiError(0, code, t(`error-${key}`));
+}
+
+/** Supabase returns its errors; the screens want them thrown, like every other failure. */
+export async function must<R extends { data: unknown; error: unknown }>(call: Promise<R>): Promise<Extract<R, { error: null }>["data"]> {
+  const { data, error } = await call;
+  if (error) throw error;
+  return data as Extract<R, { error: null }>["data"];
 }

@@ -1,11 +1,11 @@
 import { createHmac } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 export const ROOT = fileURLToPath(new URL("..", import.meta.url));
-export const PROJECT = "demo-resonance";
-export const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? "127.0.0.1:9099";
-export const API = process.env.API_URL ?? "http://localhost:8080";
+/** The live project. The key identifies the website and is public by design; the database password is not here. */
+export const SUPABASE_URL = "https://bstttmebroiewbhopgyh.supabase.co";
 export const LOGINS = `${ROOT}/.demo-logins.local`;
 
 /** The Gradle wrapper. Windows needs the leading dot, because it may not search the current folder. */
@@ -16,10 +16,18 @@ if (process.env.JAVA_HOME && !existsSync(process.env.JAVA_HOME)) {
   delete process.env.JAVA_HOME;
 }
 
-/** What the API needs to run against the local database and the Auth emulator. */
-export const apiEnv = {
-  RESONANCE_ENV: "local", DATABASE_URL: "jdbc:postgresql://localhost:5434/resonance", DATABASE_USER: "resonance", DATABASE_PASSWORD: "local-only",
-  FIREBASE_AUTH_EMULATOR_HOST: AUTH_HOST, FIREBASE_PROJECT_ID: PROJECT, WEB_ORIGIN: "http://localhost:3000",
+/** The throwaway copy that the browser tests use. Its own ports, so it never meets a site you have open. */
+export const TEST = { api: "http://localhost:8180", web: "http://localhost:3100", supabase: "http://127.0.0.1:54321", mail: "http://127.0.0.1:54324", folder: `${ROOT}/supabase/.temp/test-stack` };
+
+/** Settings for reaching the live database from this computer. They stay in your home folder, outside the repository. */
+export const LIVE_ENV = `${homedir()}/.resonance/api.env`;
+export function liveEnv() {
+  if (!existsSync(LIVE_ENV)) throw new Error(`${LIVE_ENV} is missing. See "Start it on your computer" in README.md.`);
+  return Object.fromEntries(readFileSync(LIVE_ENV, "utf8").split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
+}
+export const testApiEnv = {
+  RESONANCE_ENV: "local", PORT: "8180", SUPABASE_URL: TEST.supabase, WEB_ORIGIN: TEST.web,
+  DATABASE_URL: "jdbc:postgresql://127.0.0.1:54322/postgres", DATABASE_USER: "postgres", DATABASE_PASSWORD: "postgres", DATABASE_SCHEMA: "resonance",
 };
 
 /** Asks until something answers. */

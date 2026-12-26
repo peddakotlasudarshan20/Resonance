@@ -3,8 +3,9 @@ import type { ProsePage as Content } from "@/content/en/pages";
 
 export function PageHead({ title, intro, children }: { title: string; intro: string; children?: ReactNode }) {
   return (
-    <div className="midnight">
-      <div className="wrap py-14 lg:py-20">
+    <div className="midnight aurora relative overflow-hidden">
+      <div aria-hidden="true" className="drift" />
+      <div className="wrap relative pt-36 pb-16 lg:pt-44 lg:pb-24">
         <h1 className="display max-w-[20ch]">{title}</h1>
         <p className="mt-5 max-w-[60ch] text-[1.15rem] text-muted">{intro}</p>
         {children}

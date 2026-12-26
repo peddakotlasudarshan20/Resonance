@@ -1,21 +1,22 @@
-// Creates demo accounts through the same API that members use. Emulator only: there is no way to point it at a real project.
+// Creates demo accounts through the same API that members use. Test copy only: there is no way to point it at the live project.
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { API, AUTH_HOST, LOGINS, PROJECT, ready, ROOT, totp } from "./lib.mjs";
+import { LOGINS, ready, ROOT, TEST, totp } from "./lib.mjs";
 
-const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
-if (!local.test(AUTH_HOST) || !local.test(new URL(API).host)) throw new Error("Demo accounts are only ever created on this computer.");
+const API = TEST.api;
+const keys = JSON.parse(readFileSync(`${TEST.folder}/keys.json`, "utf8"));
+const secret = keys.SECRET_KEY ?? keys.SERVICE_ROLE_KEY;
 if (existsSync(LOGINS) && !process.argv.includes("--again")) {
   console.log("The demo accounts already exist:\n");
   show(JSON.parse(readFileSync(LOGINS, "utf8")));
   process.exit(0);
 }
 await ready("The API", `${API}/actuator/health`, 10);
-await ready("The Auth emulator", `http://${AUTH_HOST}/`, 10);
 
 const password = process.env.DEMO_PASSWORD ?? `demo-${randomBytes(6).toString("base64url")}`;
-const identity = `http://${AUTH_HOST}/identitytoolkit.googleapis.com/v1`;
+const auth = `${TEST.supabase}/auth/v1`;
+const asAdmin = { apikey: secret, Authorization: `Bearer ${secret}` };
 
 async function call(url, method, body, headers = {}) {
   const r = await fetch(url, { method, headers: { "Content-Type": "application/json", ...headers }, body: body && JSON.stringify(body) });
@@ -29,8 +30,7 @@ class Person {
   static async create(email, name, profile) {
     const p = new Person();
     Object.assign(p, { email, name, headers: { "X-Forwarded-For": `203.0.113.${++count}` } }); // One address each, so the rate limit sees separate people.
-    const made = await call(`${identity}/accounts:signUp?key=demo`, "POST", { email, password, returnSecureToken: true });
-    await call(`${identity}/projects/${PROJECT}/accounts:update`, "POST", { localId: made.localId, emailVerified: true }, { Authorization: "Bearer owner" });
+    await call(`${auth}/admin/users`, "POST", { email, password, email_confirm: true }, asAdmin);
     await p.signIn();
     await p.api("POST", "/accounts/register", { displayName: name, dateOfBirth: "1995-04-12", acceptTerms: true });
     await p.api("PUT", "/me/profile", {
@@ -43,8 +43,8 @@ class Person {
     return p;
   }
   async signIn() {
-    const t = await call(`${identity}/accounts:signInWithPassword?key=demo`, "POST", { email: this.email, password, returnSecureToken: true });
-    this.headers.Authorization = `Bearer ${t.idToken}`;
+    const t = await call(`${auth}/token?grant_type=password`, "POST", { email: this.email, password }, { apikey: keys.PUBLISHABLE_KEY ?? keys.ANON_KEY });
+    this.headers.Authorization = `Bearer ${t.access_token}`;
   }
   api(method, path, body, headers) { return call(`${API}/api/v1${path}`, method, body, { ...this.headers, ...headers }); }
   async enrol() {
@@ -61,7 +61,7 @@ const fields = (...slugs) => slugs.map((s) => ref.fields.find((f) => f.slug === 
 const skills = (...names) => names.map((n) => ref.skills.find((s) => s.name === n)?.id ?? (() => { throw new Error(`No skill ${n}`); })());
 
 const owner = await Person.create("owner@demo.test", "Demo Owner", {});
-if (spawnSync(process.execPath, ["scripts/founder.mjs", owner.email], { cwd: ROOT, stdio: "inherit" }).status !== 0) throw new Error("The owner role could not be given.");
+if (spawnSync(process.execPath, ["scripts/founder.mjs", owner.email, "--test"], { cwd: ROOT, stdio: "inherit" }).status !== 0) throw new Error("The owner role could not be given.");
 await owner.enrol();
 
 const staff = [];
@@ -95,7 +95,7 @@ for (const [person, name, typeCode, members] of [
 }
 
 const logins = {
-  site: "http://localhost:3000/sign-in", password,
+  site: "http://localhost:3100/sign-in", password,
   accounts: [
     { role: "PLATFORM_OWNER", email: owner.email, authenticatorKey: owner.key },
     ...staff.map(({ p, role }) => ({ role, email: p.email, authenticatorKey: p.key })),

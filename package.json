@@ -2,20 +2,29 @@
   "name": "resonance",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "setup": "npm --prefix apps/web ci",
     "dev": "node scripts/dev.mjs",
-    "start:built": "node scripts/dev.mjs --built",
+    "test:stack": "node scripts/test-stack.mjs",
     "demo": "node scripts/demo-seed.mjs",
     "demo:code": "node scripts/demo-code.mjs",
     "founder": "node scripts/founder.mjs",
+    "supabase:diff": "supabase config diff",
+    "supabase:push": "supabase config push",
     "api:types": "node scripts/api-types.mjs",
     "test:rules": "firebase --config firebase/firebase.json --project demo-resonance emulators:exec --only firestore,storage \"node --test firebase/rules.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
     "firebase": "13.5.1",
-    "firebase-tools": "16.0.1"
+    "firebase-tools": "16.0.1",
+    "supabase": "3.8.0"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0"
   }
 }

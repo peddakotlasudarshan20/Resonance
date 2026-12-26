@@ -1,16 +1,15 @@
 "use client";
 
-import { signInWithEmailAndPassword } from "firebase/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { GoogleButton } from "@/components/google-button";
 import { Problem, TextField, useAction } from "@/components/ui";
-import { readable } from "@/lib/auth-errors";
-import { auth } from "@/lib/firebase";
+import { must, readable } from "@/lib/auth-errors";
 import { safeNext } from "@/lib/next-path";
 import { nextStep, useSession } from "@/lib/session";
+import { auth, GOOGLE, pending } from "@/lib/supabase";
 
 export default function SignIn() {
   const t = useTranslations("auth");
@@ -21,6 +20,18 @@ export default function SignIn() {
   const { busy, error, run } = useAction();
   const attempt = (work: () => Promise<unknown>) => void run(() => work().catch((e) => { throw readable(e, t); }));
 
+  const signIn = async () => {
+    const address = email.trim();
+    try {
+      await must(auth.signInWithPassword({ email: address, password }));
+    } catch (e) {
+      if ((e as { code?: string }).code !== "email_not_confirmed") throw e;
+      const kept = pending.get();
+      pending.set(kept?.email === address ? kept : { email: address, name: "", born: "" });
+      router.push("/verify-email");
+    }
+  };
+
   // One place decides where a signed-in person goes, however they got here.
   useEffect(() => {
     if (me) router.replace(nextStep(me) ?? safeNext(new URLSearchParams(location.search).get("next")));
@@ -30,9 +41,11 @@ export default function SignIn() {
     <>
       <h1 className="title">{t("sign-in-title")}</h1>
       <p className="mt-2 mb-7 text-muted">{t("sign-in-lead")}</p>
-      <GoogleButton disabled={busy} run={attempt} />
-      <p className="my-5 text-center text-muted">{t("or-email")}</p>
-      <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); attempt(() => signInWithEmailAndPassword(auth, email.trim(), password)); }}>
+      {GOOGLE && <>
+        <GoogleButton disabled={busy} run={attempt} />
+        <p className="my-5 text-center text-muted">{t("or-email")}</p>
+      </>}
+      <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); attempt(signIn); }}>
         <TextField label={t("email")} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <TextField label={t("password")} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         <Problem error={error ?? meError} />

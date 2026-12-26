@@ -1,0 +1,6 @@
+build
+bin
+.gradle
+src/test
+compose.yaml
+*.log

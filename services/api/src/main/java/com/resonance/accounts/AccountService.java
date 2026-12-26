@@ -49,14 +49,14 @@ public class AccountService {
         if (caller.account() != null) return caller.account().id();
         var today = LocalDate.ofInstant(time.now().toInstant(), ZoneOffset.UTC);
         if (in.dateOfBirth().plusYears(MINIMUM_AGE).isAfter(today)) {
-            outbox.send(FirebaseUserHandlers.DELETE, caller.identity().uid());
+            outbox.send(SignInHandlers.DELETE, caller.identity().uid());
             throw ApiException.forbidden("UNDER_18", "Resonance is open to people aged 18 and over for now. We have not kept your details.");
         }
         if (in.dateOfBirth().isBefore(today.minusYears(120))) throw ApiException.invalid("BAD_DATE", "Check your date of birth.");
         var id = caller.identity();
         // Two tabs finishing sign-up together must not create two accounts.
         db.sql("select pg_advisory_xact_lock(hashtextextended(?, 1))").param(id.uid()).query().listOfRows();
-        var existing = users.findByFirebaseUid(id.uid());
+        var existing = users.findByAuthUid(id.uid());
         if (existing.isPresent()) return existing.get().id();
         var user = users.saveAndFlush(new AppUser(id.uid(), id.email(), id.emailVerified(), in.displayName().strip(), in.dateOfBirth(), time.now()));
         profiles.saveAndFlush(new Profile(user.id(), time.now()));
@@ -143,7 +143,7 @@ public class AccountService {
         var user = users.findById(me.id()).orElseThrow();
         user.endSessions(time.now());
         db.sql("delete from staff_session where user_id = ?").param(me.id()).update();
-        outbox.send(FirebaseUserHandlers.REVOKE, user.firebaseUid());
+        outbox.send(SignInHandlers.REVOKE, user.authUid());
     }
 
     @Transactional
@@ -169,7 +169,7 @@ public class AccountService {
         db.sql("""
                 update project p set owner_id = (select m.user_id from project_member m where m.project_id = p.id and m.user_id <> p.owner_id order by m.joined_at, m.user_id limit 1)
                 where p.owner_id = ? and exists (select 1 from project_member m where m.project_id = p.id and m.user_id <> p.owner_id)""").param(me.id()).update();
-        outbox.send(FirebaseUserHandlers.DELETE, users.findById(me.id()).orElseThrow().firebaseUid());
+        outbox.send(SignInHandlers.DELETE, users.findById(me.id()).orElseThrow().authUid());
         db.sql("delete from app_user where id = ?").param(me.id()).update();
     }
 

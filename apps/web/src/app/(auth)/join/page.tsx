@@ -1,6 +1,5 @@
 "use client";
 
-import { createUserWithEmailAndPassword, sendEmailVerification } from "firebase/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -9,16 +8,16 @@ import { GoogleButton } from "@/components/google-button";
 import { Check, Loading, Problem, TextField, useAction } from "@/components/ui";
 import { isAdult } from "@/lib/age";
 import { api, ApiError, unwrap } from "@/lib/api/client";
-import { readable } from "@/lib/auth-errors";
-import { auth } from "@/lib/firebase";
+import { must, readable } from "@/lib/auth-errors";
 import { safeNext } from "@/lib/next-path";
 import { nextStep, useSession } from "@/lib/session";
+import { auth, GOOGLE, pending } from "@/lib/supabase";
 
-/** Age comes first: someone under 18 is told so before any account, here or at Firebase, exists. */
+/** Age comes first: someone under 18 is told so before any account, here or at Supabase, exists. */
 export default function Join() {
   const t = useTranslations("auth");
   const router = useRouter();
-  const { user, me, refresh } = useSession();
+  const { user, me, refresh, leave } = useSession();
   const [step, setStep] = useState<"about" | "sign-in" | "young">("about");
   const [name, setName] = useState("");
   const [born, setBorn] = useState("");
@@ -32,16 +31,27 @@ export default function Join() {
   useEffect(() => { if (me?.registered) router.replace(nextStep(me) ?? safeNext(new URLSearchParams(location.search).get("next"))); }, [me, router]);
   useEffect(() => { heading.current?.focus(); }, [step]);
 
-  const register = async () => {
+  const register = async (who = { name: name.trim(), born }) => {
     try {
-      await unwrap(api.POST("/api/v1/accounts/register", { body: { displayName: name.trim(), dateOfBirth: born, acceptTerms: terms } }));
+      await unwrap(api.POST("/api/v1/accounts/register", { body: { displayName: who.name, dateOfBirth: who.born, acceptTerms: true } }));
+      pending.clear();
     } catch (e) {
       // Only an existing sign-in that skipped the first screen can reach this; the server has removed it.
-      if (e instanceof ApiError && e.code === "UNDER_18") { setStep("young"); await auth.signOut(); return; }
+      if (e instanceof ApiError && e.code === "UNDER_18") { setStep("young"); pending.clear(); await leave(); return; }
       throw e;
     }
     await refresh();
   };
+
+  // The link in the email opens here, already signed in. Finish with what was typed before, if this is the same browser.
+  const finishing = useRef(false);
+  const needsAccount = !!user && !!me && !me.registered;
+  useEffect(() => {
+    const kept = pending.get();
+    if (!needsAccount || finishing.current || !kept?.name || !kept.born || (kept.email && kept.email.toLowerCase() !== user?.email?.toLowerCase())) return;
+    finishing.current = true;
+    attempt(() => register(kept));
+  });
 
   if (user === undefined || me?.registered) return <Loading />;
 
@@ -61,14 +71,19 @@ export default function Join() {
       <>
         <h1 ref={heading} tabIndex={-1} className="title outline-none">{t("choose-sign-in")}</h1>
         <p className="mt-2 mb-7 text-muted">{t("choose-lead", { name: name.trim() })}</p>
-        <GoogleButton disabled={busy} run={attempt} after={register} />
-        <p className="my-5 text-center text-muted">{t("or-email")}</p>
+        {GOOGLE && <>
+          <GoogleButton disabled={busy} run={attempt} before={() => pending.set({ email: "", name: name.trim(), born })} />
+          <p className="my-5 text-center text-muted">{t("or-email")}</p>
+        </>}
         <form className="grid gap-4" onSubmit={(e) => {
           e.preventDefault();
           attempt(async () => {
-            const made = await createUserWithEmailAndPassword(auth, email.trim(), password);
-            await register();
-            await sendEmailVerification(made.user);
+            const made = await must(auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: `${location.origin}/join${location.search}` } }));
+            // For an address that is already in use, Supabase answers with an empty shell instead of an error.
+            if (!made.user?.identities?.length) throw { code: "user_already_exists" };
+            pending.set({ email: email.trim(), name: name.trim(), born });
+            // With a session at once there is nothing to confirm, and the effect above finishes the account.
+            if (!made.session) router.push("/verify-email");
           });
         }}>
           <TextField label={t("email")} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -88,7 +103,7 @@ export default function Join() {
       <form className="grid gap-4" onSubmit={(e) => {
         e.preventDefault();
         if (!isAdult(born)) setStep("young");
-        else if (user) attempt(register);
+        else if (user) attempt(() => register());
         else setStep("sign-in");
       }}>
         <TextField label={t("name")} autoComplete="name" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />

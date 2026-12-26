@@ -3,7 +3,6 @@ package com.resonance.staff;
 import static com.resonance.staff.StaffDtos.*;
 
 import com.resonance.accounts.AppUsers;
-import com.resonance.accounts.FirebaseUserHandlers;
 import com.resonance.common.ApiException;
 import com.resonance.common.AuditLog;
 import com.resonance.common.Page;
@@ -11,7 +10,6 @@ import com.resonance.common.ResonanceProperties;
 import com.resonance.common.Time;
 import com.resonance.common.Tokens;
 import com.resonance.outbox.InvitationMail;
-import com.resonance.outbox.Outbox;
 import com.resonance.security.Access;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -32,17 +30,15 @@ public class StaffService {
     private final Time time;
     private final AuditLog audit;
     private final AppUsers users;
-    private final Outbox outbox;
     private final InvitationMail mail;
     private final ResonanceProperties properties;
 
-    public StaffService(Access access, JdbcClient db, Time time, AuditLog audit, AppUsers users, Outbox outbox, InvitationMail mail, ResonanceProperties properties) {
+    public StaffService(Access access, JdbcClient db, Time time, AuditLog audit, AppUsers users, InvitationMail mail, ResonanceProperties properties) {
         this.access = access;
         this.db = db;
         this.time = time;
         this.audit = audit;
         this.users = users;
-        this.outbox = outbox;
         this.mail = mail;
         this.properties = properties;
     }
@@ -149,7 +145,7 @@ public class StaffService {
         user.suspend(reason);
         users.flush();
         db.sql("delete from staff_session where user_id = ?").param(userId).update();
-        outbox.send(FirebaseUserHandlers.REVOKE, user.firebaseUid());
+        // Their sign-in stays open on purpose: it can only read the reason, export, appeal or delete. Access.member() refuses the rest.
         audit.record(me.id(), "ACCOUNT_SUSPENDED", "USER", userId, reason, "");
     }
 

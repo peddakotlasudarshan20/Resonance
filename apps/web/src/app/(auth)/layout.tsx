@@ -8,15 +8,12 @@ const MODES = [{ n: 2, m: 5 }, { n: 3, m: 5 }];
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,38rem)]">
-      <div className="midnight aurora relative hidden overflow-hidden lg:block">
-        <Link href="/" className="absolute top-8 left-10 z-10"><Logo /></Link>
-        <div aria-hidden="true" className="drift" />
-        <div className="absolute inset-0 grid place-items-center"><PlateStage modes={MODES} className="aspect-square w-[88%]" /></div>
-      </div>
-      <div>
-        <div className="midnight px-5 py-3 lg:hidden"><Link href="/" className="inline-flex min-h-11 items-center"><Logo /></Link></div>
-        <main className="mx-auto max-w-[33rem] px-5 py-10 lg:px-8 lg:py-16"><SessionProvider>{children}</SessionProvider></main>
+    <div className="midnight aurora relative isolate min-h-dvh overflow-hidden">
+      <div aria-hidden="true" className="drift" />
+      <PlateStage modes={MODES} className="!absolute top-1/2 left-[29%] hidden aspect-square w-[min(52rem,60vw)] -translate-x-1/2 -translate-y-1/2 lg:block" />
+      <div className="relative mx-auto flex min-h-dvh max-w-[1320px] flex-col px-4 pb-10 sm:px-8">
+        <Link href="/" className="inline-flex min-h-20 items-center self-start"><Logo /></Link>
+        <main className="panel my-auto w-full max-w-[31rem] self-center p-6 sm:p-9 lg:mr-4 lg:self-end"><SessionProvider>{children}</SessionProvider></main>
       </div>
     </div>
   );

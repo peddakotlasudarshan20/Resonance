@@ -6,9 +6,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-public class FirebaseUserHandlers {
-    public static final String DELETE = "FIREBASE_DELETE_USER";
-    public static final String REVOKE = "FIREBASE_REVOKE_SESSIONS";
+public class SignInHandlers {
+    public static final String DELETE = "DELETE_SIGN_IN";
+    public static final String REVOKE = "END_SESSIONS";
 
     @FunctionalInterface
     interface Action { void run(String payload); }

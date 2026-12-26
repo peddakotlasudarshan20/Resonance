@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import tools.jackson.databind.ObjectMapper;
 
-/** Turns a Firebase ID token into a {@link Caller}. A bad token is refused, never treated as "not signed in". */
+/** Turns a Supabase access token into a {@link Caller}. A bad token is refused, never treated as "not signed in". */
 @Component
 public class AuthenticationFilter extends OncePerRequestFilter {
     public static final String STAFF_HEADER = "X-Staff-Session";
@@ -92,7 +92,7 @@ public class AuthenticationFilter extends OncePerRequestFilter {
                 left join user_platform_role ur on ur.user_id = u.id
                 left join platform_role r on r.code = ur.role_code
                 left join platform_role_permission p on p.role_code = r.code
-                where u.firebase_uid = ? group by u.id""")
+                where u.auth_uid = ? group by u.id""")
                 .param(uid).query(Row.class).optional().orElse(null);
     }
 

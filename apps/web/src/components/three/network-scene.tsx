@@ -3,6 +3,7 @@
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
+import { useWarm } from "./use-3d";
 
 const COUNT = 150;
 const RADIUS = 1.5;
@@ -16,11 +17,11 @@ const NODES = Array.from({ length: COUNT }, (_, i) => {
 const ENDS: readonly (readonly [number, number])[] = [[58, 82], [41, 70], [78, 99], [50, 89], [66, 95], [53, 75]];
 
 /** People on the network, in the colours of different fields. */
-const PEOPLE = NODES.flatMap((at, i) => (i % 6 === 3 ? [{ at, colour: ["#5cc8f2", "#ffd27a", "#f58bb7", "#8ee0b8"][(i / 6 | 0) % 4]! }] : []));
+const PEOPLE = NODES.flatMap((at, i) => (i % 6 === 3 ? [{ at, colour: ["#74e8bd", "#ffbe3d", "#ff9db0", "#e8ffd0"][(i / 6 | 0) % 4]! }] : []));
 /** A soft edge of light, strongest where the ball turns away from the reader. */
 const GLOW = {
   vertexShader: "varying vec3 n; void main() { n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader: "varying vec3 n; void main() { float e = pow(clamp(0.72 + n.z, 0.0, 1.0), 3.0); gl_FragColor = vec4(0.30, 0.56, 1.0, (1.0 - e) * smoothstep(0.0, 0.62, -n.z) * 0.62); }",
+  fragmentShader: "varying vec3 n; void main() { float e = pow(clamp(0.72 + n.z, 0.0, 1.0), 3.0); gl_FragColor = vec4(0.28, 0.92, 0.62, (1.0 - e) * smoothstep(0.0, 0.62, -n.z) * 0.62); }",
 };
 
 /** Far stars, placed by a fixed rule so every visit shows the same sky. */
@@ -31,9 +32,9 @@ const STARS = new Float32Array(Array.from({ length: 420 }, (_, i) => {
 
 /** Tilted rings around the network, each with a traveller on it. */
 const ORBITS = [
-  { radius: 1.86, tilt: [1.25, 0.25, 0], speed: 0.42, colour: "#5cc8f2" },
-  { radius: 2.02, tilt: [1.75, -0.45, 0], speed: -0.31, colour: "#ffd27a" },
-  { radius: 1.94, tilt: [0.55, 0.9, 0], speed: 0.24, colour: "#bf97fb" },
+  { radius: 1.86, tilt: [1.25, 0.25, 0], speed: 0.42, colour: "#74e8bd" },
+  { radius: 2.02, tilt: [1.75, -0.45, 0], speed: -0.31, colour: "#ffbe3d" },
+  { radius: 1.94, tilt: [0.55, 0.9, 0], speed: 0.24, colour: "#c4f0ff" },
 ] as const;
 
 function Orbit({ radius, tilt, speed, colour }: (typeof ORBITS)[number]) {
@@ -60,7 +61,7 @@ function Sky() {
     sky.current.rotation.y = THREE.MathUtils.damp(sky.current.rotation.y, clock.elapsedTime * 0.02 + pointer.x * 0.08, 2, delta);
     sky.current.rotation.x = THREE.MathUtils.damp(sky.current.rotation.x, -pointer.y * 0.06, 2, delta);
   });
-  return <points ref={sky}><bufferGeometry><bufferAttribute attach="attributes-position" args={[STARS, 3]} /></bufferGeometry><pointsMaterial color="#b9ccff" size={0.022} transparent opacity={0.75} depthWrite={false} /></points>;
+  return <points ref={sky}><bufferGeometry><bufferAttribute attach="attributes-position" args={[STARS, 3]} /></bufferGeometry><pointsMaterial color="#d6f5e6" size={0.022} transparent opacity={0.75} depthWrite={false} /></points>;
 }
 
 export type Pair = { index: number; from: string; to: string };
@@ -115,26 +116,27 @@ function Web({ pair, labels }: { pair: Pair; labels: Labels }) {
 
   return (
     <group ref={group}>
-      <mesh><sphereGeometry args={[RADIUS * 0.985, 48, 32]} /><meshStandardMaterial color="#16306e" metalness={0.25} roughness={0.55} transparent opacity={0.86} /></mesh>
-      <lineSegments geometry={lines}><lineBasicMaterial color="#84aaff" transparent opacity={0.6} /></lineSegments>
-      <points geometry={dots}><pointsMaterial color="#dbe7ff" size={0.05} /></points>
+      <mesh><sphereGeometry args={[RADIUS * 0.985, 48, 32]} /><meshStandardMaterial color="#0d4a39" metalness={0.25} roughness={0.55} transparent opacity={0.86} /></mesh>
+      <lineSegments geometry={lines}><lineBasicMaterial color="#5fd3a8" transparent opacity={0.6} /></lineSegments>
+      <points geometry={dots}><pointsMaterial color="#e9fff6" size={0.05} /></points>
       {PEOPLE.map((p, x) => <mesh key={x} position={p.at}><sphereGeometry args={[0.042, 16, 12]} /><meshBasicMaterial color={p.colour} /></mesh>)}
-      <mesh geometry={tube}><meshBasicMaterial color="#ffd27a" /></mesh>
-      <mesh ref={a} position={NODES[i]}><sphereGeometry args={[0.105, 32, 24]} /><meshStandardMaterial color="#5cc8f2" emissive="#5cc8f2" emissiveIntensity={0.7} /></mesh>
-      <mesh ref={b} position={NODES[j]}><sphereGeometry args={[0.105, 32, 24]} /><meshStandardMaterial color="#f58bb7" emissive="#f58bb7" emissiveIntensity={0.7} /></mesh>
+      <mesh geometry={tube}><meshBasicMaterial color="#ffbe3d" /></mesh>
+      <mesh ref={a} position={NODES[i]}><sphereGeometry args={[0.105, 32, 24]} /><meshStandardMaterial color="#74e8bd" emissive="#74e8bd" emissiveIntensity={0.7} /></mesh>
+      <mesh ref={b} position={NODES[j]}><sphereGeometry args={[0.105, 32, 24]} /><meshStandardMaterial color="#ff9db0" emissive="#ff9db0" emissiveIntensity={0.7} /></mesh>
       <mesh ref={pulse}><sphereGeometry args={[0.045, 16, 12]} /><meshBasicMaterial color="#ffffff" /></mesh>
     </group>
   );
 }
 
 export default function NetworkScene({ pair, visible, onReady }: { pair: Pair; visible: boolean; onReady: () => void }) {
+  const { warm, onCreated } = useWarm(onReady);
   const from = useRef<HTMLDivElement>(null), to = useRef<HTMLDivElement>(null);
   const label = "absolute top-0 left-0 rounded-md border bg-surface px-3 py-1 text-[.95rem] font-semibold whitespace-nowrap shadow-lg";
   return (
     <div aria-hidden="true" className="relative h-full w-full">
-      <Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.6]} camera={{ fov: 36, position: [0, 0, 6.9] }} gl={{ alpha: true, antialias: true }} onCreated={onReady} style={{ touchAction: "pan-y" }}>
+      <Canvas frameloop={visible && warm ? "always" : "never"} dpr={[1, 1.6]} camera={{ fov: 36, position: [0, 0, 6.9] }} gl={{ alpha: true, antialias: true }} onCreated={onCreated} style={{ touchAction: "pan-y" }}>
         <ambientLight intensity={0.9} />
-        <directionalLight position={[-3, 4, 5]} intensity={2.2} color="#dfe9ff" />
+        <directionalLight position={[-3, 4, 5]} intensity={2.2} color="#fff6e0" />
         <mesh scale={1.16}><sphereGeometry args={[RADIUS, 48, 32]} /><shaderMaterial args={[GLOW]} side={THREE.BackSide} transparent depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
         <Sky />
         {ORBITS.map((o) => <Orbit key={o.colour} {...o} />)}
@@ -142,7 +144,7 @@ export default function NetworkScene({ pair, visible, onReady }: { pair: Pair; v
       </Canvas>
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div ref={from} className={`${label} border-primary`}>{pair.from}</div>
-        <div ref={to} className={`${label} border-[#f58bb7]`}>{pair.to}</div>
+        <div ref={to} className={`${label} border-[#ff9db0]`}>{pair.to}</div>
       </div>
     </div>
   );

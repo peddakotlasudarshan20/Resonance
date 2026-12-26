@@ -25,7 +25,7 @@ export function Globe({ className = "" }: { className?: string }) {
   return (
     <div ref={ref} className={`relative ${className}`}>
       <svg viewBox="0 0 100 100" aria-hidden="true" className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${ready ? "opacity-0" : ""}`}>
-        <circle cx="50" cy="50" r="46" fill="#101b30" />
+        <circle cx="50" cy="50" r="46" fill="#0b3127" />
         <path d={STILL} stroke="var(--muted)" strokeWidth=".75" strokeLinecap="round" />
       </svg>
       {show && <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "" : "opacity-0"}`}><GlobeScene visible={visible} mono={mono} onReady={onReady} /></div>}

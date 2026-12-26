@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Needs the whole stack: `npm run start:built` and `npm run demo` in the repository root.
+// Needs the test copy: `npm run test:stack` and `npm run demo` in the repository root.
 export default defineConfig({
   testDir: "e2e",
   timeout: 45_000,
@@ -10,7 +10,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: "http://localhost:3100",
     trace: "retain-on-failure",
     launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
   },

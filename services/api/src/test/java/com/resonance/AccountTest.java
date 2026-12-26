@@ -14,7 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 class AccountTest extends ApiTest {
     @Autowired Outbox outbox;
 
-    private long accounts(Person p) { return db.sql("select count(*) from app_user where firebase_uid = ?").param(p.uid).query(Long.class).single(); }
+    private long accounts(Person p) { return db.sql("select count(*) from app_user where auth_uid = ?").param(p.uid).query(Long.class).single(); }
     private Map<String, Object> born(LocalDate d) { return Map.of("displayName", "Ravi", "dateOfBirth", d.toString(), "acceptTerms", true); }
 
     @Test
@@ -32,7 +32,7 @@ class AccountTest extends ApiTest {
     }
 
     @Test
-    void aFailedFirebaseDeletionIsRetriedByTheSweep() {
+    void aFailedSignInDeletionIsRetriedByTheSweep() {
         var p = member("Leaving");
         identities.failing = true;
         try {

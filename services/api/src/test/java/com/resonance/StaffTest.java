@@ -110,7 +110,8 @@ class StaffTest extends ApiTest {
         var p = member("Suspended");
         assertThat(p.post("/api/v1/me/appeals", Map.of("message", "x")).code()).isEqualTo("NOT_SUSPENDED");
         admin.post("/api/v1/staff/accounts/" + p.id + "/suspend", WHY).ok();
-        assertThat(identities.revoked).contains(p.uid);
+        // Still signed in, so they can read why and appeal.
+        assertThat(identities.revoked).doesNotContain(p.uid);
         assertThat(p.get("/api/v1/me").ok().text("suspendedReason")).isEqualTo("Test reason");
         assertThat(p.put("/api/v1/me/profile", profile("X")).code()).isEqualTo("SUSPENDED");
         assertThat(p.post("/api/v1/reports", Map.of("userId", admin.id, "reason", "SPAM", "details", "x")).code()).isEqualTo("SUSPENDED");

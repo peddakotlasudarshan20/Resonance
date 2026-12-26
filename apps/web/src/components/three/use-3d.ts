@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { RootState } from "@react-three/fiber";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 let supported: boolean | undefined;
 
@@ -10,9 +11,13 @@ function capable(): boolean {
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
   if ((nav.hardwareConcurrency ?? 8) <= 2 || (nav.deviceMemory ?? 8) <= 2 || nav.connection?.saveData) return (supported = false);
   try {
-    const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); // No graphics card: drawing on the processor would make the page itself lag.
+    // Without a graphics card the processor would do the drawing, and the page itself would lag.
+    // Not every browser admits to that through the flag, so the name of the renderer is checked as well.
+    const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    const named = gl?.getExtension("WEBGL_debug_renderer_info");
+    const software = !!named && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl!.getParameter(named.UNMASKED_RENDERER_WEBGL)));
     gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    return (supported = gl !== null);
+    return (supported = gl !== null && !software);
   } catch {
     return (supported = false);
   }
@@ -49,6 +54,18 @@ export function use3d() {
   }, [allowed]);
 
   return { ref, show: allowed && wanted, visible, ready, onReady: () => setReady(true) };
+}
+
+/** Lets the graphics card prepare the scene in the background. Drawing at once would freeze the page while it does. */
+export function useWarm(onReady: () => void) {
+  const [warm, setWarm] = useState(false);
+  const onCreated = useCallback(({ gl, scene, camera, invalidate }: RootState) => {
+    const go = () => { setWarm(true); invalidate(); requestAnimationFrame(() => { invalidate(); onReady(); }); };
+    gl.compileAsync(scene, camera).then(go, go);
+    // Ready once is ready for good; a new callback from the page must not start again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return { warm, onCreated };
 }
 
 const watchTheme = (cb: () => void) => {

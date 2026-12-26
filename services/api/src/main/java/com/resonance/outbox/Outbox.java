@@ -21,8 +21,8 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Work for other systems (Firebase, email) is saved with the change that caused it, sent right
- * after commit, and retried by a rare sweep. No polling: Neon must be allowed to sleep.
+ * Work for other systems (Supabase Auth, email) is saved with the change that caused it, sent right
+ * after commit, and retried by a rare sweep. No polling: the service must be allowed to sleep.
  */
 @Component
 public class Outbox {

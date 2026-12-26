@@ -18,7 +18,7 @@ export function PublicOrganisation() {
   const o = org.data;
   return (
     <>
-      <div className="midnight"><div className="wrap py-14">
+      <div className="midnight aurora"><div className="wrap pt-36 pb-14">
         <h1 className="display">{o.name}</h1>
         <p className="mt-3 text-[1.1rem] text-muted">{o.typeName}, {countryName(o.country, locale)}</p>
         {o.verifiedAt && <p className="mt-5"><span className="tag border-brass text-brass-text">{t("official", { date: format.dateTime(new Date(o.verifiedAt), { month: "long", year: "numeric" }) })}</span></p>}
