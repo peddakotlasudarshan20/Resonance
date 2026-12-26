@@ -1,0 +1,10 @@
+# Local development only. Data survives restarts; `docker compose down -v` erases it.
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment: { POSTGRES_DB: resonance, POSTGRES_USER: resonance, POSTGRES_PASSWORD: local-only }
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U resonance"], interval: 1s, timeout: 3s, retries: 40 }
+volumes:
+  postgres:
