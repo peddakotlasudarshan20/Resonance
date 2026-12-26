@@ -88,7 +88,7 @@ function Web({ pair, labels }: { pair: Pair; labels: Labels }) {
 
 export default function NetworkScene({ pair, visible, onReady }: { pair: Pair; visible: boolean; onReady: () => void }) {
   const from = useRef<HTMLDivElement>(null), to = useRef<HTMLDivElement>(null);
-  const label = "absolute top-0 left-0 rounded-md border bg-surface px-3 py-1 text-[.95rem] font-semibold whitespace-nowrap shadow-lg";
+  const label = "absolute top-0 left-0 rounded-md border bg-surface px-3 py-1 text-[.95rem] font-semibold whitespace-nowrap";
   return (
     <div aria-hidden="true" className="relative h-full w-full">
       <Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.6]} camera={{ fov: 36, position: [0, 0, 6.1] }} gl={{ alpha: true, antialias: true }} onCreated={onReady} style={{ touchAction: "pan-y" }}>

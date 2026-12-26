@@ -50,7 +50,7 @@ function Editor({ me, reference }: { me: Me; reference: Schemas["Reference"] }) 
       <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="title">{t("title")}</h1><Link href={`/app/people/${me.profile!.id}`} className="btn">{t("see-mine")}</Link></div>
       <section className="panel grid gap-5">
         <div className="flex items-center gap-4">
-          {form.photoUrl ? <img src={form.photoUrl} alt="" className="tilt h-20 w-20 shrink-0 rounded-full object-cover shadow-lg" /> : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-raised text-2xl font-semibold text-muted">{form.displayName.charAt(0).toUpperCase()}</div>}
+          {form.photoUrl ? <img src={form.photoUrl} alt="" className="h-20 w-20 shrink-0 rounded-full object-cover" /> : <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-raised text-2xl font-semibold text-muted">{form.displayName.charAt(0).toUpperCase()}</div>}
           <div className="w-full"><TextField label={t("photo")} hint={t("photo-hint")} type="url" value={form.photoUrl ?? ""} onChange={(x) => set({ photoUrl: x.target.value || undefined })} /></div>
         </div>
         <TextField label={t("name")} required maxLength={80} value={form.displayName} error={e.displayName} onChange={(x) => set({ displayName: x.target.value })} />
@@ -90,7 +90,7 @@ function Editor({ me, reference }: { me: Me; reference: Schemas["Reference"] }) 
         <SelectField label={t("who-opens")} value={form.visibility} onChange={(x) => set({ visibility: x.target.value })} options={(["PUBLIC", "MEMBERS", "PRIVATE"] as const).map((v) => [v, t(`see-${v}`)] as const)} />
         <Check label={t("discoverable")} hint={t("discoverable-hint")} checked={form.discoverable ?? false} onChange={(x) => set({ discoverable: x.target.checked })} />
       </section>
-      <div className="sticky bottom-[4.6rem] z-20 flex flex-wrap items-center gap-4 rounded-lg border bg-surface p-3 shadow-lg lg:bottom-4">
+      <div className="sticky bottom-[4.6rem] z-20 flex flex-wrap items-center gap-4 rounded-lg border bg-surface p-3 lg:bottom-4">
         <button className="btn btn-primary" disabled={busy}>{busy ? t("saving") : t("save")}</button>
         <span role="status">{saved && t("saved")}</span>
         <Problem error={error} />

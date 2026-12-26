@@ -9,7 +9,7 @@ const listeners = new Set<() => void>();
 
 function read(): Choice {
   const t = localStorage.getItem("theme");
-  return CHOICES.includes(t as Choice) ? (t as Choice) : "dark";
+  return CHOICES.includes(t as Choice) ? (t as Choice) : "light";
 }
 function apply(choice: Choice) {
   localStorage.setItem("theme", choice);
@@ -26,7 +26,7 @@ function subscribe(cb: () => void) {
 
 export function ThemeSwitch() {
   const t = useTranslations("theme");
-  const choice = useSyncExternalStore<Choice>(subscribe, read, () => "dark");
+  const choice = useSyncExternalStore<Choice>(subscribe, read, () => "light");
   return (
     <fieldset>
       <legend className="field-label">{t("label")}</legend>

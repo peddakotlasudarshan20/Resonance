@@ -58,13 +58,13 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[15.5rem_1fr]">
       <a href="#main" className="btn skip">{t("skip")}</a>
-      <aside className="midnight aurora sticky top-0 hidden h-dvh flex-col gap-6 p-5 lg:flex">
+      <aside className="midnight sticky top-0 hidden h-dvh flex-col gap-6 p-5 lg:flex">
         <Link href="/app" className="flex min-h-11 items-center"><Logo /></Link>
         <Switcher />
         <nav aria-label={t("main")}>
           <ul className="grid gap-1">
             {NAV.map(([k, href]) => (
-              <li key={k}><Link href={href} aria-current={active(href) ? "page" : undefined} className="flex min-h-11 items-center gap-3 rounded-md px-3 text-muted transition-[transform,background-color] duration-200 hover:translate-x-1 hover:bg-raised hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_3px_0_0_var(--brass)]"><Icon name={k} />{t(k)}{badge(k)}</Link></li>
+              <li key={k}><Link href={href} aria-current={active(href) ? "page" : undefined} className="flex min-h-11 items-center gap-3 rounded-md px-3 text-muted transition-colors duration-200 hover:bg-raised hover:text-ink aria-[current=page]:bg-raised aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_3px_0_0_var(--brass)]"><Icon name={k} />{t(k)}{badge(k)}</Link></li>
             ))}
           </ul>
         </nav>
@@ -86,7 +86,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </header>
         <main id="main" tabIndex={-1} className="mx-auto max-w-[70rem] px-4 pt-7 pb-28 outline-none sm:px-8 lg:py-10"><Gate>{children}</Gate></main>
       </div>
-      <nav aria-label={t("main")} className="midnight glass-bar fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label={t("main")} className="midnight fixed inset-x-0 bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] lg:hidden">
         <ul className="grid grid-cols-5">
           {BAR.map(([k, href]) => (
             <li key={k} className="min-w-0"><Link href={href} aria-current={active(href) ? "page" : undefined} className="flex min-h-16 flex-col items-center justify-center gap-0.5 text-[.78rem] text-muted aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_3px_0_var(--brass)]"><span className="flex items-center gap-1"><Icon name={k} />{badge(k)}</span><span className="max-w-full truncate px-0.5">{t(`${k}-short`)}</span></Link></li>

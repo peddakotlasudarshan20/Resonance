@@ -32,7 +32,7 @@ function View({ p }: { p: Project }) {
   const path = { params: { path: { id: p.id } } };
   return (
     <div className="grid gap-8 wrap-anywhere">
-      <header className="midnight aurora rounded-lg border p-6 sm:p-8">
+      <header className="midnight rounded-lg border p-6 sm:p-8">
         <p className="text-muted">{[p.field?.name, t(`see-${p.visibility as "MEMBERS" | "TEAM"}`)].filter(Boolean).join(" · ")}</p>
         <h1 className="title mt-1">{p.title}</h1>
         <p className="mt-4 font-semibold text-brass-text">{t("stage-now", { n: at + 1, stage: t(`stage-${p.stage}`) })}</p>
