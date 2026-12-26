@@ -16,6 +16,9 @@ next-env.d.ts
 .vscode/
 .DS_Store
 firebase/.emulator-data/
+firebase-export-*/
+*.tmp.json
+.vercel/
 service-account*.json
 # Written by `next dev` every time it runs
 apps/web/AGENTS.md

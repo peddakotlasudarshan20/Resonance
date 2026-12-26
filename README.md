@@ -36,9 +36,21 @@ Demo accounts exist only on your computer. The script refuses to run against a r
 - Profiles with several roles, and a separate privacy setting for each section
 - Finding people by name, field and skill; blocking and reporting
 - Workspaces for companies, universities and laboratories: invitations, roles, verification
+- A 3D interface that can be installed as an app from the browser, and lists that refresh themselves every 10 to 15 seconds
 - An administration area with invitations, authenticator codes, suspension, appeals, figures and a tamper-evident log
 
-Matching, collaboration requests, chat, projects, files, communities and opportunities are not built yet. Nothing is deployed yet.
+Matching, collaboration requests, chat, projects, files, communities and opportunities are not built yet.
+
+## Put it online
+
+The API and its database run on Render, the website on Vercel, and sign-in on your own Firebase project.
+
+1. **Firebase.** Create a project and a web app. Under Authentication, turn on Email/Password and Google. Under Project settings > Service accounts, generate a private key and keep it out of Git.
+2. **Render.** Choose New > Blueprint and pick this repository; `render.yaml` describes the rest. Enter `FIREBASE_PROJECT_ID` and `WEB_ORIGIN`, and upload the private key as a Secret File named `firebase.json`.
+3. **Vercel.** Import this repository with `apps/web` as the root directory. Set `NEXT_PUBLIC_API_URL` to the Render address, `NEXT_PUBLIC_SITE_URL` to the Vercel address, and the `NEXT_PUBLIC_FIREBASE_*` values from step 1. Leave out `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR`.
+4. Add the Vercel domain under Firebase Authentication > Settings > Authorized domains, and make sure `WEB_ORIGIN` on Render matches it exactly.
+
+Render's free plan sleeps when idle, so the first request can take a minute, and its free database expires after 30 days. Choose paid plans before real members join.
 
 ## Tests
 
