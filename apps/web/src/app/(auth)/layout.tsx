@@ -1,17 +1,18 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { PlateStage } from "@/components/three/plate";
 import { Logo } from "@/components/logo";
 import { SessionProvider } from "@/lib/session";
 
+const MODES = [{ n: 2, m: 5 }, { n: 3, m: 5 }];
+
 export default function AuthLayout({ children }: { children: ReactNode }) {
-  const t = useTranslations("home");
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,38rem)]">
-      <div className="relative hidden border-r bg-raised lg:flex lg:flex-col lg:justify-center lg:px-16">
+      <div className="midnight aurora relative hidden overflow-hidden lg:block">
         <Link href="/" className="absolute top-8 left-10 z-10"><Logo /></Link>
-        <p className="title max-w-[20ch] font-serif font-semibold">{t("headline")}</p>
-        <p className="mt-5 max-w-[44ch] text-[1.1rem] text-muted">{t("lead")}</p>
+        <div aria-hidden="true" className="drift" />
+        <div className="absolute inset-0 grid place-items-center"><PlateStage modes={MODES} className="aspect-square w-[88%]" /></div>
       </div>
       <div>
         <div className="midnight px-5 py-3 lg:hidden"><Link href="/" className="inline-flex min-h-11 items-center"><Logo /></Link></div>

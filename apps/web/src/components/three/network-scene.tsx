@@ -23,6 +23,46 @@ const GLOW = {
   fragmentShader: "varying vec3 n; void main() { float e = pow(clamp(0.72 + n.z, 0.0, 1.0), 3.0); gl_FragColor = vec4(0.30, 0.56, 1.0, (1.0 - e) * smoothstep(0.0, 0.62, -n.z) * 0.62); }",
 };
 
+/** Far stars, placed by a fixed rule so every visit shows the same sky. */
+const STARS = new Float32Array(Array.from({ length: 420 }, (_, i) => {
+  const y = 1 - ((i * 0.618) % 1) * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996, far = 2.5 + ((i * 7919) % 100) / 55;
+  return [Math.cos(a) * r * far, y * far, Math.sin(a) * r * far - 1.2];
+}).flat());
+
+/** Tilted rings around the network, each with a traveller on it. */
+const ORBITS = [
+  { radius: 1.86, tilt: [1.25, 0.25, 0], speed: 0.42, colour: "#5cc8f2" },
+  { radius: 2.02, tilt: [1.75, -0.45, 0], speed: -0.31, colour: "#ffd27a" },
+  { radius: 1.94, tilt: [0.55, 0.9, 0], speed: 0.24, colour: "#bf97fb" },
+] as const;
+
+function Orbit({ radius, tilt, speed, colour }: (typeof ORBITS)[number]) {
+  const traveller = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => { if (traveller.current) traveller.current.rotation.z = clock.elapsedTime * speed; });
+  return (
+    <group rotation={[...tilt]}>
+      <mesh><torusGeometry args={[radius, 0.004, 6, 160]} /><meshBasicMaterial color={colour} transparent opacity={0.38} /></mesh>
+      <group ref={traveller}>
+        <mesh position={[radius, 0, 0]}><sphereGeometry args={[0.045, 16, 12]} /><meshBasicMaterial color={colour} /></mesh>
+        <mesh position={[radius, 0, 0]}><sphereGeometry args={[0.1, 16, 12]} /><meshBasicMaterial color={colour} transparent opacity={0.22} depthWrite={false} /></mesh>
+        {/* The trail it leaves behind. */}
+        <mesh rotation={[0, 0, speed > 0 ? -0.7 : 0]}><torusGeometry args={[radius, 0.011, 6, 40, 0.7]} /><meshBasicMaterial color={colour} transparent opacity={0.6} /></mesh>
+      </group>
+    </group>
+  );
+}
+
+/** The sky follows the pointer less than the network does, which is what gives the scene its depth. */
+function Sky() {
+  const sky = useRef<THREE.Points>(null);
+  useFrame(({ clock, pointer }, delta) => {
+    if (!sky.current) return;
+    sky.current.rotation.y = THREE.MathUtils.damp(sky.current.rotation.y, clock.elapsedTime * 0.02 + pointer.x * 0.08, 2, delta);
+    sky.current.rotation.x = THREE.MathUtils.damp(sky.current.rotation.x, -pointer.y * 0.06, 2, delta);
+  });
+  return <points ref={sky}><bufferGeometry><bufferAttribute attach="attributes-position" args={[STARS, 3]} /></bufferGeometry><pointsMaterial color="#b9ccff" size={0.022} transparent opacity={0.75} depthWrite={false} /></points>;
+}
+
 export type Pair = { index: number; from: string; to: string };
 type Labels = { from: RefObject<HTMLDivElement | null>; to: RefObject<HTMLDivElement | null> };
 
@@ -88,13 +128,15 @@ function Web({ pair, labels }: { pair: Pair; labels: Labels }) {
 
 export default function NetworkScene({ pair, visible, onReady }: { pair: Pair; visible: boolean; onReady: () => void }) {
   const from = useRef<HTMLDivElement>(null), to = useRef<HTMLDivElement>(null);
-  const label = "absolute top-0 left-0 rounded-md border bg-surface px-3 py-1 text-[.95rem] font-semibold whitespace-nowrap";
+  const label = "absolute top-0 left-0 rounded-md border bg-surface px-3 py-1 text-[.95rem] font-semibold whitespace-nowrap shadow-lg";
   return (
     <div aria-hidden="true" className="relative h-full w-full">
       <Canvas frameloop={visible ? "always" : "never"} dpr={[1, 1.6]} camera={{ fov: 36, position: [0, 0, 6.1] }} gl={{ alpha: true, antialias: true }} onCreated={onReady} style={{ touchAction: "pan-y" }}>
         <ambientLight intensity={0.9} />
         <directionalLight position={[-3, 4, 5]} intensity={2.2} color="#dfe9ff" />
         <mesh scale={1.16}><sphereGeometry args={[RADIUS, 48, 32]} /><shaderMaterial args={[GLOW]} side={THREE.BackSide} transparent depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
+        <Sky />
+        {ORBITS.map((o) => <Orbit key={o.colour} {...o} />)}
         <Web pair={pair} labels={{ from, to }} />
       </Canvas>
       <div className="pointer-events-none absolute inset-0 overflow-hidden">

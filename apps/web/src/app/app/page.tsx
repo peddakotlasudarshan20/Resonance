@@ -21,7 +21,7 @@ export default function Home() {
   const counts = [["count-fields", fields.length], ["count-offers", skills?.offers.length ?? 0], ["count-needs", skills?.needs.length ?? 0]] as const;
   return (
     <>
-      <section className="midnight mb-8 overflow-hidden rounded-lg border">
+      <section className="midnight aurora mb-8 overflow-hidden rounded-lg border">
         <div className="relative grid items-center gap-x-6 p-6 sm:grid-cols-[1fr_15rem] sm:p-8 lg:grid-cols-[1fr_19rem]">
           <div>
             <h1 className="title">{t("hello", { name: me.profile!.displayName.split(" ")[0]! })}</h1>
