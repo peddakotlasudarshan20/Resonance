@@ -40,6 +40,7 @@ tasks.withType<JavaCompile> { options.compilerArgs.add("-parameters") }
 
 tasks.test {
     useJUnitPlatform()
+    systemProperty("user.timezone", "UTC") // The same zone ResonanceApplication sets.
     // Set by CI and `scripts/openapi.sh`: the test suite writes the spec the web client is generated from.
     systemProperty("openapi.output", rootDir.resolve("../../docs/openapi.json").path)
     testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }

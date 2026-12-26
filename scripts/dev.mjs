@@ -1,7 +1,7 @@
 // Starts everything locally: PostgreSQL, the Firebase Auth emulator, the Java API and the website.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { API, apiEnv, AUTH_HOST, PROJECT, ready, ROOT } from "./lib.mjs";
+import { API, apiEnv, AUTH_HOST, GRADLE, PROJECT, ready, ROOT } from "./lib.mjs";
 
 const built = process.argv.includes("--built");
 const windows = process.platform === "win32";
@@ -35,7 +35,7 @@ if (built && spawnSync(process.execPath, [next, "build"], { cwd: `${ROOT}/apps/w
 const saved = `${ROOT}/firebase/.emulator-data`;
 // Started through node rather than npx, which does not pass the stop signal on.
 run("The Auth emulator", process.execPath, [`${ROOT}/node_modules/firebase-tools/lib/bin/firebase.js`, "--config", "firebase/firebase.json", "--project", PROJECT, "emulators:start", "--only", "auth", ...(existsSync(saved) ? ["--import", saved] : []), "--export-on-exit", saved], ROOT);
-run("The API", windows ? "gradlew.bat" : "./gradlew", ["bootRun", "--console=plain", "-q"], `${ROOT}/services/api`, apiEnv);
+run("The API", GRADLE, ["bootRun", "--console=plain", "-q"], `${ROOT}/services/api`, apiEnv);
 run("The website", process.execPath, [next, built ? "start" : "dev"], `${ROOT}/apps/web`, web);
 
 try {
