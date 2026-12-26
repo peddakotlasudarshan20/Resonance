@@ -9,11 +9,10 @@ const listeners = new Set<() => void>();
 
 function read(): Choice {
   const t = localStorage.getItem("theme");
-  return CHOICES.includes(t as Choice) ? (t as Choice) : "system";
+  return CHOICES.includes(t as Choice) ? (t as Choice) : "dark";
 }
 function apply(choice: Choice) {
-  if (choice === "system") localStorage.removeItem("theme");
-  else localStorage.setItem("theme", choice);
+  localStorage.setItem("theme", choice);
   document.documentElement.dataset.theme = choice !== "system" ? choice : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   listeners.forEach((l) => l());
 }
@@ -27,7 +26,7 @@ function subscribe(cb: () => void) {
 
 export function ThemeSwitch() {
   const t = useTranslations("theme");
-  const choice = useSyncExternalStore<Choice>(subscribe, read, () => "system");
+  const choice = useSyncExternalStore<Choice>(subscribe, read, () => "dark");
   return (
     <fieldset>
       <legend className="field-label">{t("label")}</legend>

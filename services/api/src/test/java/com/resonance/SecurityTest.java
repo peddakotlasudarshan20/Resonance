@@ -107,6 +107,21 @@ class SecurityTest extends ApiTest {
     }
 
     @Test
+    void oneBusyMemberIsSlowedDownWithoutBlockingOthersOnTheSameNetwork() throws Exception {
+        var busy = registered("Busy");
+        var calm = registered("Calm");
+        int last = 0;
+        for (int i = 0; i < 130 && last != 429; i++) last = fromCampus(busy);
+        assertThat(last).isEqualTo(429);
+        assertThat(fromCampus(calm)).isNotEqualTo(429);
+    }
+
+    private int fromCampus(Person who) throws Exception {
+        return mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/v1/reports").header("Authorization", "Bearer " + who.token())
+                .with(r -> { r.setRemoteAddr("203.0.113.50"); return r; })).andReturn().getResponse().getStatus();
+    }
+
+    @Test
     void theApiDescriptionIsWrittenForTheWebClient() throws Exception {
         var spec = visitor("/v3/api-docs").ok().body();
         ((tools.jackson.databind.node.ObjectNode) spec).remove("servers");

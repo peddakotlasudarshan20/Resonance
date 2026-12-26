@@ -81,6 +81,9 @@ public final class ProfileDtos {
             ProfileView profile, ProfileSettings settings, @NotNull List<MyOrganisation> organisations,
             @NotNull List<MyInvitation> invitations, @NotNull List<String> staffRoles, @NotNull List<String> staffPermissions) {}
 
+    /** Why two people fit, in words. There is deliberately no score to compare people by. */
+    public record Match(@NotNull MemberCard member, @NotNull List<String> theyCanHelpWith, @NotNull List<String> youCanHelpWith, @NotNull List<String> sharedFields) {}
+
     public record MemberCard(@NotNull UUID id, @NotNull String displayName, @NotNull String headline, @NotNull List<String> identities,
                              @NotNull List<FieldRef> fields, @NotNull List<String> offers, @NotNull List<String> needs, @NotNull List<String> badges) {}
 }

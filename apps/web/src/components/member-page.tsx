@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { api, unwrap } from "@/lib/api/client";
+import { AskButton } from "./ask";
 import { ProfileView } from "./profile-view";
 import { ReportDialog } from "./report-dialog";
 import { Loading, Modal, Problem, useAction } from "./ui";
@@ -24,8 +25,8 @@ export function MemberPage({ signedIn, myId }: { signedIn: boolean; myId?: strin
       <ProfileView profile={member.data} />
       {signedIn && myId !== id && (
         <div className="mt-10 border-t pt-6">
-          <p className="mb-4 text-muted">{t("requests-soon")}</p>
           <div className="flex flex-wrap gap-3">
+            <AskButton toId={id} name={member.data.displayName} />
             <button type="button" className="btn" onClick={() => setAsking("block")}>{t("block")}</button>
             <button type="button" className="btn" onClick={() => setAsking("report")}>{t("report")}</button>
           </div>

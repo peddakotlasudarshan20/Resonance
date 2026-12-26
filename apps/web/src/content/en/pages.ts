@@ -19,12 +19,12 @@ export const PAGES = {
     sections: [
       { heading: "1. Say what you are curious about", text: ["Joining asks three things: what you are curious about, what you can do, and what help you need. It takes about two minutes. Everything else can wait."] },
       { heading: "2. Find who you are missing", text: ["You can look for people by field and skill today. Suggestions with reasons, such as \"she lists PCB design and wants to learn biomedical work\", are being built next."] },
-      { heading: "3. Ask, and be asked", text: ["You will send a request with a purpose and a short message. Nothing opens until the other person accepts. Nobody is ever added to a project without agreeing."] },
-      { heading: "4. Work in private", text: ["An accepted request opens a workspace for the people in it, with chat, files, tasks and notes."] },
+      { heading: "3. Ask, and be asked", text: ["You send a request with a purpose and a short message. Nothing opens until the other person accepts. Nobody is ever added to a project without agreeing."] },
+      { heading: "4. Work in private", text: ["An accepted request opens a workspace for the people in it, with a chat only they can read. Files, tasks and shared notes come later."] },
       { heading: "5. Show your evidence honestly", text: ["A project moves through eleven stages, from initial idea to published or completed. Stages that make a claim need matching evidence. A simulation is never shown as an experiment. Resonance never calls a project proven or correct."] },
       { heading: "6. Reach the people who can use it", text: ["If every owner agrees, companies that follow the field can be told when a project reaches a new stage. They see only what the team chose to share."] },
-      { heading: "What is open today", list: ["Accounts, profiles and privacy settings.", "Finding people by name, field and skill.", "Workspaces for companies, universities and laboratories: members, roles, invitations and verification.", "Blocking, reporting and appeals."] },
-      { heading: "What comes next", list: ["Matching with reasons, requests, chat and notifications.", "Projects, stages, evidence, files and publications.", "Communities, the feed, opportunities and the industry flow."] },
+      { heading: "What is open today", list: ["Accounts, profiles and privacy settings.", "Finding people by name, field and skill, and suggestions that say why two people fit.", "Collaboration requests and private workspaces with chat.", "Projects, teams, the eleven stages and links to evidence.", "Workspaces for companies, universities and laboratories: members, roles, invitations and verification.", "Blocking, reporting and appeals."] },
+      { heading: "What comes next", list: ["Sharing files and papers, and adding publications to a profile.", "Notifications by email, and telling teams about related work.", "Communities, the feed, opportunities and the industry flow."] },
     ],
   },
   security: {

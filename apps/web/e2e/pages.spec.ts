@@ -3,7 +3,7 @@ import { type Page } from "@playwright/test";
 import { demo, expect, signIn, test } from "./helpers";
 
 const PUBLIC = ["/", "/about", "/how-it-works", "/explore/researchers", "/explore/projects", "/communities", "/opportunities", "/companies", "/universities", "/security", "/guidelines", "/privacy", "/terms", "/copyright", "/research-integrity", "/help", "/contact", "/sign-in", "/join", "/reset-password"];
-const SIGNED_IN = ["/app", "/app/people", "/app/organisations", "/app/organisations/new", "/app/profile", "/app/settings"];
+const SIGNED_IN = ["/app", "/app/people", "/app/projects", "/app/projects/new", "/app/messages", "/app/organisations", "/app/organisations/new", "/app/profile", "/app/settings"];
 
 async function check(page: Page, path: string, theme: string) {
   await page.goto(path);

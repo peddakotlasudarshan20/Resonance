@@ -35,12 +35,14 @@ public class AuthenticationFilter extends OncePerRequestFilter {
     private final JdbcClient db;
     private final Time time;
     private final ObjectMapper json;
+    private final RateLimitFilter rate;
 
-    public AuthenticationFilter(IdentityProvider identities, JdbcClient db, Time time, ObjectMapper json) {
+    public AuthenticationFilter(IdentityProvider identities, JdbcClient db, Time time, ObjectMapper json, RateLimitFilter rate) {
         this.identities = identities;
         this.db = db;
         this.time = time;
         this.json = json;
+        this.rate = rate;
     }
 
     @Override
@@ -56,6 +58,7 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             refuse(response, "BAD_TOKEN", "Your session is not valid. Sign in again.");
             return;
         }
+        if (!rate.allowAccount(request, response, identity.uid())) return;
         var row = load(identity.uid());
         if (row != null && row.sessionsValidAfter != null
                 && !identity.signedInAt().isAfter(row.sessionsValidAfter.toInstant())) {

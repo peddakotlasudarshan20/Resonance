@@ -35,11 +35,14 @@ Demo accounts exist only on your computer. The script refuses to run against a r
 - Joining with email or Google, email confirmation, password recovery, and a kind refusal for under-18s
 - Profiles with several roles, and a separate privacy setting for each section
 - Finding people by name, field and skill; blocking and reporting
+- Suggestions that find people whose skills complete yours, and say why
+- Collaboration requests, and a private workspace with chat once someone accepts
+- Projects with a team, eleven research stages, and evidence required for the last three
 - Workspaces for companies, universities and laboratories: invitations, roles, verification
-- A 3D interface that can be installed as an app from the browser, and lists that refresh themselves every 10 to 15 seconds
+- A 3D interface that can be installed as an app from the browser, and lists that refresh themselves every 10 to 30 seconds (an open chat every 2.5)
 - An administration area with invitations, authenticator codes, suspension, appeals, figures and a tamper-evident log
 
-Matching, collaboration requests, chat, projects, files, communities and opportunities are not built yet.
+Files, publications, communities, the feed, opportunities, company alerts and offline use are not built yet.
 
 ## Put it online
 

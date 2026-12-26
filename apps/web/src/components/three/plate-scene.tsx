@@ -199,7 +199,7 @@ export function Studio({ wide, reach = 1 }: { wide: boolean; reach?: number }) {
     return () => { room.dispose(); maker.dispose(); };
   }, [gl, scene, invalidate]);
   useEffect(() => {
-    const fit = reach * Math.max(1, (wide ? 2 : 1.12) / (size.width / size.height));
+    const fit = reach * Math.max(1, (wide ? 2 : 1.36) / (size.width / size.height));
     camera.position.set(wide ? 0 : -0.55 * fit, 2.35 * fit, 2.15 * fit);
     camera.lookAt(0, -0.08, 0);
     invalidate();

@@ -165,6 +165,10 @@ public class AccountService {
         if (!alone.isEmpty()) {
             throw ApiException.conflict("LAST_OWNER", "You are the only owner of " + String.join(", ", alone) + ". Make someone else an owner, or delete it, first.");
         }
+        // A shared project outlives its owner: the longest-standing colleague takes it over. One with nobody else goes too.
+        db.sql("""
+                update project p set owner_id = (select m.user_id from project_member m where m.project_id = p.id and m.user_id <> p.owner_id order by m.joined_at, m.user_id limit 1)
+                where p.owner_id = ? and exists (select 1 from project_member m where m.project_id = p.id and m.user_id <> p.owner_id)""").param(me.id()).update();
         outbox.send(FirebaseUserHandlers.DELETE, users.findById(me.id()).orElseThrow().firebaseUid());
         db.sql("delete from app_user where id = ?").param(me.id()).update();
     }
@@ -184,6 +188,10 @@ public class AccountService {
         out.put("reportsYouMade", rows("select reason, details, status, created_at from report where reporter_id = ?", me.id()));
         out.put("appeals", rows("select message, status, decision, created_at, decided_at from appeal where user_id = ?", me.id()));
         out.put("blockedPeople", rows("select blocked_id, created_at from user_block where user_id = ?", me.id()));
+        out.put("projects", rows("select p.title, p.problem, p.description, p.objective, p.stage, p.visibility, p.created_at from project_member m join project p on p.id = m.project_id where m.user_id = ?", me.id()));
+        out.put("projectUpdates", rows("select project_id, stage, kind, body, link, created_at from project_update where author_id = ?", me.id()));
+        out.put("requestsYouSent", rows("select to_id, project_id, message, status, created_at from collaboration_request where from_id = ?", me.id()));
+        out.put("messagesYouSent", rows("select workspace_id, body, created_at from message where author_id = ? order by created_at", me.id()));
         out.put("activeDays", rows("select day from daily_activity where user_id = ? order by day", me.id()));
         return out;
     }

@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/v1/projects/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["project"];
+        put: operations["saveProject"];
+        post?: never;
+        delete: operations["deleteProject"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organisations/{slug}": {
         parameters: {
             query?: never;
@@ -79,6 +95,38 @@ export interface paths {
         put: operations["block"];
         post?: never;
         delete: operations["unblock"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["leaveWorkspace"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -308,6 +356,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["requests"];
+        put?: never;
+        post: operations["ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["withdrawRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["declineRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["acceptRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports": {
         parameters: {
             query?: never;
@@ -318,6 +430,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["projects"];
+        put?: never;
+        post: operations["createProject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["addUpdate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -462,6 +606,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workspaces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workspace"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -740,6 +916,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["matches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/export": {
         parameters: {
             query?: never;
@@ -808,6 +1000,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ProjectInput: {
+            title: string;
+            problem: string;
+            description: string;
+            objective: string;
+            /** Format: uuid */
+            fieldId?: string;
+            visibility: string;
+            skillIds: string[];
+        };
         UpdateInput: {
             name: string;
             country: string;
@@ -980,6 +1182,9 @@ export interface components {
             needs: components["schemas"]["Named"][];
             helpNeeded: string;
         };
+        MessageInput: {
+            body: string;
+        };
         TermInput: {
             /** @enum {string} */
             kind: "FIELD" | "SUBTOPIC" | "SKILL";
@@ -1029,6 +1234,17 @@ export interface components {
         TokenInput: {
             token: string;
         };
+        RequestInput: {
+            /** Format: uuid */
+            toId: string;
+            /** Format: uuid */
+            projectId?: string;
+            message: string;
+        };
+        Created: {
+            /** Format: uuid */
+            id: string;
+        };
         ReportInput: {
             /** Format: uuid */
             userId?: string;
@@ -1037,6 +1253,14 @@ export interface components {
             /** @enum {string} */
             reason: "FAKE_ACCOUNT" | "IMPERSONATION" | "HARASSMENT" | "SPAM" | "COPYRIGHT" | "OTHER";
             details: string;
+        };
+        ProjectUpdateInput: {
+            /** @enum {string} */
+            stage: "IDEA" | "HYPOTHESIS" | "THEORY" | "MATHEMATICS" | "COMPUTATION" | "SIMULATION" | "EXPERIMENT_PLANNED" | "EXPERIMENT_RUNNING" | "EXPERIMENT_RESULTS" | "REPLICATED" | "PUBLISHED";
+            /** @enum {string} */
+            kind: "NOTE" | "THEORY" | "SIMULATION" | "EXPERIMENT" | "REVIEW";
+            body: string;
+            link: string;
         };
         CreateInput: {
             name: string;
@@ -1088,6 +1312,38 @@ export interface components {
             /** Format: date */
             dateOfBirth: string;
             acceptTerms?: boolean;
+        };
+        WorkspaceView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId?: string;
+            projectTitle?: string;
+            people: string;
+            lastMessage?: string;
+            /** Format: date-time */
+            lastAt?: string;
+            /** Format: int32 */
+            unread?: number;
+        };
+        MessageView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            authorId: string;
+            authorName: string;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        WorkspaceDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId?: string;
+            projectTitle?: string;
+            members: components["schemas"]["Named"][];
+            messages: components["schemas"]["MessageView"][];
         };
         Status: {
             service: string;
@@ -1285,6 +1541,23 @@ export interface components {
             page?: number;
             hasMore?: boolean;
         };
+        RequestView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            otherId: string;
+            otherName: string;
+            incoming?: boolean;
+            /** Format: uuid */
+            projectId?: string;
+            projectTitle?: string;
+            message: string;
+            status: string;
+            /** Format: uuid */
+            workspaceId?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         Category: {
             code: string;
             name: string;
@@ -1329,6 +1602,67 @@ export interface components {
             /** Format: uuid */
             fieldId: string;
             name: string;
+        };
+        PageProjectCard: {
+            items?: components["schemas"]["ProjectCard"][];
+            /** Format: int32 */
+            page?: number;
+            hasMore?: boolean;
+        };
+        ProjectCard: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            problem: string;
+            /** @enum {string} */
+            stage: "IDEA" | "HYPOTHESIS" | "THEORY" | "MATHEMATICS" | "COMPUTATION" | "SIMULATION" | "EXPERIMENT_PLANNED" | "EXPERIMENT_RUNNING" | "EXPERIMENT_RESULTS" | "REPLICATED" | "PUBLISHED";
+            visibility: string;
+            fieldName?: string;
+            fieldSlug?: string;
+            /** Format: uuid */
+            ownerId: string;
+            ownerName: string;
+            skills: string[];
+            /** Format: int32 */
+            people?: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ProjectView: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            problem: string;
+            description: string;
+            objective: string;
+            /** @enum {string} */
+            stage: "IDEA" | "HYPOTHESIS" | "THEORY" | "MATHEMATICS" | "COMPUTATION" | "SIMULATION" | "EXPERIMENT_PLANNED" | "EXPERIMENT_RUNNING" | "EXPERIMENT_RESULTS" | "REPLICATED" | "PUBLISHED";
+            visibility: string;
+            field?: components["schemas"]["FieldRef"];
+            /** Format: uuid */
+            ownerId: string;
+            skills: components["schemas"]["Named"][];
+            team: components["schemas"]["Named"][];
+            updates: components["schemas"]["UpdateView"][];
+            mine?: boolean;
+            onTeam?: boolean;
+            /** Format: uuid */
+            workspaceId?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        UpdateView: {
+            /** Format: uuid */
+            id: string;
+            authorName?: string;
+            /** @enum {string} */
+            stage: "IDEA" | "HYPOTHESIS" | "THEORY" | "MATHEMATICS" | "COMPUTATION" | "SIMULATION" | "EXPERIMENT_PLANNED" | "EXPERIMENT_RUNNING" | "EXPERIMENT_RESULTS" | "REPLICATED" | "PUBLISHED";
+            /** @enum {string} */
+            kind: "NOTE" | "THEORY" | "SIMULATION" | "EXPERIMENT" | "REVIEW";
+            body: string;
+            link: string;
+            /** Format: date-time */
+            createdAt: string;
         };
         OrgCard: {
             /** Format: uuid */
@@ -1396,6 +1730,12 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        Match: {
+            member: components["schemas"]["MemberCard"];
+            theyCanHelpWith: string[];
+            youCanHelpWith: string[];
+            sharedFields: string[];
+        };
         MyAppeal: {
             message: string;
             status: string;
@@ -1412,6 +1752,72 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProjectView"];
+                };
+            };
+        };
+    };
+    saveProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    deleteProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     organisation: {
         parameters: {
             query?: never;
@@ -1618,6 +2024,50 @@ export interface operations {
             header?: never;
             path: {
                 userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    leaveWorkspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
             };
             cookie?: never;
         };
@@ -1957,6 +2407,110 @@ export interface operations {
             };
         };
     };
+    requests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RequestView"][];
+                };
+            };
+        };
+    };
+    ask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    withdrawRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    declineRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    acceptRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Created"];
+                };
+            };
+        };
+    };
     report: {
         parameters: {
             query?: never;
@@ -1972,6 +2526,79 @@ export interface operations {
         responses: {
             /** @description Created */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    projects: {
+        parameters: {
+            query?: {
+                q?: string;
+                field?: string;
+                mine?: boolean;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageProjectCard"];
+                };
+            };
+        };
+    };
+    createProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Created"];
+                };
+            };
+        };
+    };
+    addUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectUpdateInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2268,6 +2895,48 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    workspaces: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WorkspaceView"][];
+                };
+            };
+        };
+    };
+    workspace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WorkspaceDetail"];
+                };
             };
         };
     };
@@ -2654,6 +3323,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    matches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Match"][];
+                };
             };
         };
     };

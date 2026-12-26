@@ -1,11 +1,11 @@
 "use client";
 
-import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
-import { api, unwrap, type Me, type Schemas } from "@/lib/api/client";
-import { Empty, Loading, Problem, useAction } from "./ui";
-import { MemberCard } from "./member-card";
+import { useTranslations } from "next-intl";
+import { api, unwrap, type Me } from "@/lib/api/client";
+import { Matches } from "./matches";
+import { Empty, Problem, useAction } from "./ui";
 
 export function Invitations({ me }: { me: Me }) {
   const t = useTranslations("dashboard");
@@ -26,33 +26,6 @@ export function Invitations({ me }: { me: Me }) {
         </li>
       ))}
       <Problem error={error} />
-    </ul>
-  );
-}
-
-/** People who offer something this member said they need: real, and explained, before full matching exists. */
-function WhoCanHelp({ me }: { me: Me }) {
-  const t = useTranslations("dashboard");
-  const format = useFormatter();
-  const needs = me.profile!.skills?.needs.slice(0, 3) ?? [];
-  const found = useQueries({ queries: needs.map((s) => ({ queryKey: ["members", "", "", s.name, 0], refetchInterval: 15_000, queryFn: () => unwrap(api.GET("/api/v1/members", { params: { query: { skill: s.name, page: 0 } } })) })) });
-  if (!needs.length) return <Empty title={t("no-needs")}><Link className="link" href="/app/profile">{t("add-needs")}</Link></Empty>;
-  if (found.some((f) => f.isPending)) return <Loading />;
-  const failed = found.find((f) => f.error);
-  if (failed) return <Problem error={failed.error} retry={() => found.forEach((f) => void f.refetch())} />;
-  const people = new Map<string, { member: Schemas["MemberCard"]; skills: string[] }>();
-  needs.forEach((s, i) => found[i]!.data!.items!.forEach((member) => {
-    const seen = people.get(member.id);
-    if (seen) seen.skills.push(s.name!);
-    else people.set(member.id, { member, skills: [s.name!] });
-  }));
-  if (!people.size) return <Empty title={t("nobody-yet")}>{t("nobody-yet-text", { skills: format.list(needs.map((n) => n.name!)) })}</Empty>;
-  const best = [...people.values()].sort((a, b) => b.skills.length - a.skills.length).slice(0, 6);
-  return (
-    <ul className="grid grid-cols-1 gap-x-4 gap-y-6 xl:grid-cols-2">
-      {best.map(({ member, skills }) => (
-        <li key={member.id} className="grid grid-rows-[auto_1fr] gap-2"><p className="text-muted">{t("because", { skills: format.list(skills), name: member.displayName, count: skills.length })}</p><MemberCard member={member} href={`/app/people/${member.id}`} /></li>
-      ))}
     </ul>
   );
 }
@@ -114,7 +87,7 @@ export function Dashboard({ me, kind }: { me: Me; kind: DashboardKind }) {
         </section>
       )}
       <ProfileSteps me={me} />
-      <section><h2 className="heading mb-3">{organisation ? t("find-talent") : t("who-can-help")}</h2><WhoCanHelp me={me} /></section>
+      <section><h2 className="heading mb-3">{organisation ? t("find-talent") : t("who-can-help")}</h2><Matches me={me} /></section>
     </div>
   );
 }

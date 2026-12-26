@@ -46,10 +46,12 @@ public class ProfileReader {
             if (!allowed) throw ApiException.notFound("That member");
         }
         var sections = sections(id);
+        boolean connected = viewer != null && connected(id, viewer.id());
         java.util.function.Predicate<Section> show = s -> own || switch (sections.get(s)) {
             case PUBLIC -> true;
             case MEMBERS -> viewer != null;
-            case CONNECTIONS, PRIVATE -> false; // Connections arrive with collaboration requests.
+            case CONNECTIONS -> connected;
+            case PRIVATE -> false;
         };
         return new ProfileView(id, user.displayName(), p.headline(), identities(id),
                 db.sql("select f.id, f.slug, f.name, f.mode_n, f.mode_m from user_field uf join research_field f on f.id = uf.field_id where uf.user_id = ? order by f.name")
@@ -141,6 +143,36 @@ public class ProfileReader {
                     skills ? tags.getOrDefault("NEEDS" + r.id, List.of()) : List.of(),
                     tags.getOrDefault("BADGE" + r.id, List.of()));
         }).toList();
+    }
+
+    /** People whose skills complete this member's own, first those who can help each other. Hidden skills are never used. */
+    public List<Match> matches(Caller.Account me) {
+        var rows = db.sql("""
+                select id, display_name, headline, skills_visibility from (
+                  select u.id, u.display_name, p.headline, coalesce(v.visibility, 'MEMBERS') as skills_visibility, u.created_at,
+                    (select count(*) from user_skill a join user_skill b on b.skill_id = a.skill_id and b.user_id = :me and b.kind = 'NEEDS' where a.user_id = u.id and a.kind = 'OFFERS') as helps_me,
+                    (select count(*) from user_skill a join user_skill b on b.skill_id = a.skill_id and b.user_id = :me and b.kind = 'OFFERS' where a.user_id = u.id and a.kind = 'NEEDS') as i_help,
+                    (select count(*) from user_field a join user_field b on b.field_id = a.field_id and b.user_id = :me where a.user_id = u.id)
+                      + (select count(*) from user_subtopic a join user_subtopic b on b.subtopic_id = a.subtopic_id and b.user_id = :me where a.user_id = u.id) as shared
+                  from app_user u join profile p on p.user_id = u.id
+                  left join profile_section_visibility v on v.user_id = u.id and v.section = 'SKILLS'
+                  where u.status = 'ACTIVE' and u.onboarded_at is not null and p.discoverable and p.visibility in ('PUBLIC', 'MEMBERS') and u.id <> :me
+                    and coalesce(v.visibility, 'MEMBERS') in ('PUBLIC', 'MEMBERS')
+                    and not exists (select 1 from user_block b where (b.user_id = :me and b.blocked_id = u.id) or (b.user_id = u.id and b.blocked_id = :me))
+                ) c where helps_me + i_help > 0
+                order by (helps_me > 0 and i_help > 0) desc, 3 * helps_me + 2 * i_help + shared desc, created_at desc, id limit 12""")
+                .param("me", me.id()).query(CardRow.class).list();
+        var offers = skills(me.id(), "OFFERS").stream().map(Named::name).toList();
+        var needs = skills(me.id(), "NEEDS").stream().map(Named::name).toList();
+        var fields = db.sql("select field_id from user_field where user_id = ?").param(me.id()).query(UUID.class).list();
+        return cards(rows, me).stream().map(c -> new Match(c, c.offers().stream().filter(needs::contains).toList(), c.needs().stream().filter(offers::contains).toList(),
+                c.fields().stream().filter(f -> fields.contains(f.id())).map(FieldRef::name).toList())).toList();
+    }
+
+    /** One of them asked, and the other said yes. */
+    private boolean connected(UUID a, UUID b) {
+        return db.sql("select exists (select 1 from collaboration_request where status = 'ACCEPTED' and ((from_id = ? and to_id = ?) or (from_id = ? and to_id = ?)))")
+                .params(a, b, b, a).query(Boolean.class).single();
     }
 
     public boolean blocked(UUID a, UUID b) {

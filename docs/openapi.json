@@ -5,6 +5,79 @@
     "version" : "v0"
   },
   "paths" : {
+    "/api/v1/projects/{id}" : {
+      "get" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "project",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProjectView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "saveProject",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProjectInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "deleteProject",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/api/v1/organisations/{slug}" : {
       "get" : {
         "tags" : [ "organisation-controller" ],
@@ -248,6 +321,56 @@
         "operationId" : "unblock",
         "parameters" : [ {
           "name" : "userId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/messages" : {
+      "post" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "send",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MessageInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}/leave" : {
+      "post" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "leaveWorkspace",
+        "parameters" : [ {
+          "name" : "id",
           "in" : "path",
           "required" : true,
           "schema" : {
@@ -658,6 +781,113 @@
         }
       }
     },
+    "/api/v1/requests" : {
+      "get" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "requests",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RequestView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "ask",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RequestInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{id}/withdraw" : {
+      "post" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "withdrawRequest",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{id}/decline" : {
+      "post" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "declineRequest",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/requests/{id}/accept" : {
+      "post" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "acceptRequest",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Created"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/reports" : {
       "post" : {
         "tags" : [ "trust-controller" ],
@@ -675,6 +905,114 @@
         "responses" : {
           "201" : {
             "description" : "Created"
+          }
+        }
+      }
+    },
+    "/api/v1/projects" : {
+      "get" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "projects",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        }, {
+          "name" : "field",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "mine",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageProjectCard"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "createProject",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProjectInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Created"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/updates" : {
+      "post" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "addUpdate",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProjectUpdateInput"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           }
         }
       }
@@ -1017,6 +1355,54 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces" : {
+      "get" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "workspaces",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/WorkspaceView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{id}" : {
+      "get" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "workspace",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkspaceDetail"
+                }
+              }
+            }
           }
         }
       }
@@ -1486,6 +1872,27 @@
         }
       }
     },
+    "/api/v1/me/matches" : {
+      "get" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "matches",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Match"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me/export" : {
       "get" : {
         "tags" : [ "account-controller" ],
@@ -1576,6 +1983,49 @@
   },
   "components" : {
     "schemas" : {
+      "ProjectInput" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string",
+            "maxLength" : 140,
+            "minLength" : 3
+          },
+          "problem" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 6000,
+            "minLength" : 0
+          },
+          "objective" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "fieldId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "visibility" : {
+            "type" : "string",
+            "pattern" : "MEMBERS|TEAM"
+          },
+          "skillIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 12,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "description", "objective", "problem", "skillIds", "title", "visibility" ]
+      },
       "UpdateInput" : {
         "type" : "object",
         "properties" : {
@@ -2154,6 +2604,17 @@
         },
         "required" : [ "helpNeeded", "needs", "offers" ]
       },
+      "MessageInput" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "body" ]
+      },
       "TermInput" : {
         "type" : "object",
         "properties" : {
@@ -2303,6 +2764,35 @@
         },
         "required" : [ "token" ]
       },
+      "RequestInput" : {
+        "type" : "object",
+        "properties" : {
+          "toId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "projectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "message" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "message", "toId" ]
+      },
+      "Created" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "id" ]
+      },
       "ReportInput" : {
         "type" : "object",
         "properties" : {
@@ -2325,6 +2815,31 @@
           }
         },
         "required" : [ "details", "reason" ]
+      },
+      "ProjectUpdateInput" : {
+        "type" : "object",
+        "properties" : {
+          "stage" : {
+            "type" : "string",
+            "enum" : [ "IDEA", "HYPOTHESIS", "THEORY", "MATHEMATICS", "COMPUTATION", "SIMULATION", "EXPERIMENT_PLANNED", "EXPERIMENT_RUNNING", "EXPERIMENT_RESULTS", "REPLICATED", "PUBLISHED" ]
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "NOTE", "THEORY", "SIMULATION", "EXPERIMENT", "REVIEW" ]
+          },
+          "body" : {
+            "type" : "string",
+            "maxLength" : 4000,
+            "minLength" : 0
+          },
+          "link" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "|https?://\\S+"
+          }
+        },
+        "required" : [ "body", "kind", "link", "stage" ]
       },
       "CreateInput" : {
         "type" : "object",
@@ -2481,6 +2996,90 @@
           }
         },
         "required" : [ "dateOfBirth", "displayName" ]
+      },
+      "WorkspaceView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "projectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "projectTitle" : {
+            "type" : "string"
+          },
+          "people" : {
+            "type" : "string"
+          },
+          "lastMessage" : {
+            "type" : "string"
+          },
+          "lastAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "unread" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "id", "people" ]
+      },
+      "MessageView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "authorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "authorName" : {
+            "type" : "string"
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "authorId", "authorName", "body", "createdAt", "id" ]
+      },
+      "WorkspaceDetail" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "projectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "projectTitle" : {
+            "type" : "string"
+          },
+          "members" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Named"
+            }
+          },
+          "messages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MessageView"
+            }
+          }
+        },
+        "required" : [ "id", "members", "messages" ]
       },
       "Status" : {
         "type" : "object",
@@ -3017,6 +3616,47 @@
           }
         }
       },
+      "RequestView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "otherId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "otherName" : {
+            "type" : "string"
+          },
+          "incoming" : {
+            "type" : "boolean"
+          },
+          "projectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "projectTitle" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "workspaceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "createdAt", "id", "message", "otherId", "otherName", "status" ]
+      },
       "Category" : {
         "type" : "object",
         "properties" : {
@@ -3157,6 +3797,173 @@
           }
         },
         "required" : [ "fieldId", "id", "name" ]
+      },
+      "PageProjectCard" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProjectCard"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hasMore" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ProjectCard" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "problem" : {
+            "type" : "string"
+          },
+          "stage" : {
+            "type" : "string",
+            "enum" : [ "IDEA", "HYPOTHESIS", "THEORY", "MATHEMATICS", "COMPUTATION", "SIMULATION", "EXPERIMENT_PLANNED", "EXPERIMENT_RUNNING", "EXPERIMENT_RESULTS", "REPLICATED", "PUBLISHED" ]
+          },
+          "visibility" : {
+            "type" : "string"
+          },
+          "fieldName" : {
+            "type" : "string"
+          },
+          "fieldSlug" : {
+            "type" : "string"
+          },
+          "ownerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ownerName" : {
+            "type" : "string"
+          },
+          "skills" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "people" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "id", "ownerId", "ownerName", "problem", "skills", "stage", "title", "updatedAt", "visibility" ]
+      },
+      "ProjectView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "problem" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "objective" : {
+            "type" : "string"
+          },
+          "stage" : {
+            "type" : "string",
+            "enum" : [ "IDEA", "HYPOTHESIS", "THEORY", "MATHEMATICS", "COMPUTATION", "SIMULATION", "EXPERIMENT_PLANNED", "EXPERIMENT_RUNNING", "EXPERIMENT_RESULTS", "REPLICATED", "PUBLISHED" ]
+          },
+          "visibility" : {
+            "type" : "string"
+          },
+          "field" : {
+            "$ref" : "#/components/schemas/FieldRef"
+          },
+          "ownerId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "skills" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Named"
+            }
+          },
+          "team" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Named"
+            }
+          },
+          "updates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UpdateView"
+            }
+          },
+          "mine" : {
+            "type" : "boolean"
+          },
+          "onTeam" : {
+            "type" : "boolean"
+          },
+          "workspaceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "createdAt", "description", "id", "objective", "ownerId", "problem", "skills", "stage", "team", "title", "updates", "visibility" ]
+      },
+      "UpdateView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "authorName" : {
+            "type" : "string"
+          },
+          "stage" : {
+            "type" : "string",
+            "enum" : [ "IDEA", "HYPOTHESIS", "THEORY", "MATHEMATICS", "COMPUTATION", "SIMULATION", "EXPERIMENT_PLANNED", "EXPERIMENT_RUNNING", "EXPERIMENT_RESULTS", "REPLICATED", "PUBLISHED" ]
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "NOTE", "THEORY", "SIMULATION", "EXPERIMENT", "REVIEW" ]
+          },
+          "body" : {
+            "type" : "string"
+          },
+          "link" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "body", "createdAt", "id", "kind", "link", "stage" ]
       },
       "OrgCard" : {
         "type" : "object",
@@ -3354,6 +4161,33 @@
           }
         },
         "required" : [ "createdAt", "id", "kind", "status" ]
+      },
+      "Match" : {
+        "type" : "object",
+        "properties" : {
+          "member" : {
+            "$ref" : "#/components/schemas/MemberCard"
+          },
+          "theyCanHelpWith" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "youCanHelpWith" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "sharedFields" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "member", "sharedFields", "theyCanHelpWith", "youCanHelpWith" ]
       },
       "MyAppeal" : {
         "type" : "object",
