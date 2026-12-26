@@ -17,3 +17,5 @@ next-env.d.ts
 .DS_Store
 firebase/.emulator-data/
 service-account*.json
+# Written by `next dev` every time it runs
+apps/web/AGENTS.md
