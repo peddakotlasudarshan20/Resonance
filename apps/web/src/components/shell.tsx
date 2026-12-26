@@ -53,7 +53,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { me, leave } = useSession();
   const path = usePathname();
   const waiting = useWaiting();
-  const badge = (k: string) => k === "messages" && waiting > 0 && <span className="rounded-full bg-brass px-2 text-[.85rem] font-semibold text-[#06281d]">{waiting}<span className="sr-only"> {t("waiting")}</span></span>;
+  const badge = (k: string) => k === "messages" && waiting > 0 && <span className="rounded-full bg-brass px-2 text-[.85rem] font-semibold text-[#04213a]">{waiting}<span className="sr-only"> {t("waiting")}</span></span>;
   const active = (href: string) => (href === "/app" ? path === href : path.startsWith(href));
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[17rem_1fr]">

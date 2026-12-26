@@ -25,7 +25,7 @@ export function ProfileView({ profile: p }: { profile: Schemas["ProfileView"] })
         <Signature fields={p.fields} className="h-28 w-28" />
         <div className="min-w-0 grow basis-64">
           <h1 className="title break-words">{p.displayName}</h1>
-          {p.headline && <p className="mt-1 text-[1.15rem]">{p.headline}</p>}
+          {p.headline && <p className="mt-1 text-[1.05rem]">{p.headline}</p>}
           {p.identities.length > 0 && <p className="mt-1 text-muted">{p.identities.map((i) => i.name).join(" · ")}</p>}
           <p className="mt-1 text-muted">{[...p.fields, ...p.subtopics].map((f) => f.name).join(", ")}</p>
         </div>

@@ -19,9 +19,10 @@ export function SiteHeader() {
     </Link>
   ));
   return (
-    <header className="pointer-events-none sticky top-0 z-40 -mb-[92px] px-3 pt-3 sm:px-5">
+    <header className="pointer-events-none sticky top-0 z-40 -mb-[84px] px-3 pt-3 sm:px-5">
+      <div aria-hidden="true" className="read-bar" />
       <a href="#main" className="btn skip pointer-events-auto">{t("skip")}</a>
-      <div className="midnight float-bar pointer-events-auto mx-auto flex min-h-[68px] max-w-[1320px] items-center gap-2 pr-2.5 pl-5 sm:gap-3 sm:pl-7">
+      <div className="midnight float-bar pointer-events-auto mx-auto flex min-h-[60px] max-w-[1320px] items-center gap-2 pr-2.5 pl-5 sm:gap-3 sm:pl-7">
         <Link href="/" className="mr-auto shrink-0 flex min-h-11 items-center min-[1340px]:mr-3"><Logo /></Link>
         <nav aria-label={t("main")} className="mr-auto hidden min-[1340px]:flex">{items}</nav>
         <Link href="/sign-in" className="btn btn-quiet hidden px-3 whitespace-nowrap sm:inline-flex">{t("sign-in")}</Link>

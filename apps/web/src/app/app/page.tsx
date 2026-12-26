@@ -27,7 +27,7 @@ export default function Home() {
             <h1 className="title">{t("hello", { name: me.profile!.displayName.split(" ")[0]! })}</h1>
             <p className="mt-1 text-muted">{t(`about-${kind}`)}</p>
             <dl className="mt-6 grid grid-cols-3 gap-2 sm:flex sm:gap-3">
-              {counts.map(([k, n]) => <div key={k} className="glass flex flex-col-reverse justify-end rounded-md px-3 py-2.5 sm:min-w-24 sm:px-4"><dt className="text-[.9rem] text-muted">{t(k)}</dt><dd className="text-[1.7rem] leading-tight font-semibold tabular-nums">{n}</dd></div>)}
+              {counts.map(([k, n]) => <div key={k} className="glass flex flex-col-reverse justify-end rounded-md px-3 py-2.5 sm:min-w-24 sm:px-4"><dt className="text-[.9rem] text-muted">{t(k)}</dt><dd className="text-[1.45rem] leading-tight font-semibold tabular-nums">{n}</dd></div>)}
             </dl>
           </div>
           <PlateStage modes={modes} className="mx-auto aspect-square w-full max-w-60 sm:-my-6 lg:max-w-none" />

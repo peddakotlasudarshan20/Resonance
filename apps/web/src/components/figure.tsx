@@ -16,7 +16,7 @@ export function StillPlate({ modes, className = "", settle = 1 }: { modes: reado
     <svg viewBox="-6 -6 112 112" className={className} aria-hidden="true">
       <defs>
         <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#2d6353" /><stop offset=".45" stopColor="#12362c" /><stop offset="1" stopColor="#1f4d40" />
+          <stop offset="0" stopColor="#2c5a88" /><stop offset=".45" stopColor="#10305a" /><stop offset="1" stopColor="#1f4a78" />
         </linearGradient>
       </defs>
       <rect x="-4" y="-4" width="108" height="108" rx="2" fill="url(#steel)" stroke="var(--silver)" strokeOpacity=".5" strokeWidth=".6" />

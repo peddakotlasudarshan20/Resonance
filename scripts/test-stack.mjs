@@ -1,8 +1,8 @@
 // A complete, empty Resonance for the browser tests: its own Supabase in Docker, the API and a production build of the
 // website. It never touches the live project, and everything in it is erased when it stops. Start it, then `npm run demo`.
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { GRADLE, ready, ROOT, TEST, testApiEnv } from "./lib.mjs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { GRADLE, LOGINS, ready, ROOT, TEST, testApiEnv } from "./lib.mjs";
 import { runner } from "./run.mjs";
 
 const cli = (...args) => spawnSync(process.execPath, [`${ROOT}/node_modules/supabase/dist/supabase.js`, "--workdir", TEST.folder, ...args], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
@@ -17,6 +17,7 @@ Object.assign(config.auth.email, { max_frequency: "1s" });
 mkdirSync(`${TEST.folder}/supabase`, { recursive: true });
 writeFileSync(`${TEST.folder}/supabase/config.jsonc`, JSON.stringify(config, null, 2));
 
+rmSync(LOGINS, { force: true }); // Belongs to the previous, erased copy.
 must(cli("start"), "Starting the test database");
 const { run, stop } = runner(() => cli("stop", "--no-backup"));
 const keys = JSON.parse(must(cli("status", "-o", "json"), "Reading the test keys"));

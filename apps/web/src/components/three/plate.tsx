@@ -26,7 +26,7 @@ export function PlateStage({ modes, settle = 1, twin, className = "" }: { modes:
       </div>
       {show && (
         <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "" : "opacity-0"}`}>
-          <PlateScene modes={modes} settle={settle} twin={twin} grains={phone ? 18000 : twin === undefined ? 30000 : 26000} brass={mono ? "#ffffff" : "#ffbe3d"} visible={visible} onReady={onReady} />
+          <PlateScene modes={modes} settle={settle} twin={twin} grains={phone ? 18000 : twin === undefined ? 30000 : 26000} brass={mono ? "#ffffff" : "#a9dcff"} visible={visible} onReady={onReady} />
         </div>
       )}
     </div>

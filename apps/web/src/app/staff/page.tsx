@@ -46,7 +46,7 @@ export default function Figures() {
     <div className="grid gap-6">
       <h1 className="title">{t("figures")}</h1>
       <div className="flex flex-wrap items-end gap-4"><TextField label={t("from")} type="date" value={from} onChange={(e) => setFrom(e.target.value)} /><TextField label={t("to")} type="date" value={to} onChange={(e) => setTo(e.target.value)} /><button type="button" className="btn" onClick={download}>{t("csv")}</button></div>
-      <dl className="grid grid-cols-2 border-t border-l md:grid-cols-3">{NUMBERS.map((n) => <div key={n} className="flex flex-col-reverse justify-end border-r border-b bg-surface p-4"><dt className="text-muted">{t(n)}</dt><dd className="text-[2rem] leading-tight font-semibold tabular-nums">{format.number(f[n] ?? 0)}</dd></div>)}</dl>
+      <dl className="grid grid-cols-2 border-t border-l md:grid-cols-3">{NUMBERS.map((n) => <div key={n} className="flex flex-col-reverse justify-end border-r border-b bg-surface p-4"><dt className="text-muted">{t(n)}</dt><dd className="text-[1.6rem] leading-tight font-semibold tabular-nums">{format.number(f[n] ?? 0)}</dd></div>)}</dl>
       <section className="panel"><h2 className="heading mb-3">{t("per-day")}</h2>
         <div role="img" aria-label={t("per-day-label", { count: f.newInRange ?? 0 })} className="flex h-32 items-end gap-px border-b">{days.map((d) => <span key={d.name} title={`${d.name}: ${d.count}`} className="min-w-0 grow rounded-t-sm bg-primary" style={{ height: d.count ? `${Math.max(4, (d.count / top) * 100)}%` : 0 }} />)}</div>
         <p className="mt-1 flex justify-between text-muted"><span>{days[0]?.name}</span><span>{days.at(-1)?.name}</span></p></section>

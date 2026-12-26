@@ -165,11 +165,11 @@ export function Plate({ modes, settle, grains, brass, second = brass, position =
     <group position={position}>
       <mesh position={[0, -0.045, 0]}>
         <boxGeometry args={[2.08, 0.09, 2.08]} />
-        <meshStandardMaterial color="#1b4a3c" metalness={0.35} roughness={0.42} />
+        <meshStandardMaterial color="#1d4675" metalness={0.35} roughness={0.42} />
       </mesh>
       <mesh position={[0, -0.36, 0]}>
         <cylinderGeometry args={[0.07, 0.1, 0.55, 40]} />
-        <meshStandardMaterial color="#9dbdb0" metalness={0.4} roughness={0.35} />
+        <meshStandardMaterial color="#9fb8d2" metalness={0.4} roughness={0.35} />
       </mesh>
       <points geometry={geometry} material={material} />
       {interactive && (
@@ -196,9 +196,9 @@ export function Studio({ wide, reach = 1 }: { wide: boolean; reach?: number }) {
   }, [camera, size, wide, reach, invalidate]);
   return (
     <>
-      <hemisphereLight args={["#bff5df", "#04130f", 1.1]} />
+      <hemisphereLight args={["#cfe6ff", "#040d1c", 1.1]} />
       <directionalLight position={[-3, 4, 1.5]} intensity={1.7} color="#fff6e0" />
-      <pointLight position={[1.9, 1.1, -1.7]} intensity={7} color="#ffbe3d" />
+      <pointLight position={[1.9, 1.1, -1.7]} intensity={7} color="#ff7f9f" />
     </>
   );
 }

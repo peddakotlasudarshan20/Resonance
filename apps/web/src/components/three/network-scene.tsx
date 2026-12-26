@@ -17,11 +17,11 @@ const NODES = Array.from({ length: COUNT }, (_, i) => {
 const ENDS: readonly (readonly [number, number])[] = [[58, 82], [41, 70], [78, 99], [50, 89], [66, 95], [53, 75]];
 
 /** People on the network, in the colours of different fields. */
-const PEOPLE = NODES.flatMap((at, i) => (i % 6 === 3 ? [{ at, colour: ["#74e8bd", "#ffbe3d", "#ff9db0", "#e8ffd0"][(i / 6 | 0) % 4]! }] : []));
+const PEOPLE = NODES.flatMap((at, i) => (i % 6 === 3 ? [{ at, colour: ["#8fd3ff", "#ff7f9f", "#ffc78f", "#e3f3ff"][(i / 6 | 0) % 4]! }] : []));
 /** A soft edge of light, strongest where the ball turns away from the reader. */
 const GLOW = {
   vertexShader: "varying vec3 n; void main() { n = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader: "varying vec3 n; void main() { float e = pow(clamp(0.72 + n.z, 0.0, 1.0), 3.0); gl_FragColor = vec4(0.28, 0.92, 0.62, (1.0 - e) * smoothstep(0.0, 0.62, -n.z) * 0.62); }",
+  fragmentShader: "varying vec3 n; void main() { float e = pow(clamp(0.72 + n.z, 0.0, 1.0), 3.0); gl_FragColor = vec4(0.26, 0.62, 1.0, (1.0 - e) * smoothstep(0.0, 0.62, -n.z) * 0.62); }",
 };
 
 /** Far stars, placed by a fixed rule so every visit shows the same sky. */
@@ -32,8 +32,8 @@ const STARS = new Float32Array(Array.from({ length: 420 }, (_, i) => {
 
 /** Tilted rings around the network, each with a traveller on it. */
 const ORBITS = [
-  { radius: 1.86, tilt: [1.25, 0.25, 0], speed: 0.42, colour: "#74e8bd" },
-  { radius: 2.02, tilt: [1.75, -0.45, 0], speed: -0.31, colour: "#ffbe3d" },
+  { radius: 1.86, tilt: [1.25, 0.25, 0], speed: 0.42, colour: "#8fd3ff" },
+  { radius: 2.02, tilt: [1.75, -0.45, 0], speed: -0.31, colour: "#ff7f9f" },
   { radius: 1.94, tilt: [0.55, 0.9, 0], speed: 0.24, colour: "#c4f0ff" },
 ] as const;
 
@@ -61,7 +61,7 @@ function Sky() {
     sky.current.rotation.y = THREE.MathUtils.damp(sky.current.rotation.y, clock.elapsedTime * 0.02 + pointer.x * 0.08, 2, delta);
     sky.current.rotation.x = THREE.MathUtils.damp(sky.current.rotation.x, -pointer.y * 0.06, 2, delta);
   });
-  return <points ref={sky}><bufferGeometry><bufferAttribute attach="attributes-position" args={[STARS, 3]} /></bufferGeometry><pointsMaterial color="#d6f5e6" size={0.022} transparent opacity={0.75} depthWrite={false} /></points>;
+  return <points ref={sky}><bufferGeometry><bufferAttribute attach="attributes-position" args={[STARS, 3]} /></bufferGeometry><pointsMaterial color="#d9ecff" size={0.022} transparent opacity={0.75} depthWrite={false} /></points>;
 }
 
 export type Pair = { index: number; from: string; to: string };
@@ -116,13 +116,13 @@ function Web({ pair, labels }: { pair: Pair; labels: Labels }) {
 
   return (
     <group ref={group}>
-      <mesh><sphereGeometry args={[RADIUS * 0.985, 48, 32]} /><meshStandardMaterial color="#0d4a39" metalness={0.25} roughness={0.55} transparent opacity={0.86} /></mesh>
-      <lineSegments geometry={lines}><lineBasicMaterial color="#5fd3a8" transparent opacity={0.6} /></lineSegments>
-      <points geometry={dots}><pointsMaterial color="#e9fff6" size={0.05} /></points>
+      <mesh><sphereGeometry args={[RADIUS * 0.985, 48, 32]} /><meshStandardMaterial color="#0f4372" metalness={0.25} roughness={0.55} transparent opacity={0.86} /></mesh>
+      <lineSegments geometry={lines}><lineBasicMaterial color="#5fb4ea" transparent opacity={0.6} /></lineSegments>
+      <points geometry={dots}><pointsMaterial color="#eef7ff" size={0.05} /></points>
       {PEOPLE.map((p, x) => <mesh key={x} position={p.at}><sphereGeometry args={[0.042, 16, 12]} /><meshBasicMaterial color={p.colour} /></mesh>)}
-      <mesh geometry={tube}><meshBasicMaterial color="#ffbe3d" /></mesh>
-      <mesh ref={a} position={NODES[i]}><sphereGeometry args={[0.105, 32, 24]} /><meshStandardMaterial color="#74e8bd" emissive="#74e8bd" emissiveIntensity={0.7} /></mesh>
-      <mesh ref={b} position={NODES[j]}><sphereGeometry args={[0.105, 32, 24]} /><meshStandardMaterial color="#ff9db0" emissive="#ff9db0" emissiveIntensity={0.7} /></mesh>
+      <mesh geometry={tube}><meshBasicMaterial color="#ff7f9f" /></mesh>
+      <mesh ref={a} position={NODES[i]}><sphereGeometry args={[0.105, 32, 24]} /><meshStandardMaterial color="#8fd3ff" emissive="#8fd3ff" emissiveIntensity={0.7} /></mesh>
+      <mesh ref={b} position={NODES[j]}><sphereGeometry args={[0.105, 32, 24]} /><meshStandardMaterial color="#ffc78f" emissive="#ffc78f" emissiveIntensity={0.7} /></mesh>
       <mesh ref={pulse}><sphereGeometry args={[0.045, 16, 12]} /><meshBasicMaterial color="#ffffff" /></mesh>
     </group>
   );
@@ -131,7 +131,7 @@ function Web({ pair, labels }: { pair: Pair; labels: Labels }) {
 export default function NetworkScene({ pair, visible, onReady }: { pair: Pair; visible: boolean; onReady: () => void }) {
   const { warm, onCreated } = useWarm(onReady);
   const from = useRef<HTMLDivElement>(null), to = useRef<HTMLDivElement>(null);
-  const label = "absolute top-0 left-0 rounded-md border bg-surface px-3 py-1 text-[.95rem] font-semibold whitespace-nowrap shadow-lg";
+  const label = "absolute top-0 left-0 rounded-md border bg-surface px-2.5 py-0.5 text-[.85rem] font-semibold whitespace-nowrap shadow-lg";
   return (
     <div aria-hidden="true" className="relative h-full w-full">
       <Canvas frameloop={visible && warm ? "always" : "never"} dpr={[1, 1.6]} camera={{ fov: 36, position: [0, 0, 6.9] }} gl={{ alpha: true, antialias: true }} onCreated={onCreated} style={{ touchAction: "pan-y" }}>
@@ -144,7 +144,7 @@ export default function NetworkScene({ pair, visible, onReady }: { pair: Pair; v
       </Canvas>
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div ref={from} className={`${label} border-primary`}>{pair.from}</div>
-        <div ref={to} className={`${label} border-[#ff9db0]`}>{pair.to}</div>
+        <div ref={to} className={`${label} border-[#ffc78f]`}>{pair.to}</div>
       </div>
     </div>
   );
