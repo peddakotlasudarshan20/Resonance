@@ -64,7 +64,7 @@ public final class ProfileDtos {
             @NotNull @Size(max = 500) String authors,
             @NotNull @Size(max = 300) String venue,
             @jakarta.validation.constraints.Min(1900) @jakarta.validation.constraints.Max(2100) Integer year,
-            @Size(max = 500) String url) {}
+            @Size(max = 500) @Pattern(regexp = "|https?://\\S+", message = "Start the link with https://") String url) {}
 
     public record AchievementInput(
             @NotBlank(message = "Enter a title.") @Size(max = 200) String title,
@@ -105,5 +105,8 @@ public final class ProfileDtos {
     public record Match(@NotNull MemberCard member, @NotNull List<String> theyCanHelpWith, @NotNull List<String> youCanHelpWith, @NotNull List<String> sharedFields) {}
 
     public record MemberCard(@NotNull UUID id, @NotNull String displayName, @NotNull String headline, @NotNull List<String> identities,
-                             @NotNull List<FieldRef> fields, @NotNull List<String> offers, @NotNull List<String> needs, @NotNull List<String> badges) {}
+                             @NotNull List<FieldRef> fields, @NotNull List<String> offers, @NotNull List<String> needs, @NotNull List<String> badges,
+                             /** Changes when the photo does; absent without one. The photo itself is asked for once and then kept. */
+                             @JsonInclude(JsonInclude.Include.NON_NULL) String photoVersion) {}
+    public record MemberPhoto(@NotNull UUID id, @NotNull String photoUrl) {}
 }

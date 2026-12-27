@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { IdentityPicker } from "@/components/identity-picker";
 import { PhotoPicker } from "@/components/photo";
 import { TermPicker } from "@/components/term-picker";
@@ -29,7 +29,14 @@ function Editor({ me, reference }: { me: Me; reference: Schemas["Reference"] }) 
   const locale = useLocale();
   const queries = useQueryClient();
   const [form, setForm] = useState(() => toInput(me));
-  const [saved, setSaved] = useState(false);
+  // null: nothing changed yet. A chosen photo looks finished before it is saved, so the bar says that it is not.
+  const [saved, setSaved] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (saved !== false) return;
+    const warn = (x: BeforeUnloadEvent) => x.preventDefault();
+    addEventListener("beforeunload", warn);
+    return () => removeEventListener("beforeunload", warn);
+  }, [saved]);
   const { busy, error, run } = useAction();
   const set = (part: Partial<ProfileInput>) => { setSaved(false); setForm((f) => ({ ...f, ...part })); };
   const lands = useMemo(() => countries(locale), [locale]);
@@ -48,7 +55,7 @@ function Editor({ me, reference }: { me: Me; reference: Schemas["Reference"] }) 
   );
 
   return (
-    <form className="grid gap-6" onSubmit={(x) => { x.preventDefault(); void run(async () => { queries.setQueriesData({ queryKey: ["me"] }, await unwrap(api.PUT("/api/v1/me/profile", { body: form }))); setSaved(true); }); }}>
+    <form className="grid gap-6" onSubmit={(x) => { x.preventDefault(); void run(async () => { queries.setQueriesData({ queryKey: ["me"] }, await unwrap(api.PUT("/api/v1/me/profile", { body: form }))); await Promise.all(["member", "members", "matches"].map((k) => queries.invalidateQueries({ queryKey: [k] }))); setSaved(true); }); }}>
       <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="title">{t("title")}</h1><Link href={`/app/people/${me.profile!.id}`} className="btn">{t("see-mine")}</Link></div>
       <section className="panel grid gap-5">
         <div className="flex items-center gap-4">
@@ -93,7 +100,7 @@ function Editor({ me, reference }: { me: Me; reference: Schemas["Reference"] }) 
       </section>
       <div className="sticky bottom-[4.6rem] z-20 flex flex-wrap items-center gap-4 rounded-lg border bg-surface p-3 shadow-lg lg:bottom-4">
         <button className="btn btn-primary" disabled={busy}>{busy ? t("saving") : t("save")}</button>
-        <span role="status">{saved && t("saved")}</span>
+        <span role="status" className={saved ? "text-good" : "font-semibold"}>{saved ? t("saved") : saved === false && t("unsaved")}</span>
         <Problem error={error} />
       </div>
     </form>

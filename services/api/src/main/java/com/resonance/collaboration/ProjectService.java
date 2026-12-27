@@ -7,6 +7,7 @@ import com.resonance.accounts.ProfileDtos.Named;
 import com.resonance.common.ApiException;
 import com.resonance.common.Page;
 import com.resonance.common.Time;
+import com.resonance.common.Tracks;
 import com.resonance.security.Access;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -27,18 +28,21 @@ public class ProjectService {
               or (p.visibility = 'MEMBERS' and o.status = 'ACTIVE'
                   and not exists (select 1 from user_block b where (b.user_id = :me and b.blocked_id = o.id) or (b.user_id = o.id and b.blocked_id = :me))))""";
 
-    record Row(UUID id, String title, String problem, String description, String objective, Stage stage, String visibility, UUID fieldId, UUID ownerId, OffsetDateTime createdAt) {}
-    record CardRow(UUID id, String title, String problem, Stage stage, String visibility, String fieldName, String fieldSlug, UUID ownerId, String ownerName, int people, OffsetDateTime updatedAt) {}
+    record Row(UUID id, String title, String problem, String description, String objective, String stage, String visibility, UUID fieldId, UUID ownerId, OffsetDateTime createdAt) {}
+    record CardRow(UUID id, String title, String problem, String stage, String visibility, String fieldName, String fieldSlug, UUID ownerId, String ownerName, int people, OffsetDateTime updatedAt) {}
     record SkillRow(UUID projectId, String name) {}
+    record UpdateRow(UUID id, String authorName, String stage, Kind kind, String body, String link, OffsetDateTime createdAt) {}
 
     private final Access access;
     private final JdbcClient db;
     private final Time time;
+    private final Tracks tracks;
 
-    public ProjectService(Access access, JdbcClient db, Time time) {
+    public ProjectService(Access access, JdbcClient db, Time time, Tracks tracks) {
         this.access = access;
         this.db = db;
         this.time = time;
+        this.tracks = tracks;
     }
 
     @Transactional(readOnly = true)
@@ -69,8 +73,11 @@ public class ProjectService {
         db.sql("select ps.project_id, s.name from project_skill ps join skill s on s.id = ps.skill_id where ps.project_id in (:ids) order by s.name")
                 .param("ids", rows.items().stream().map(CardRow::id).toList()).query(SkillRow.class).list()
                 .forEach(s -> skills.computeIfAbsent(s.projectId, k -> new ArrayList<>()).add(s.name));
-        return new Page<>(rows.items().stream().map(r -> new ProjectCard(r.id, r.title, r.problem, r.stage, r.visibility, r.fieldName, r.fieldSlug, r.ownerId, r.ownerName,
-                skills.getOrDefault(r.id, List.of()), r.people, r.updatedAt)).toList(), page, rows.hasMore());
+        return new Page<>(rows.items().stream().map(r -> {
+            var at = tracks.place(r.stage);
+            return new ProjectCard(r.id, r.title, r.problem, r.stage, at.stage().name(), at.step(), at.track().stages().size(), at.track().name(), r.visibility, r.fieldName, r.fieldSlug,
+                    r.ownerId, r.ownerName, skills.getOrDefault(r.id, List.of()), r.people, r.updatedAt);
+        }).toList(), page, rows.hasMore());
     }
 
     @Transactional(readOnly = true)
@@ -78,14 +85,15 @@ public class ProjectService {
         var me = access.member().id();
         var p = visible(id, me);
         boolean onTeam = onTeam(id, me);
-        return new ProjectView(id, p.title, p.problem, p.description, p.objective, p.stage, p.visibility,
+        return new ProjectView(id, p.title, p.problem, p.description, p.objective, p.stage, tracks.place(p.stage).track(), p.visibility,
                 p.fieldId == null ? null : db.sql("select id, slug, name, mode_n, mode_m from research_field where id = ?").param(p.fieldId).query(FieldRef.class).single(),
                 p.ownerId,
                 db.sql("select s.id, s.name from project_skill ps join skill s on s.id = ps.skill_id where ps.project_id = ? order by s.name").param(id).query(Named.class).list(),
                 db.sql("select u.id, u.display_name as name from project_member m join app_user u on u.id = m.user_id where m.project_id = ? order by m.joined_at, u.id").param(id).query(Named.class).list(),
                 db.sql("""
                         select u.id, a.display_name as author_name, u.stage, u.kind, u.body, u.link, u.created_at
-                        from project_update u left join app_user a on a.id = u.author_id where u.project_id = ? order by u.created_at desc limit 200""").param(id).query(UpdateView.class).list(),
+                        from project_update u left join app_user a on a.id = u.author_id where u.project_id = ? order by u.created_at desc limit 200""").param(id).query(UpdateRow.class).list().stream()
+                        .map(u -> new UpdateView(u.id, u.authorName, u.stage, tracks.place(u.stage).stage().name(), u.kind, u.body, u.link, u.createdAt)).toList(),
                 p.ownerId.equals(me), onTeam,
                 onTeam ? db.sql("select w.id from workspace w join workspace_member m on m.workspace_id = w.id and m.user_id = ? where w.project_id = ?").params(me, id).query(UUID.class).optional().orElse(null) : null,
                 p.createdAt);
@@ -99,8 +107,11 @@ public class ProjectService {
         }
         var id = UUID.randomUUID();
         var now = time.now();
-        db.sql("insert into project (id, owner_id, field_id, title, problem, description, objective, stage, visibility, created_at, updated_at) values (?, ?, ?, ?, ?, ?, ?, 'IDEA', ?, ?, ?)")
-                .params(id, me, field(in.fieldId(), me), in.title().strip(), in.problem().strip(), in.description().strip(), in.objective().strip(), in.visibility(), now, now).update();
+        var fieldId = field(in.fieldId(), me);
+        String track = chosen(in.track()) ? in.track()
+                : fieldId == null ? "RESEARCH" : db.sql("select track_code from research_field where id = ?").param(fieldId).query(String.class).single();
+        db.sql("insert into project (id, owner_id, field_id, title, problem, description, objective, stage, visibility, created_at, updated_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                .params(id, me, fieldId, in.title().strip(), in.problem().strip(), in.description().strip(), in.objective().strip(), first(track), in.visibility(), now, now).update();
         db.sql("insert into project_member values (?, ?, ?)").params(id, me, now).update();
         skills(id, me, in.skillIds());
         return id;
@@ -109,9 +120,12 @@ public class ProjectService {
     @Transactional
     public void save(UUID id, ProjectInput in) {
         var me = access.member().id();
-        owned(id, me);
-        db.sql("update project set field_id = ?, title = ?, problem = ?, description = ?, objective = ?, visibility = ?, updated_at = ? where id = ?")
-                .params(field(in.fieldId(), me), in.title().strip(), in.problem().strip(), in.description().strip(), in.objective().strip(), in.visibility(), time.now(), id).update();
+        lock(id);
+        var p = owned(id, me);
+        // Another track has other stages, so the project starts again at its first one. What was recorded stays in the history.
+        String stage = !chosen(in.track()) || in.track().equals(tracks.place(p.stage).track().code()) ? p.stage : first(in.track());
+        db.sql("update project set field_id = ?, title = ?, problem = ?, description = ?, objective = ?, stage = ?, visibility = ?, updated_at = ? where id = ?")
+                .params(field(in.fieldId(), me), in.title().strip(), in.problem().strip(), in.description().strip(), in.objective().strip(), stage, in.visibility(), time.now(), id).update();
         db.sql("delete from project_skill where project_id = ?").param(id).update();
         skills(id, me, in.skillIds());
     }
@@ -122,21 +136,25 @@ public class ProjectService {
         db.sql("delete from project where id = ?").param(id).update();
     }
 
-    /** Anyone on the team can add to the record. Only the owner moves the stage, and a proven one needs evidence. */
+    /** Anyone on the team can add to the record. Only the owner moves the stage, and one that makes a claim needs evidence. */
     @Transactional
     public void addUpdate(UUID id, ProjectUpdateInput in) {
         var me = access.member().id();
+        lock(id); // Two people writing at once must not undo each other's stage.
         var p = visible(id, me);
         if (!onTeam(id, me)) throw ApiException.forbidden("NOT_ALLOWED", "Only the project's team can do this.");
-        if (in.stage() != p.stage) {
+        var from = tracks.place(p.stage);
+        var to = chosen(in.stage()) ? tracks.place(in.stage()) : from;
+        if (!to.track().code().equals(from.track().code())) throw ApiException.invalid("BAD_CHOICE", "That stage belongs to another kind of project.");
+        if (!to.track().kinds().contains(in.kind().name())) throw ApiException.invalid("BAD_CHOICE", "Choose one of the listed kinds of update.");
+        if (to != from) {
             if (!p.ownerId.equals(me)) throw ApiException.forbidden("OWNER_ONLY", "Only the project's owner can change its stage.");
-            if (in.stage().needsEvidence() && in.link().isBlank()) throw ApiException.invalid("EVIDENCE", "This stage needs a link to the evidence, so that others can check it.");
-            if (in.stage() == Stage.EXPERIMENT_RESULTS && in.kind() != Kind.EXPERIMENT) throw ApiException.invalid("EVIDENCE", "Experimental results need evidence from an experiment. A theory or a simulation is not one.");
-            if (in.stage() == Stage.REPLICATED && in.kind() != Kind.REVIEW) throw ApiException.invalid("EVIDENCE", "This stage needs a review or replication by someone outside the team.");
+            if (to.stage().needsLink() && in.link().isBlank()) throw ApiException.invalid("EVIDENCE", "This stage needs a link to the evidence, so that others can check it.");
+            if (to.stage().needsKind() != null && !to.stage().needsKind().equals(in.kind().name())) throw ApiException.invalid("EVIDENCE", to.kindRefusal());
         }
         var now = time.now();
-        db.sql("insert into project_update values (?, ?, ?, ?, ?, ?, ?, ?)").params(UUID.randomUUID(), id, me, in.stage().name(), in.kind().name(), in.body().strip(), in.link(), now).update();
-        db.sql("update project set stage = ?, updated_at = ? where id = ?").params(in.stage().name(), now, id).update();
+        db.sql("insert into project_update values (?, ?, ?, ?, ?, ?, ?, ?)").params(UUID.randomUUID(), id, me, to.stage().code(), in.kind().name(), in.body().strip(), in.link(), now).update();
+        db.sql("update project set stage = ?, updated_at = ? where id = ?").params(to.stage().code(), now, id).update();
     }
 
     Row visible(UUID id, UUID me) {
@@ -148,9 +166,17 @@ public class ProjectService {
         return db.sql("select exists (select 1 from project_member where project_id = ? and user_id = ?)").params(id, user).query(Boolean.class).single();
     }
 
-    private void owned(UUID id, UUID me) {
-        if (!visible(id, me).ownerId.equals(me)) throw ApiException.forbidden("OWNER_ONLY", "Only the project's owner can do this.");
+    private Row owned(UUID id, UUID me) {
+        var p = visible(id, me);
+        if (!p.ownerId.equals(me)) throw ApiException.forbidden("OWNER_ONLY", "Only the project's owner can do this.");
+        return p;
     }
+
+    private void lock(UUID id) { db.sql("select id from project where id = ? for update").param(id).query().listOfRows(); }
+
+    private static boolean chosen(String code) { return code != null && !code.isBlank(); }
+
+    private String first(String track) { return tracks.track(track).stages().getFirst().code(); }
 
     private UUID field(UUID id, UUID me) {
         if (id != null && !db.sql("select exists (select 1 from research_field where id = ? and (status = 'APPROVED' or created_by = ?))").params(id, me).query(Boolean.class).single()) {

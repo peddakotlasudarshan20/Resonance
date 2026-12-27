@@ -24,4 +24,5 @@ test("choosing exact topics and skills, adding a photo, and being found by them"
   await page.goto("/app/people");
   await page.getByRole("searchbox").fill("DevOps");
   await expect(page.getByRole("link", { name: "Devika" }).first()).toBeVisible();
+  await expect(page.locator("article").filter({ hasText: "Devika" }).first().locator("img")).toHaveAttribute("src", /^data:image\/jpeg/);
 });

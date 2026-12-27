@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { api, unwrap, type Me } from "@/lib/api/client";
+import { usePhotos } from "@/lib/photos";
 import { AskButton } from "./ask";
 import { MemberCard } from "./member-card";
 import { Empty, Loading, Problem } from "./ui";
@@ -13,6 +14,7 @@ export function Matches({ me }: { me: Me }) {
   const t = useTranslations("collab");
   const format = useFormatter();
   const found = useQuery({ queryKey: ["matches"], refetchInterval: 30_000, queryFn: () => unwrap(api.GET("/api/v1/me/matches")) });
+  const photos = usePhotos(found.data?.map((m) => m.member));
   if (found.error) return <Problem error={found.error} retry={() => void found.refetch()} />;
   if (!found.data) return <Loading />;
   if (!found.data.length) {
@@ -23,7 +25,7 @@ export function Matches({ me }: { me: Me }) {
     <ul className="grid grid-cols-1 gap-x-5 gap-y-8 xl:grid-cols-2">
       {found.data.map(({ member, theyCanHelpWith, youCanHelpWith, sharedFields }) => (
         <li key={member.id} className="grid grid-rows-[1fr_auto] gap-3">
-          <MemberCard member={member} href={`/app/people/${member.id}`} />
+          <MemberCard member={member} href={`/app/people/${member.id}`} photo={photos[member.id]} />
           <div className="flex flex-wrap items-center justify-between gap-3 px-1">
             <ul className="grid grow basis-60 gap-0.5 wrap-anywhere">
               {theyCanHelpWith.length > 0 && <li>{t("why-they", { name: member.displayName, skills: format.list(theyCanHelpWith) })}</li>}

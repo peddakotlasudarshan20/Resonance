@@ -4,6 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { api, unwrap } from "@/lib/api/client";
+import { usePhotos } from "@/lib/photos";
 import { groupedSkills, useReference } from "@/lib/reference";
 import { MemberCard } from "./member-card";
 import { Empty, Loading, Pager, Problem, SelectField, TextField } from "./ui";
@@ -24,6 +25,7 @@ export function PeopleSearch({ base }: { base: string }) {
     queryKey: ["members", q, field, skill, page], refetchInterval: 15_000, placeholderData: keepPreviousData,
     queryFn: () => unwrap(api.GET("/api/v1/members", { params: { query: { q: q || undefined, field: field || undefined, skill: skill || undefined, page } } })),
   });
+  const photos = usePhotos(people.data?.items);
   const filtered = !!(q || field || skill);
   return (
     <>
@@ -37,7 +39,7 @@ export function PeopleSearch({ base }: { base: string }) {
           <Empty title={filtered ? t("none-match") : t("none")}>{filtered ? t("none-match-text") : t("none-text")}</Empty>
         ) : (
           <>
-            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">{people.data.items!.map((m) => <li key={m.id}><MemberCard member={m} href={`${base}/${m.id}`} /></li>)}</ul>
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">{people.data.items!.map((m) => <li key={m.id}><MemberCard member={m} href={`${base}/${m.id}`} photo={photos[m.id]} /></li>)}</ul>
             <Pager page={page} hasMore={!!people.data.hasMore} onPage={setPage} />
           </>
         )}

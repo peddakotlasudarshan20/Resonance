@@ -1,0 +1,82 @@
+[
+  { "code": "RESEARCH", "name": "Scientific research", "description": "From a first idea through theory and experiment to a published result", "stages": [
+    { "name": "Initial idea", "evidence": false },
+    { "name": "Hypothesis", "evidence": false },
+    { "name": "Theoretical development", "evidence": false },
+    { "name": "Mathematical analysis", "evidence": false },
+    { "name": "Computational development", "evidence": false },
+    { "name": "Simulation", "evidence": false },
+    { "name": "Experiment planned", "evidence": false },
+    { "name": "Experiment under way", "evidence": false },
+    { "name": "Experimental results", "evidence": true },
+    { "name": "Independently replicated or reviewed", "evidence": true },
+    { "name": "Published or completed", "evidence": true }
+  ] },
+  { "code": "SOFTWARE", "name": "Software development", "description": "The development life cycle, from planning to maintenance", "stages": [
+    { "name": "Planning", "evidence": false },
+    { "name": "Requirements analysis", "evidence": false },
+    { "name": "System design", "evidence": false },
+    { "name": "Development", "evidence": false },
+    { "name": "Testing", "evidence": false },
+    { "name": "Deployment", "evidence": true },
+    { "name": "Maintenance", "evidence": true }
+  ] },
+  { "code": "ENGINEERING", "name": "Engineering and hardware", "description": "From a specification to a prototype that has been tested", "stages": [
+    { "name": "Problem definition", "evidence": false },
+    { "name": "Requirements and specification", "evidence": false },
+    { "name": "Concept design", "evidence": false },
+    { "name": "Detailed design", "evidence": false },
+    { "name": "Simulation and analysis", "evidence": false },
+    { "name": "Prototype", "evidence": false },
+    { "name": "Tested and validated", "evidence": true },
+    { "name": "In production or handed over", "evidence": true }
+  ] },
+  { "code": "PROOF", "name": "Mathematics and theory", "description": "From a question to a proof that someone else has checked", "stages": [
+    { "name": "Question", "evidence": false },
+    { "name": "Known results reviewed", "evidence": false },
+    { "name": "Conjecture", "evidence": false },
+    { "name": "Proof in progress", "evidence": false },
+    { "name": "Complete proof written", "evidence": true },
+    { "name": "Checked by someone else", "evidence": true },
+    { "name": "Published", "evidence": true }
+  ] },
+  { "code": "HEALTH", "name": "Health and clinical study", "description": "A study with a protocol, ethical approval and participants", "stages": [
+    { "name": "Clinical question", "evidence": false },
+    { "name": "Literature review", "evidence": false },
+    { "name": "Study protocol", "evidence": false },
+    { "name": "Ethical approval", "evidence": true },
+    { "name": "Recruitment and data collection", "evidence": false },
+    { "name": "Analysis", "evidence": false },
+    { "name": "Results", "evidence": true },
+    { "name": "Independently reviewed", "evidence": true },
+    { "name": "Published", "evidence": true }
+  ] },
+  { "code": "SOCIETY", "name": "Social and policy study", "description": "Fieldwork, interviews, surveys, teaching or policy", "stages": [
+    { "name": "Research question", "evidence": false },
+    { "name": "Literature review", "evidence": false },
+    { "name": "Study design and permissions", "evidence": false },
+    { "name": "Data collection", "evidence": false },
+    { "name": "Analysis", "evidence": false },
+    { "name": "Findings", "evidence": true },
+    { "name": "Independently reviewed", "evidence": true },
+    { "name": "Published or put into practice", "evidence": true }
+  ] },
+  { "code": "BUSINESS", "name": "Business or startup", "description": "From an opportunity to a product with customers", "stages": [
+    { "name": "Opportunity", "evidence": false },
+    { "name": "Market research", "evidence": false },
+    { "name": "Business model", "evidence": false },
+    { "name": "First version", "evidence": false },
+    { "name": "Pilot with customers", "evidence": false },
+    { "name": "Launched", "evidence": true },
+    { "name": "Growing", "evidence": true }
+  ] },
+  { "code": "CREATIVE", "name": "Art, design and humanities", "description": "From a brief to finished work people can see", "stages": [
+    { "name": "Brief", "evidence": false },
+    { "name": "Research and references", "evidence": false },
+    { "name": "Concept", "evidence": false },
+    { "name": "Drafts", "evidence": false },
+    { "name": "Refinement", "evidence": false },
+    { "name": "Finished work", "evidence": true },
+    { "name": "Exhibited or published", "evidence": true }
+  ] }
+]

@@ -7,6 +7,11 @@ test("two people: a project, a request to join, a private chat, and nobody else"
 
   await owner.page.goto("/app/projects/new");
   await owner.page.getByLabel("Title").fill(title);
+  // The stages follow the field. This one is a piece of research.
+  await owner.page.getByLabel("Field").selectOption({ label: "Computer Science" });
+  await expect(owner.page.getByText("Requirements analysis")).toBeVisible();
+  await owner.page.getByLabel("Field").selectOption({ label: "Physics" });
+  await expect(owner.page.getByText("Theoretical development")).toBeVisible();
   await owner.page.getByRole("button", { name: "Create the project" }).click();
   await expect(owner.page.getByRole("heading", { name: title })).toBeVisible();
   const project = new URL(owner.page.url()).pathname;
@@ -18,6 +23,11 @@ test("two people: a project, a request to join, a private chat, and nobody else"
   await joiner.page.getByRole("dialog").getByRole("textbox").fill("I design circuits and would like to build the sensor.");
   await joiner.page.getByRole("dialog").getByRole("button", { name: "Send the request" }).click();
   await expect(joiner.page.getByText(`${owner.name} will see your request.`)).toBeVisible();
+
+  // Asking once is enough: the button does not come back.
+  await joiner.page.reload();
+  await expect(joiner.page.getByText(`${owner.name} will see your request.`)).toBeVisible();
+  await expect(joiner.page.getByRole("button", { name: "Ask to join" })).toHaveCount(0);
 
   await owner.page.goto("/app/messages");
   await expect(owner.page.getByText("I design circuits")).toBeVisible();

@@ -932,6 +932,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/members/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["photos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -988,6 +1004,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["blocks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["connections"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1071,6 +1103,7 @@ export interface components {
             objective: string;
             /** Format: uuid */
             fieldId?: string;
+            track?: string;
             visibility: string;
             skillIds: string[];
         };
@@ -1346,10 +1379,9 @@ export interface components {
             details: string;
         };
         ProjectUpdateInput: {
+            stage?: string;
             /** @enum {string} */
-            stage: "IDEA" | "HYPOTHESIS" | "THEORY" | "MATHEMATICS" | "COMPUTATION" | "SIMULATION" | "EXPERIMENT_PLANNED" | "EXPERIMENT_RUNNING" | "EXPERIMENT_RESULTS" | "REPLICATED" | "PUBLISHED";
-            /** @enum {string} */
-            kind: "NOTE" | "THEORY" | "SIMULATION" | "EXPERIMENT" | "REVIEW";
+            kind: "NOTE" | "THEORY" | "SIMULATION" | "EXPERIMENT" | "REVIEW" | "DESIGN" | "BUILD" | "TEST" | "RELEASE" | "DATA" | "ANALYSIS";
             body: string;
             link: string;
         };
@@ -1677,6 +1709,7 @@ export interface components {
             modeN?: number;
             /** Format: int32 */
             modeM?: number;
+            trackCode: string;
         };
         IdentityType: {
             code: string;
@@ -1695,6 +1728,7 @@ export interface components {
             fields: components["schemas"]["Field"][];
             subtopics: components["schemas"]["Subtopic"][];
             skills: components["schemas"]["Skill"][];
+            tracks: components["schemas"]["Track"][];
         };
         Skill: {
             /** Format: uuid */
@@ -1702,12 +1736,25 @@ export interface components {
             name: string;
             groupName?: string;
         };
+        Stage: {
+            code: string;
+            name: string;
+            needsLink?: boolean;
+            needsKind?: string;
+        };
         Subtopic: {
             /** Format: uuid */
             id: string;
             /** Format: uuid */
             fieldId: string;
             name: string;
+        };
+        Track: {
+            code: string;
+            name: string;
+            description: string;
+            kinds: string[];
+            stages: components["schemas"]["Stage"][];
         };
         PageProjectCard: {
             items?: components["schemas"]["ProjectCard"][];
@@ -1720,8 +1767,13 @@ export interface components {
             id: string;
             title: string;
             problem: string;
-            /** @enum {string} */
-            stage: "IDEA" | "HYPOTHESIS" | "THEORY" | "MATHEMATICS" | "COMPUTATION" | "SIMULATION" | "EXPERIMENT_PLANNED" | "EXPERIMENT_RUNNING" | "EXPERIMENT_RESULTS" | "REPLICATED" | "PUBLISHED";
+            stage: string;
+            stageName: string;
+            /** Format: int32 */
+            step?: number;
+            /** Format: int32 */
+            steps?: number;
+            trackName: string;
             visibility: string;
             fieldName?: string;
             fieldSlug?: string;
@@ -1741,8 +1793,8 @@ export interface components {
             problem: string;
             description: string;
             objective: string;
-            /** @enum {string} */
-            stage: "IDEA" | "HYPOTHESIS" | "THEORY" | "MATHEMATICS" | "COMPUTATION" | "SIMULATION" | "EXPERIMENT_PLANNED" | "EXPERIMENT_RUNNING" | "EXPERIMENT_RESULTS" | "REPLICATED" | "PUBLISHED";
+            stage: string;
+            track: components["schemas"]["Track"];
             visibility: string;
             field?: components["schemas"]["FieldRef"];
             /** Format: uuid */
@@ -1761,10 +1813,10 @@ export interface components {
             /** Format: uuid */
             id: string;
             authorName?: string;
+            stage: string;
+            stageName: string;
             /** @enum {string} */
-            stage: "IDEA" | "HYPOTHESIS" | "THEORY" | "MATHEMATICS" | "COMPUTATION" | "SIMULATION" | "EXPERIMENT_PLANNED" | "EXPERIMENT_RUNNING" | "EXPERIMENT_RESULTS" | "REPLICATED" | "PUBLISHED";
-            /** @enum {string} */
-            kind: "NOTE" | "THEORY" | "SIMULATION" | "EXPERIMENT" | "REVIEW";
+            kind: "NOTE" | "THEORY" | "SIMULATION" | "EXPERIMENT" | "REVIEW" | "DESIGN" | "BUILD" | "TEST" | "RELEASE" | "DATA" | "ANALYSIS";
             body: string;
             link: string;
             /** Format: date-time */
@@ -1820,12 +1872,18 @@ export interface components {
             offers: string[];
             needs: string[];
             badges: string[];
+            photoVersion?: string;
         };
         PageMemberCard: {
             items?: components["schemas"]["MemberCard"][];
             /** Format: int32 */
             page?: number;
             hasMore?: boolean;
+        };
+        MemberPhoto: {
+            /** Format: uuid */
+            id: string;
+            photoUrl: string;
         };
         MyVerification: {
             /** Format: uuid */
@@ -1848,6 +1906,18 @@ export interface components {
             decision?: string;
             /** Format: date-time */
             createdAt: string;
+        };
+        Connection: {
+            /** Format: uuid */
+            personId: string;
+            /** Format: uuid */
+            projectId?: string;
+            /** @enum {string} */
+            state: "SENT" | "RECEIVED" | "CONNECTED";
+            /** Format: uuid */
+            requestId: string;
+            /** Format: uuid */
+            workspaceId?: string;
         };
     };
     responses: never;
@@ -3114,7 +3184,9 @@ export interface operations {
     };
     workspace: {
         parameters: {
-            query?: never;
+            query?: {
+                after?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -3482,6 +3554,28 @@ export interface operations {
             };
         };
     };
+    photos: {
+        parameters: {
+            query: {
+                ids: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MemberPhoto"][];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -3578,6 +3672,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Named"][];
+                };
+            };
+        };
+    };
+    connections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Connection"][];
                 };
             };
         };

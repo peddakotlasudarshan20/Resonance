@@ -1,10 +1,11 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { api, unwrap, type Me } from "@/lib/api/client";
 import { Matches } from "./matches";
+import { ProjectCard } from "./project-card";
 import { Empty, Problem, useAction } from "./ui";
 
 export function Invitations({ me }: { me: Me }) {
@@ -27,6 +28,20 @@ export function Invitations({ me }: { me: Me }) {
       ))}
       <Problem error={error} />
     </ul>
+  );
+}
+
+/** The projects you are on, latest first. Nothing at all until there is one: the button above already offers to start it. */
+function YourProjects() {
+  const t = useTranslations("dashboard");
+  const mine = useQuery({ queryKey: ["projects", "", "", true, 0], refetchInterval: 30_000, queryFn: () => unwrap(api.GET("/api/v1/projects", { params: { query: { mine: true, page: 0 } } })) });
+  const list = mine.data?.items ?? [];
+  if (!list.length) return null;
+  return (
+    <section>
+      <div className="mb-3 flex items-center justify-between gap-3"><h2 className="heading">{t("your-projects")}</h2>{list.length > 4 && <Link href="/app/projects" className="link inline-flex min-h-11 items-center">{t("all-projects")}</Link>}</div>
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">{list.slice(0, 4).map((p) => <li key={p.id}><ProjectCard project={p} /></li>)}</ul>
+    </section>
   );
 }
 
@@ -86,6 +101,7 @@ export function Dashboard({ me, kind }: { me: Me; kind: DashboardKind }) {
           <div className="mt-4 flex flex-wrap gap-3"><Link href="/app/profile#availability" className="btn">{t("change-mentoring")}</Link><Link href="/app/settings#verification" className="btn">{t("get-verified")}</Link></div>
         </section>
       )}
+      <YourProjects />
       <ProfileSteps me={me} />
       <section><h2 className="heading mb-3">{organisation ? t("find-talent") : t("who-can-help")}</h2><Matches me={me} /></section>
     </div>
