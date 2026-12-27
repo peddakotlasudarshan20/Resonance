@@ -39,7 +39,7 @@ function Publications() {
             <div>
               <p className="font-medium">{p.title}</p>
               <p className="text-muted">{[p.authors, p.venue, p.year].filter(Boolean).join(" · ")}</p>
-              {p.url && <a href={p.url} target="_blank" rel="noreferrer" className="underline">{p.url}</a>}
+              {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer nofollow" className="link break-all">{p.url}</a>}
             </div>
             <button type="button" className="btn shrink-0" disabled={busy} onClick={() => run(async () => { await unwrap(api.DELETE("/api/v1/me/publications/{id}", { params: { path: { id: p.id! } } })); await invalidate(); })}>{t("remove-pub")}</button>
           </li>

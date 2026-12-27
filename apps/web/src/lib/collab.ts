@@ -1,16 +1,26 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, unwrap } from "./api/client";
+import { api, unwrap, type Schemas } from "./api/client";
 import { nextStep, useSession } from "./session";
 
-export const STAGES = ["IDEA", "HYPOTHESIS", "THEORY", "MATHEMATICS", "COMPUTATION", "SIMULATION", "EXPERIMENT_PLANNED", "EXPERIMENT_RUNNING", "EXPERIMENT_RESULTS", "REPLICATED", "PUBLISHED"] as const;
-export type Stage = (typeof STAGES)[number];
-export const KINDS = ["NOTE", "THEORY", "SIMULATION", "EXPERIMENT", "REVIEW"] as const;
-/** From this stage on, the API asks for a link to the evidence. */
-export const PROVEN = STAGES.indexOf("EXPERIMENT_RESULTS");
+type Connection = Schemas["Connection"];
 
 const useOpen = () => { const { user, me } = useSession(); return !!user && !!me && !nextStep(me); };
-export const useRequests = () => useQuery({ queryKey: ["requests"], enabled: useOpen(), refetchInterval: 10_000, queryFn: () => unwrap(api.GET("/api/v1/requests")) });
-export const useWorkspaces = () => useQuery({ queryKey: ["workspaces"], enabled: useOpen(), refetchInterval: 10_000, queryFn: () => unwrap(api.GET("/api/v1/workspaces")) });
+export const useRequests = () => useQuery({ queryKey: ["requests"], enabled: useOpen(), refetchInterval: 15_000, queryFn: () => unwrap(api.GET("/api/v1/requests")) });
+export const useWorkspaces = () => useQuery({ queryKey: ["workspaces"], enabled: useOpen(), refetchInterval: 15_000, queryFn: () => unwrap(api.GET("/api/v1/workspaces")) });
+/** Kept under "requests", so sending or answering one refreshes both. */
+export const useConnections = () => useQuery({ queryKey: ["requests", "connections"], enabled: useOpen(), refetchInterval: 15_000, queryFn: () => unwrap(api.GET("/api/v1/connections")) });
+
+const WEIGHT = { CONNECTED: 0, RECEIVED: 1, SENT: 2 } as const;
+/** How things stand with one person, or about one project. Already working together outweighs anything still open. */
+export function standing(all: Connection[], personId: string, projectId?: string): Connection | undefined {
+  return all.filter((c) => c.personId === personId && (!projectId || c.projectId === projectId)).sort((a, b) => WEIGHT[a.state] - WEIGHT[b.state])[0];
+}
+
+/** Adds what is new to what an open chat already shows. Both lists can hold the same message. */
+export function mergeMessages<M extends { id: string; createdAt: string }>(had: M[], got: M[]): M[] {
+  const all = new Map([...had, ...got].map((m) => [m.id, m]));
+  return [...all.values()].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+}
 
 /** What is waiting for this person: requests to answer and messages to read. */
 export function useWaiting(): number {

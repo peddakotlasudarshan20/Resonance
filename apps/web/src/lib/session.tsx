@@ -39,7 +39,7 @@ function Provider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, [queries]);
 
-  const me = useQuery({ queryKey: ["me", user?.id], enabled: !!user, refetchInterval: 10_000, queryFn: () => unwrap(api.GET("/api/v1/me")) });
+  const me = useQuery({ queryKey: ["me", user?.id], enabled: !!user, refetchInterval: 30_000, queryFn: () => unwrap(api.GET("/api/v1/me")) });
 
   const refresh = useCallback(() => queries.invalidateQueries({ queryKey: ["me"] }), [queries]);
   // Only this browser. Every device at once is a separate choice, in Settings.

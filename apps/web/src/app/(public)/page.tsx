@@ -2,17 +2,16 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { useTranslations } from "next-intl";
 import { FieldExplorer } from "@/components/home/field-explorer";
+import { Journey } from "@/components/home/journey";
 import { Matcher } from "@/components/home/matcher";
 import { Story } from "@/components/home/story";
 import { LogoMark } from "@/components/logo";
 import { Globe } from "@/components/three/globe";
 import { Tilt } from "@/components/tilt";
 import { MATCH } from "@/content/en/home";
-import { PROVEN, STAGES } from "@/lib/collab";
 
 export default function Home() {
   const t = useTranslations("home");
-  const c = useTranslations("collab");
   return (
     <>
       <Matcher />
@@ -47,25 +46,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="midnight aurora py-16 lg:py-24">
-        <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.2fr]">
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <h2 className="section-title">{t("journey-title")}</h2>
-            <p className="mt-4 text-muted">{t("journey-lead")}</p>
-            <p className="mt-4 text-muted">{t("journey-proof")}</p>
-          </div>
-          <ol className="grid gap-2">
-            {STAGES.map((s, i) => (
-              <li key={s} className={`rise relative flex items-center gap-4 overflow-clip rounded-md border bg-surface px-5 py-2.5 transition-transform duration-200 hover:translate-x-2 ${i >= PROVEN ? "border-brass" : ""}`}>
-                <span aria-hidden="true" className="stage-fill" style={{ width: `${((i + 1) / STAGES.length) * 100}%` }} />
-                <span aria-hidden="true" className="relative w-6 text-end text-muted tabular-nums">{i + 1}</span>
-                <span className="relative grow font-medium">{c(`stage-${s}`)}</span>
-                {i >= PROVEN && <span className="relative text-[.9rem] text-brass-text">{t("needs-evidence")}</span>}
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <section className="midnight aurora py-16 lg:py-24"><Journey /></section>
 
       <section className="wrap grid gap-5 py-16 lg:grid-cols-2 lg:py-24">
         {(["industry", "university"] as const).map((k) => (

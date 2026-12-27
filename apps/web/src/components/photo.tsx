@@ -19,8 +19,10 @@ async function shrink(file: File): Promise<string> {
 }
 
 export function Photo({ name, src, className = "h-20 w-20" }: { name: string; src?: string | null; className?: string }) {
+  // A picture that no longer loads gives way to the initial instead of a broken image.
+  const [broken, setBroken] = useState<string | null>(null);
   // eslint-disable-next-line @next/next/no-img-element -- already the right size, and part of the profile rather than a file
-  if (src) return <img src={src} alt="" className={`shrink-0 rounded-full object-cover shadow-lg ${className}`} />;
+  if (src && src !== broken) return <img src={src} alt="" className={`shrink-0 rounded-full object-cover shadow-lg ${className}`} onError={() => setBroken(src)} />;
   return <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full bg-raised text-2xl font-semibold text-muted ${className}`}>{name.charAt(0).toUpperCase()}</span>;
 }
 

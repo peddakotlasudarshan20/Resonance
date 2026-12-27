@@ -28,13 +28,27 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 
 type FieldProps = { label: string; hint?: string; error?: string; children?: never };
 
-export function TextField({ label, hint, error, ...rest }: FieldProps & ComponentProps<"input">) {
+export function TextField({ label, hint, error, type, ...rest }: FieldProps & ComponentProps<"input">) {
   const id = useId();
+  const t = useTranslations("ui");
+  const [shown, setShown] = useState(false);
+  const secret = type === "password";
   return (
     <div>
-      <label htmlFor={id} className="field-label">{label}</label>
+      <label id={`${id}l`} htmlFor={id} className="field-label">{label}</label>
       {hint && <p id={`${id}h`} className="hint mb-1.5">{hint}</p>}
-      <input id={id} className="input" aria-invalid={!!error} aria-describedby={[hint && `${id}h`, error && `${id}e`].filter(Boolean).join(" ") || undefined} {...rest} />
+      <div className="relative">
+        <input id={id} type={secret && shown ? "text" : type} className={`input ${secret ? "pe-13!" : ""}`} aria-invalid={!!error} aria-describedby={[hint && `${id}h`, error && `${id}e`].filter(Boolean).join(" ") || undefined}
+          {...(secret && { autoCapitalize: "none", autoCorrect: "off", spellCheck: false })} {...rest} />
+        {secret && (
+          <button type="button" aria-controls={id} aria-describedby={`${id}l`} className="absolute inset-y-0 end-0.5 grid w-11 cursor-pointer place-items-center rounded-full text-muted hover:text-ink" onClick={() => setShown(!shown)}>
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2 12c2.500-4.700 5.900-7 10-7s7.500 2.300 10 7c-2.500 4.700-5.900 7-10 7S4.500 16.700 2 12z" /><circle cx="12" cy="12" r="3" />{shown && <path d="M4 4l16 16" />}
+            </svg>
+            <span className="sr-only">{shown ? t("hide") : t("show")}</span>
+          </button>
+        )}
+      </div>
       {error && <p id={`${id}e`} className="mt-1 text-danger">{error}</p>}
     </div>
   );

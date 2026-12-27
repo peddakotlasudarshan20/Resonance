@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import catalogue from "../content/en/topics.json";
 import en from "../../messages/en.json";
+import tracks from "../content/en/tracks.json";
 import { isAdult } from "./age";
+import { mergeMessages, standing } from "./collab";
 import { toCsv } from "./csv";
 import { FIELDS } from "./fields";
 import { combined, displacement, figurePath } from "./figure";
@@ -64,4 +66,31 @@ it("writes CSV that a spreadsheet will not run", () => {
 it("keeps the words plain", () => {
   const all = JSON.stringify(en);
   expect(all).not.toMatch(/unlock|seamless|supercharge|end-to-end/i);
+});
+
+describe("project tracks", () => {
+  it("shows the same stages as the database holds", () => {
+    const sql = readFileSync(new URL("../../../../services/api/src/main/resources/db/migration/V7__project_tracks.sql", import.meta.url), "utf8");
+    const rows = [...sql.matchAll(/^  \('[A-Z_]+', '([A-Z]+)', '([^']+)', (\d+), (true|false)/gm)].map(([, track, name, place, link]) => [track, name, Number(place), link === "true"]);
+    expect(tracks.flatMap((t) => t.stages.map((s, i) => [t.code, s.name, i + 1, s.evidence]))).toEqual(rows);
+    for (const t of tracks) expect(sql).toContain(`('${t.code}', '${t.name}', '${t.description}', `);
+  });
+});
+
+describe("standing with one person", () => {
+  const link = (state: "SENT" | "RECEIVED" | "CONNECTED", projectId?: string, personId = "p") => ({ personId, projectId, state, requestId: "r" });
+  it("puts working together before anything still open", () => {
+    expect(standing([link("SENT"), link("CONNECTED"), link("RECEIVED")], "p")?.state).toBe("CONNECTED");
+    expect(standing([link("SENT"), link("RECEIVED")], "p")?.state).toBe("RECEIVED");
+    expect(standing([link("CONNECTED")], "someone else")).toBeUndefined();
+  });
+  it("looks at one project when asked about one", () => {
+    expect(standing([link("CONNECTED"), link("SENT", "a")], "p", "a")?.state).toBe("SENT");
+    expect(standing([link("CONNECTED")], "p", "a")).toBeUndefined();
+  });
+});
+
+it("adds new messages once and in order", () => {
+  const m = (id: string, second: number) => ({ id, createdAt: `2027-01-01T10:00:0${second}Z` });
+  expect(mergeMessages([m("a", 1), m("c", 3)], [m("c", 3), m("b", 2), m("d", 4)]).map((x) => x.id)).toEqual(["a", "b", "c", "d"]);
 });

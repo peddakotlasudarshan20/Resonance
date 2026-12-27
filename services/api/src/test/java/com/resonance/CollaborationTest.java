@@ -151,4 +151,143 @@ class CollaborationTest extends ApiTest {
         assertThat(heir.get("/api/v1/projects/" + shared).ok().body().path("mine").asBoolean()).isTrue();
         assertThat(db.sql("select count(*) from project where id = ?::uuid").param(alone).query(Long.class).single()).isZero();
     }
+
+    /** What this person's list of connections says about someone else, or nothing. */
+    private String link(Person p, Person other) {
+        for (var c : p.get("/api/v1/connections").ok().body()) if (c.path("personId").asString().equals(other.id.toString())) return c.path("state").asString();
+        return "";
+    }
+
+    @Test
+    void bothSidesAlwaysKnowHowThingsStandBetweenThem() {
+        var a = member("Anu");
+        var b = member("Bala");
+        assertThat(link(a, b)).isEmpty();
+        ask(a, b, null).ok();
+        assertThat(link(a, b)).isEqualTo("SENT");
+        assertThat(link(b, a)).isEqualTo("RECEIVED");
+        // Asking back would leave a second request open after the first is answered.
+        assertThat(ask(b, a, null).code()).isEqualTo("ASKED_YOU");
+        var space = accept(b);
+        assertThat(link(a, b)).isEqualTo("CONNECTED");
+        assertThat(a.get("/api/v1/connections").ok().body().get(0).path("workspaceId").asString()).isEqualTo(space);
+        b.post("/api/v1/workspaces/" + space + "/leave", null).ok();
+        assertThat(link(a, b)).isEmpty();
+        ask(a, b, null).ok();
+    }
+
+    @Test
+    void oneAnswerSettlesAQuestionThatWasAskedBothWays() {
+        var a = member("First");
+        var b = member("Second");
+        ask(a, b, null).ok();
+        // Two such rows could be made before asking back was refused.
+        db.sql("insert into collaboration_request (id, from_id, to_id, message, created_at) values (?, ?, ?, 'Me too', now())").params(UUID.randomUUID(), b.id, a.id).update();
+        accept(b);
+        for (var p : List.of(a, b)) for (var r : p.get("/api/v1/requests").ok().body()) assertThat(r.path("status").asString()).isEqualTo("ACCEPTED");
+        assertThat(a.get("/api/v1/workspaces").ok().body().size()).isOne();
+    }
+
+    @Test
+    void aNoHoldsForAWhile() {
+        var a = member("Eager");
+        var b = member("Unsure");
+        ask(a, b, null).ok();
+        b.post("/api/v1/requests/" + openRequest(b) + "/decline", null).ok();
+        assertThat(ask(a, b, null).code()).isEqualTo("SAID_NO");
+        ask(b, a, null).ok(); // The one who said no may still change their mind.
+    }
+
+    @Test
+    void someoneYouAlreadyWorkWithIsNotSuggestedAgain() {
+        var a = member("Seeker");
+        var b = member("Helper");
+        var needs = profile("Seeker");
+        needs.put("neededSkillIds", List.of(skill("PCB design")));
+        a.put("/api/v1/me/profile", needs).ok();
+        var offers = profile("Helper");
+        offers.put("skillIds", List.of(skill("PCB design")));
+        b.put("/api/v1/me/profile", offers).ok();
+        assertThat(a.get("/api/v1/me/matches").ok().body().toString()).contains(b.id.toString());
+        ask(a, b, null).ok();
+        accept(b);
+        assertThat(a.get("/api/v1/me/matches").ok().body().toString()).doesNotContain(b.id.toString());
+    }
+
+    @Test
+    void aSoftwareProjectFollowsTheDevelopmentLifeCycle() {
+        var owner = member("Coder");
+        var p = project("Bus timetable app", "MEMBERS");
+        p.put("fieldId", field("computer-science"));
+        var path = "/api/v1/projects/" + owner.post("/api/v1/projects", p).ok().text("id");
+        var seen = owner.get(path).ok().body();
+        assertThat(seen.path("track").path("code").asString()).isEqualTo("SOFTWARE");
+        assertThat(seen.path("stage").asString()).isEqualTo("SW_PLANNING");
+        var names = new java.util.ArrayList<String>();
+        for (var s : seen.path("track").path("stages")) names.add(s.path("name").asString());
+        assertThat(names).containsExactly("Planning", "Requirements analysis", "System design", "Development", "Testing", "Deployment", "Maintenance");
+
+        assertThat(owner.post(path + "/updates", update("SIMULATION", "NOTE", "")).code()).isEqualTo("BAD_CHOICE");
+        assertThat(owner.post(path + "/updates", update("SW_DESIGN", "EXPERIMENT", "")).code()).isEqualTo("BAD_CHOICE");
+        assertThat(owner.post(path + "/updates", update("NO_SUCH_STAGE", "NOTE", "")).code()).isEqualTo("BAD_CHOICE");
+        owner.post(path + "/updates", update("SW_TESTING", "TEST", "")).ok();
+        assertThat(owner.post(path + "/updates", update("SW_DEPLOYMENT", "RELEASE", "")).code()).isEqualTo("EVIDENCE");
+        owner.post(path + "/updates", update("SW_DEPLOYMENT", "RELEASE", "https://example.org/app")).ok();
+        // Without a stage, an update is about wherever the project is.
+        owner.post(path + "/updates", Map.of("kind", "NOTE", "body", "All quiet", "link", "")).ok();
+        assertThat(owner.get(path).ok().text("stage")).isEqualTo("SW_DEPLOYMENT");
+        var card = owner.get("/api/v1/projects?mine=true").ok().body().path("items").get(0);
+        assertThat(card.path("stageName").asString()).isEqualTo("Deployment");
+        assertThat(card.path("step").asInt()).isEqualTo(6);
+        assertThat(card.path("steps").asInt()).isEqualTo(7);
+    }
+
+    @Test
+    void theOwnerChoosesTheTrackAndChangingItStartsAgain() {
+        var owner = member("Chooser");
+        var p = project("A paper about compilers", "MEMBERS");
+        p.put("fieldId", field("computer-science"));
+        p.put("track", "RESEARCH");
+        var path = "/api/v1/projects/" + owner.post("/api/v1/projects", p).ok().text("id");
+        assertThat(owner.get(path).ok().text("stage")).isEqualTo("IDEA");
+        owner.post(path + "/updates", update("THEORY", "THEORY", "")).ok();
+        p.remove("track");
+        owner.put(path, p).ok();
+        assertThat(owner.get(path).ok().text("stage")).isEqualTo("THEORY");
+        p.put("track", "SOFTWARE");
+        owner.put(path, p).ok();
+        var seen = owner.get(path).ok().body();
+        assertThat(seen.path("stage").asString()).isEqualTo("SW_PLANNING");
+        assertThat(seen.path("updates").get(0).path("stageName").asString()).isEqualTo("Theoretical development");
+        p.put("track", "NOPE");
+        assertThat(owner.put(path, p).code()).isEqualTo("BAD_CHOICE");
+    }
+
+    @Test
+    void everyFieldLeadsToATrackWithStages() {
+        var ref = visitor("/api/v1/reference").ok().body();
+        var tracks = new HashMap<String, Integer>();
+        for (var t : ref.path("tracks")) tracks.put(t.path("code").asString(), t.path("stages").size());
+        assertThat(tracks).hasSize(8).allSatisfy((code, stages) -> assertThat(stages).isGreaterThan(4));
+        for (var f : ref.path("fields")) assertThat(tracks).containsKey(f.path("trackCode").asString());
+    }
+
+    @Test
+    void anOpenChatAsksOnlyForWhatIsNew() {
+        var a = member("Talker");
+        var b = member("Listener");
+        ask(a, b, null).ok();
+        var path = "/api/v1/workspaces/" + accept(b);
+        a.post(path + "/messages", Map.of("body", "One")).ok();
+        var first = b.get(path).ok().body().path("messages").get(0).path("id").asString();
+        clock.forward(java.time.Duration.ofMinutes(1));
+        a.post(path + "/messages", Map.of("body", "Two")).ok();
+        clock.forward(java.time.Duration.ofMinutes(1));
+        a.post(path + "/messages", Map.of("body", "Three")).ok();
+        var second = a.get(path).ok().body().path("messages").get(1).path("id").asString();
+        assertThat(b.get(path + "?after=" + second).ok().body().path("messages").size()).isEqualTo(2);
+        assertThat(b.get(path + "?after=" + first).ok().body().path("messages").size()).isEqualTo(3);
+        // A message from somewhere else says nothing; the whole conversation comes back.
+        assertThat(b.get(path + "?after=" + UUID.randomUUID()).ok().body().path("messages").size()).isEqualTo(3);
+    }
 }

@@ -2,6 +2,7 @@ package com.resonance.accounts;
 
 import com.resonance.common.ApiException;
 import com.resonance.common.Time;
+import com.resonance.common.Tracks;
 import com.resonance.security.Access;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -20,11 +21,11 @@ public class ReferenceController {
     public record Category(@NotNull String code, @NotNull String name, @NotNull String description) {}
     public record IdentityType(@NotNull String code, @NotNull String name, @NotNull String categoryCode) {}
     public record OrganisationType(@NotNull String code, @NotNull String name, @NotNull String categoryCode) {}
-    public record Field(@NotNull UUID id, @NotNull String slug, @NotNull String name, int modeN, int modeM) {}
+    public record Field(@NotNull UUID id, @NotNull String slug, @NotNull String name, int modeN, int modeM, @NotNull String trackCode) {}
     public record Subtopic(@NotNull UUID id, @NotNull UUID fieldId, @NotNull String name) {}
     public record Skill(@NotNull UUID id, @NotNull String name, String groupName) {}
     public record Reference(@NotNull List<Category> categories, @NotNull List<IdentityType> identities, @NotNull List<OrganisationType> organisationTypes,
-                            @NotNull List<Field> fields, @NotNull List<Subtopic> subtopics, @NotNull List<Skill> skills) {}
+                            @NotNull List<Field> fields, @NotNull List<Subtopic> subtopics, @NotNull List<Skill> skills, @NotNull List<Tracks.Track> tracks) {}
     public enum TermKind { FIELD, SUBTOPIC, SKILL }
     public record TermInput(@NotNull TermKind kind, UUID fieldId, @NotBlank(message = "Enter a name.") @Size(max = 60) String name) {}
     public record Term(@NotNull UUID id, @NotNull String name, boolean pending) {}
@@ -36,12 +37,14 @@ public class ReferenceController {
     private final Access access;
     private final Time time;
     private final com.resonance.common.ResonanceProperties properties;
+    private final Tracks tracks;
 
-    public ReferenceController(JdbcClient db, Access access, Time time, com.resonance.common.ResonanceProperties properties) {
+    public ReferenceController(JdbcClient db, Access access, Time time, com.resonance.common.ResonanceProperties properties, Tracks tracks) {
         this.db = db;
         this.access = access;
         this.time = time;
         this.properties = properties;
+        this.tracks = tracks;
     }
 
     @GetMapping("/status")
@@ -57,9 +60,10 @@ public class ReferenceController {
                 db.sql("select code, name, description from account_category where self_selectable order by sort_order").query(Category.class).list(),
                 db.sql("select t.code, t.name, t.category_code from identity_type t join account_category c on c.code = t.category_code where c.self_selectable order by t.sort_order").query(IdentityType.class).list(),
                 db.sql("select code, name, category_code from organisation_type order by sort_order").query(OrganisationType.class).list(),
-                db.sql("select id, slug, name, mode_n, mode_m from research_field where " + mine + " order by name = 'Other', name").param(me).query(Field.class).list(),
+                db.sql("select id, slug, name, mode_n, mode_m, track_code from research_field where " + mine + " order by name = 'Other', name").param(me).query(Field.class).list(),
                 db.sql("select id, field_id, name from subtopic where " + mine + " order by name").param(me).query(Subtopic.class).list(),
-                db.sql("select id, name, group_name from skill where " + mine + " order by name").param(me).query(Skill.class).list());
+                db.sql("select id, name, group_name from skill where " + mine + " order by name").param(me).query(Skill.class).list(),
+                tracks.all());
     }
 
     /** Adding something that already exists returns the existing one, so the list does not fill with duplicates. */

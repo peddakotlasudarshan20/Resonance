@@ -70,6 +70,10 @@ public class AccountController {
         return profiles.search(q, field, skill, page, access.memberOrNull());
     }
 
+    /** The photos behind a page of cards, apart from the cards because those are asked for again every few seconds. */
+    @GetMapping("/members/photos")
+    public List<MemberPhoto> photos(@RequestParam @Size(max = Page.SIZE) List<UUID> ids) { return profiles.photos(ids, access.memberOrNull()); }
+
     @GetMapping("/members/{id}")
     public ProfileView member(@PathVariable UUID id) { return profiles.view(id, access.memberOrNull()); }
 

@@ -36,6 +36,9 @@ public class CollaborationController {
     @GetMapping("/requests")
     public List<RequestView> requests() { return collaboration.requests(); }
 
+    @GetMapping("/connections")
+    public List<Connection> connections() { return collaboration.connections(); }
+
     @PostMapping("/requests")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void ask(@Valid @RequestBody RequestInput in) { collaboration.ask(in); }
@@ -55,7 +58,7 @@ public class CollaborationController {
     public List<WorkspaceView> workspaces() { return collaboration.workspaces(); }
 
     @GetMapping("/workspaces/{id}")
-    public WorkspaceDetail workspace(@PathVariable UUID id) { return collaboration.workspace(id); }
+    public WorkspaceDetail workspace(@PathVariable UUID id, @RequestParam(required = false) UUID after) { return collaboration.workspace(id, after); }
 
     @PostMapping("/workspaces/{id}/messages")
     @ResponseStatus(HttpStatus.NO_CONTENT)

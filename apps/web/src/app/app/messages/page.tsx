@@ -19,7 +19,7 @@ function Requests({ list }: { list: Schemas["RequestView"][] }) {
       const space = await unwrap(api.POST("/api/v1/requests/{id}/accept", params));
       router.push(`/app/messages/${space.id}`);
     } else await unwrap(how === "decline" ? api.POST("/api/v1/requests/{id}/decline", params) : api.POST("/api/v1/requests/{id}/withdraw", params));
-    await Promise.all([queries.invalidateQueries({ queryKey: ["requests"] }), queries.invalidateQueries({ queryKey: ["workspaces"] })]);
+    await Promise.all([queries.invalidateQueries({ queryKey: ["requests"] }), queries.invalidateQueries({ queryKey: ["workspaces"] }), queries.invalidateQueries({ queryKey: ["matches"] })]);
   });
   return (
     <ul className="grid gap-3">

@@ -1486,6 +1486,14 @@
             "type" : "string",
             "format" : "uuid"
           }
+        }, {
+          "name" : "after",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -1939,6 +1947,41 @@
         }
       }
     },
+    "/api/v1/members/photos" : {
+      "get" : {
+        "tags" : [ "account-controller" ],
+        "operationId" : "photos",
+        "parameters" : [ {
+          "name" : "ids",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 24,
+            "minItems" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MemberPhoto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me" : {
       "get" : {
         "tags" : [ "account-controller" ],
@@ -2019,6 +2062,27 @@
                   "type" : "array",
                   "items" : {
                     "$ref" : "#/components/schemas/Named"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/connections" : {
+      "get" : {
+        "tags" : [ "collaboration-controller" ],
+        "operationId" : "connections",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Connection"
                   }
                 }
               }
@@ -2143,6 +2207,11 @@
           "fieldId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "track" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0
           },
           "visibility" : {
             "type" : "string",
@@ -3042,11 +3111,12 @@
         "properties" : {
           "stage" : {
             "type" : "string",
-            "enum" : [ "IDEA", "HYPOTHESIS", "THEORY", "MATHEMATICS", "COMPUTATION", "SIMULATION", "EXPERIMENT_PLANNED", "EXPERIMENT_RUNNING", "EXPERIMENT_RESULTS", "REPLICATED", "PUBLISHED" ]
+            "maxLength" : 40,
+            "minLength" : 0
           },
           "kind" : {
             "type" : "string",
-            "enum" : [ "NOTE", "THEORY", "SIMULATION", "EXPERIMENT", "REVIEW" ]
+            "enum" : [ "NOTE", "THEORY", "SIMULATION", "EXPERIMENT", "REVIEW", "DESIGN", "BUILD", "TEST", "RELEASE", "DATA", "ANALYSIS" ]
           },
           "body" : {
             "type" : "string",
@@ -3060,7 +3130,7 @@
             "pattern" : "|https?://\\S+"
           }
         },
-        "required" : [ "body", "kind", "link", "stage" ]
+        "required" : [ "body", "kind", "link" ]
       },
       "CreateInput" : {
         "type" : "object",
@@ -3207,7 +3277,8 @@
           "url" : {
             "type" : "string",
             "maxLength" : 500,
-            "minLength" : 0
+            "minLength" : 0,
+            "pattern" : "|https?://\\S+"
           }
         },
         "required" : [ "authors", "title", "venue" ]
@@ -3967,9 +4038,12 @@
           "modeM" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "trackCode" : {
+            "type" : "string"
           }
         },
-        "required" : [ "id", "name", "slug" ]
+        "required" : [ "id", "name", "slug", "trackCode" ]
       },
       "IdentityType" : {
         "type" : "object",
@@ -4039,9 +4113,15 @@
             "items" : {
               "$ref" : "#/components/schemas/Skill"
             }
+          },
+          "tracks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Track"
+            }
           }
         },
-        "required" : [ "categories", "fields", "identities", "organisationTypes", "skills", "subtopics" ]
+        "required" : [ "categories", "fields", "identities", "organisationTypes", "skills", "subtopics", "tracks" ]
       },
       "Skill" : {
         "type" : "object",
@@ -4059,6 +4139,24 @@
         },
         "required" : [ "id", "name" ]
       },
+      "Stage" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "needsLink" : {
+            "type" : "boolean"
+          },
+          "needsKind" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "name" ]
+      },
       "Subtopic" : {
         "type" : "object",
         "properties" : {
@@ -4075,6 +4173,33 @@
           }
         },
         "required" : [ "fieldId", "id", "name" ]
+      },
+      "Track" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "kinds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "stages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Stage"
+            }
+          }
+        },
+        "required" : [ "code", "description", "kinds", "name", "stages" ]
       },
       "PageProjectCard" : {
         "type" : "object",
@@ -4108,8 +4233,21 @@
             "type" : "string"
           },
           "stage" : {
-            "type" : "string",
-            "enum" : [ "IDEA", "HYPOTHESIS", "THEORY", "MATHEMATICS", "COMPUTATION", "SIMULATION", "EXPERIMENT_PLANNED", "EXPERIMENT_RUNNING", "EXPERIMENT_RESULTS", "REPLICATED", "PUBLISHED" ]
+            "type" : "string"
+          },
+          "stageName" : {
+            "type" : "string"
+          },
+          "step" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "steps" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "trackName" : {
+            "type" : "string"
           },
           "visibility" : {
             "type" : "string"
@@ -4142,7 +4280,7 @@
             "format" : "date-time"
           }
         },
-        "required" : [ "id", "ownerId", "ownerName", "problem", "skills", "stage", "title", "updatedAt", "visibility" ]
+        "required" : [ "id", "ownerId", "ownerName", "problem", "skills", "stage", "stageName", "title", "trackName", "updatedAt", "visibility" ]
       },
       "ProjectView" : {
         "type" : "object",
@@ -4164,8 +4302,10 @@
             "type" : "string"
           },
           "stage" : {
-            "type" : "string",
-            "enum" : [ "IDEA", "HYPOTHESIS", "THEORY", "MATHEMATICS", "COMPUTATION", "SIMULATION", "EXPERIMENT_PLANNED", "EXPERIMENT_RUNNING", "EXPERIMENT_RESULTS", "REPLICATED", "PUBLISHED" ]
+            "type" : "string"
+          },
+          "track" : {
+            "$ref" : "#/components/schemas/Track"
           },
           "visibility" : {
             "type" : "string"
@@ -4210,7 +4350,7 @@
             "format" : "date-time"
           }
         },
-        "required" : [ "createdAt", "description", "id", "objective", "ownerId", "problem", "skills", "stage", "team", "title", "updates", "visibility" ]
+        "required" : [ "createdAt", "description", "id", "objective", "ownerId", "problem", "skills", "stage", "team", "title", "track", "updates", "visibility" ]
       },
       "UpdateView" : {
         "type" : "object",
@@ -4223,12 +4363,14 @@
             "type" : "string"
           },
           "stage" : {
-            "type" : "string",
-            "enum" : [ "IDEA", "HYPOTHESIS", "THEORY", "MATHEMATICS", "COMPUTATION", "SIMULATION", "EXPERIMENT_PLANNED", "EXPERIMENT_RUNNING", "EXPERIMENT_RESULTS", "REPLICATED", "PUBLISHED" ]
+            "type" : "string"
+          },
+          "stageName" : {
+            "type" : "string"
           },
           "kind" : {
             "type" : "string",
-            "enum" : [ "NOTE", "THEORY", "SIMULATION", "EXPERIMENT", "REVIEW" ]
+            "enum" : [ "NOTE", "THEORY", "SIMULATION", "EXPERIMENT", "REVIEW", "DESIGN", "BUILD", "TEST", "RELEASE", "DATA", "ANALYSIS" ]
           },
           "body" : {
             "type" : "string"
@@ -4241,7 +4383,7 @@
             "format" : "date-time"
           }
         },
-        "required" : [ "body", "createdAt", "id", "kind", "link", "stage" ]
+        "required" : [ "body", "createdAt", "id", "kind", "link", "stage", "stageName" ]
       },
       "OrgCard" : {
         "type" : "object",
@@ -4395,6 +4537,9 @@
             "items" : {
               "type" : "string"
             }
+          },
+          "photoVersion" : {
+            "type" : "string"
           }
         },
         "required" : [ "badges", "displayName", "fields", "headline", "id", "identities", "needs", "offers" ]
@@ -4416,6 +4561,19 @@
             "type" : "boolean"
           }
         }
+      },
+      "MemberPhoto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "photoUrl" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "photoUrl" ]
       },
       "MyVerification" : {
         "type" : "object",
@@ -4485,6 +4643,32 @@
           }
         },
         "required" : [ "createdAt", "message", "status" ]
+      },
+      "Connection" : {
+        "type" : "object",
+        "properties" : {
+          "personId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "projectId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "SENT", "RECEIVED", "CONNECTED" ]
+          },
+          "requestId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "workspaceId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "personId", "requestId", "state" ]
       }
     }
   }

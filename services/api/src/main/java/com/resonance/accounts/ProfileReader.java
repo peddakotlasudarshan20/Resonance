@@ -64,7 +64,8 @@ public class ProfileReader {
                         from organisation_member m join organisation o on o.id = m.organisation_id
                         where m.user_id = ? and m.affiliation_confirmed_at is not null and o.verified_at is not null order by o.name""")
                         .param(id).query(Affiliation.class).list(),
-                publications(id), achievements(id),
+                // Part of a person's background, so they follow its setting.
+                show.test(Section.BACKGROUND) ? publications(id) : List.of(), show.test(Section.BACKGROUND) ? achievements(id) : List.of(),
                 user.createdAt(),
                 show.test(Section.ABOUT) ? new ProfileView.About(p.bio(), p.curiosity()) : null,
                 show.test(Section.BACKGROUND) ? new ProfileView.Background(p.education(), p.university(), p.affiliation(), p.experience()) : null,
@@ -135,7 +136,8 @@ public class ProfileReader {
         db.sql("""
                 select us.user_id, us.kind, s.name from user_skill us join skill s on s.id = us.skill_id where us.user_id in (:ids)
                 union all select ui.user_id, 'IDENTITY', t.name from user_identity ui join identity_type t on t.code = ui.identity_code where ui.user_id in (:ids)
-                union all select user_id, 'BADGE', kind from user_badge where user_id in (:ids) order by 3""")
+                union all select user_id, 'BADGE', kind from user_badge where user_id in (:ids)
+                union all select user_id, 'PHOTO', left(md5(photo_url), 12) from profile where user_id in (:ids) and photo_url <> '' order by 3""")
                 .param("ids", ids).query(Tag.class).list()
                 .forEach(t -> tags.computeIfAbsent(t.kind + t.userId, k -> new ArrayList<>()).add(t.name));
         return rows.stream().map(r -> {
@@ -144,25 +146,45 @@ public class ProfileReader {
                     fields.getOrDefault(r.id, List.of()),
                     skills ? tags.getOrDefault("OFFERS" + r.id, List.of()) : List.of(),
                     skills ? tags.getOrDefault("NEEDS" + r.id, List.of()) : List.of(),
-                    tags.getOrDefault("BADGE" + r.id, List.of()));
+                    tags.getOrDefault("BADGE" + r.id, List.of()),
+                    tags.getOrDefault("PHOTO" + r.id, List.of()).stream().findFirst().orElse(null));
         }).toList();
     }
 
-    /** People whose skills complete this member's own, first those who can help each other. Hidden skills are never used. */
+    /** Only for people whose profile this viewer could open. The others are left out without a word. */
+    public List<MemberPhoto> photos(List<UUID> ids, Caller.Account viewer) {
+        if (ids.isEmpty()) return List.of();
+        UUID me = viewer == null ? new UUID(0, 0) : viewer.id();
+        return db.sql("""
+                select u.id, p.photo_url from app_user u join profile p on p.user_id = u.id
+                where u.id in (:ids) and p.photo_url <> '' and (u.id = :me or (u.status = 'ACTIVE' and u.onboarded_at is not null and p.visibility in (:open)
+                  and not exists (select 1 from user_block b where (b.user_id = :me and b.blocked_id = u.id) or (b.user_id = u.id and b.blocked_id = :me))))""")
+                .param("ids", ids).param("me", me).param("open", viewer == null ? List.of("PUBLIC") : List.of("PUBLIC", "MEMBERS")).query(MemberPhoto.class).list();
+    }
+
+    /**
+     * People whose skills complete this member's own, first those who can help each other. Hidden skills are never used, and
+     * nobody is suggested who is already working with them. Starts from the shared skills, so it never reads every member.
+     */
     public List<Match> matches(Caller.Account me) {
         var rows = db.sql("""
+                with fit as (
+                  select a.user_id, count(*) filter (where a.kind = 'OFFERS') as helps_me, count(*) filter (where a.kind = 'NEEDS') as i_help
+                  from user_skill b join user_skill a on a.skill_id = b.skill_id and a.kind <> b.kind and a.user_id <> :me
+                  where b.user_id = :me group by a.user_id
+                )
                 select id, display_name, headline, skills_visibility from (
-                  select u.id, u.display_name, p.headline, coalesce(v.visibility, 'MEMBERS') as skills_visibility, u.created_at,
-                    (select count(*) from user_skill a join user_skill b on b.skill_id = a.skill_id and b.user_id = :me and b.kind = 'NEEDS' where a.user_id = u.id and a.kind = 'OFFERS') as helps_me,
-                    (select count(*) from user_skill a join user_skill b on b.skill_id = a.skill_id and b.user_id = :me and b.kind = 'OFFERS' where a.user_id = u.id and a.kind = 'NEEDS') as i_help,
+                  select u.id, u.display_name, p.headline, coalesce(v.visibility, 'MEMBERS') as skills_visibility, u.created_at, fit.helps_me, fit.i_help,
                     (select count(*) from user_field a join user_field b on b.field_id = a.field_id and b.user_id = :me where a.user_id = u.id)
                       + (select count(*) from user_subtopic a join user_subtopic b on b.subtopic_id = a.subtopic_id and b.user_id = :me where a.user_id = u.id) as shared
-                  from app_user u join profile p on p.user_id = u.id
+                  from fit join app_user u on u.id = fit.user_id join profile p on p.user_id = u.id
                   left join profile_section_visibility v on v.user_id = u.id and v.section = 'SKILLS'
-                  where u.status = 'ACTIVE' and u.onboarded_at is not null and p.discoverable and p.visibility in ('PUBLIC', 'MEMBERS') and u.id <> :me
+                  where u.status = 'ACTIVE' and u.onboarded_at is not null and p.discoverable and p.visibility in ('PUBLIC', 'MEMBERS')
                     and coalesce(v.visibility, 'MEMBERS') in ('PUBLIC', 'MEMBERS')
                     and not exists (select 1 from user_block b where (b.user_id = :me and b.blocked_id = u.id) or (b.user_id = u.id and b.blocked_id = :me))
-                ) c where helps_me + i_help > 0
+                    and not exists (select 1 from collaboration_request r where r.status = 'ACCEPTED' and ((r.from_id = :me and r.to_id = u.id) or (r.from_id = u.id and r.to_id = :me))
+                      and (select count(*) from workspace_member m where m.workspace_id = r.workspace_id and m.user_id in (:me, u.id)) = 2)
+                ) c
                 order by (helps_me > 0 and i_help > 0) desc, 3 * helps_me + 2 * i_help + shared desc, created_at desc, id limit 12""")
                 .param("me", me.id()).query(CardRow.class).list();
         var offers = skills(me.id(), "OFFERS").stream().map(Named::name).toList();
@@ -172,10 +194,12 @@ public class ProfileReader {
                 c.fields().stream().filter(f -> fields.contains(f.id())).map(FieldRef::name).toList())).toList();
     }
 
-    /** One of them asked, and the other said yes. */
+    /** One of them asked, the other said yes, and neither has left the workspace that opened. */
     private boolean connected(UUID a, UUID b) {
-        return db.sql("select exists (select 1 from collaboration_request where status = 'ACCEPTED' and ((from_id = ? and to_id = ?) or (from_id = ? and to_id = ?)))")
-                .params(a, b, b, a).query(Boolean.class).single();
+        return db.sql("""
+                select exists (select 1 from collaboration_request r where r.status = 'ACCEPTED' and ((r.from_id = ? and r.to_id = ?) or (r.from_id = ? and r.to_id = ?))
+                  and (select count(*) from workspace_member m where m.workspace_id = r.workspace_id and m.user_id in (?, ?)) = 2)""")
+                .params(a, b, b, a, a, b).query(Boolean.class).single();
     }
 
     public boolean blocked(UUID a, UUID b) {

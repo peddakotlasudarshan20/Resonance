@@ -32,8 +32,8 @@ Open the administration area at `/staff` and set up an authenticator app when it
 - Profiles with several roles, and a separate privacy setting for each section
 - Finding people by name, field and skill; blocking and reporting
 - Suggestions that find people whose skills complete yours, and say why
-- Collaboration requests, and a private workspace with chat once someone accepts
-- Projects with a team, eleven research stages, and evidence required for the last three
+- Collaboration requests that show where they stand on both sides, and a private workspace with chat once someone accepts
+- Projects with a team, and stages that suit the kind of work: the development life cycle for software, theory to publication for research, and six more. Stages that make a claim need a link to evidence
 - Workspaces for companies, universities and laboratories: invitations, roles, verification
 - A 3D interface that can be installed as an app from the browser, and lists that refresh themselves every 10 to 30 seconds (an open chat every 2.5)
 - An administration area with invitations, authenticator codes, suspension, appeals, figures and a tamper-evident log

@@ -7,11 +7,12 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { AskButton } from "@/components/ask";
 import { ProjectForm } from "@/components/project-form";
+import { StageBar, StageList } from "@/components/stages";
 import { Loading, Modal, Problem, SelectField, TextArea, TextField, useAction } from "@/components/ui";
 import { api, unwrap, type Schemas } from "@/lib/api/client";
-import { KINDS, PROVEN, STAGES } from "@/lib/collab";
 
 type Project = Schemas["ProjectView"];
+type Kind = Schemas["ProjectUpdateInput"]["kind"];
 
 export default function ProjectPage() {
   const { id } = useParams<{ id: string }>();
@@ -27,17 +28,18 @@ function View({ p }: { p: Project }) {
   const queries = useQueryClient();
   const [dialog, setDialog] = useState<"edit" | "delete" | null>(null);
   const { busy, error, run } = useAction();
-  const at = STAGES.indexOf(p.stage);
+  const { stages } = p.track;
+  const at = stages.findIndex((s) => s.code === p.stage);
   const refresh = () => Promise.all([queries.invalidateQueries({ queryKey: ["project", p.id] }), queries.invalidateQueries({ queryKey: ["projects"] })]);
   const path = { params: { path: { id: p.id } } };
   return (
     <div className="grid gap-8 wrap-anywhere">
       <header className="midnight aurora rounded-lg border p-6 sm:p-8">
-        <p className="text-muted">{[p.field?.name, t(`see-${p.visibility as "MEMBERS" | "TEAM"}`)].filter(Boolean).join(" · ")}</p>
+        <p className="text-muted">{[p.field?.name, p.track.name, t(`see-${p.visibility as "MEMBERS" | "TEAM"}`)].filter(Boolean).join(" · ")}</p>
         <h1 className="title mt-1">{p.title}</h1>
-        <p className="mt-4 font-semibold text-brass-text">{t("stage-now", { n: at + 1, stage: t(`stage-${p.stage}`) })}</p>
-        <div aria-hidden="true" className="mt-2 flex gap-1">{STAGES.map((s, i) => <span key={s} className={`h-2 grow rounded-sm ${i <= at ? "bg-brass" : "bg-raised"}`} />)}</div>
-        <p className="mt-2 text-muted">{at >= PROVEN ? t("claimed") : t("not-proven")}</p>
+        <p className="mt-4 font-semibold text-brass-text">{t("stage-now", { n: at + 1, total: stages.length, stage: stages[at]!.name })}</p>
+        <StageBar step={at + 1} steps={stages.length} className="mt-2" />
+        <p className="mt-2 text-muted">{stages[at]!.needsLink ? t("claimed") : t("not-proven")}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           {p.workspaceId && <Link href={`/app/messages/${p.workspaceId}`} className="btn btn-primary">{t("open-workspace")}</Link>}
           {!p.onTeam && <AskButton toId={p.ownerId} projectId={p.id} name={p.team.find((m) => m.id === p.ownerId)?.name ?? ""} />}
@@ -57,7 +59,7 @@ function View({ p }: { p: Project }) {
                 {p.updates.map((u) => (
                   <li key={u.id} className="panel">
                     <p className="text-muted">{u.authorName ?? t("former")} · {format.dateTime(new Date(u.createdAt), { dateStyle: "medium", timeStyle: "short" })}</p>
-                    <p className="mt-1 font-semibold">{t(`stage-${u.stage}`)} · {t(`kind-${u.kind}`)}</p>
+                    <p className="mt-1 font-semibold">{u.stageName} · {t(`kind-${u.kind}`)}</p>
                     <p className="mt-1 whitespace-pre-wrap">{u.body}</p>
                     {u.link && <a href={u.link} target="_blank" rel="noopener noreferrer nofollow" className="link mt-1 inline-flex min-h-11 items-center break-all">{t("see-evidence")}</a>}
                   </li>
@@ -67,13 +69,14 @@ function View({ p }: { p: Project }) {
           </section>
         </div>
         <aside className="grid content-start gap-6">
+          <section className="panel"><h2 className="heading">{t("journey")}</h2><StageList project={p} /></section>
           <section className="panel"><h2 className="heading">{t("team")}</h2><ul className="mt-2">{p.team.map((m) => <li key={m.id}><Link href={`/app/people/${m.id}`} className="link inline-flex min-h-11 items-center">{m.name}</Link>{m.id === p.ownerId && <span className="text-muted"> {t("owner")}</span>}</li>)}</ul></section>
           {p.skills.length > 0 && <section className="panel"><h2 className="heading">{t("looking-for")}</h2><ul className="mt-3 flex flex-wrap gap-2">{p.skills.map((s) => <li key={s.id} className="tag">{s.name}</li>)}</ul></section>}
         </aside>
       </div>
 
       <Modal open={dialog === "edit"} onClose={() => setDialog(null)} title={t("edit")}>
-        <ProjectForm action={t("save")} start={{ title: p.title, problem: p.problem, description: p.description, objective: p.objective, visibility: p.visibility, fieldId: p.field?.id, skillIds: p.skills.map((s) => s.id!) }}
+        <ProjectForm action={t("save")} start={{ track: p.track.code, title: p.title, problem: p.problem, description: p.description, objective: p.objective, visibility: p.visibility, fieldId: p.field?.id, skillIds: p.skills.map((s) => s.id!) }}
           onSave={async (body) => { await unwrap(api.PUT("/api/v1/projects/{id}", { ...path, body })); await refresh(); setDialog(null); }} />
       </Modal>
       <Modal open={dialog === "delete"} onClose={() => setDialog(null)} title={t("delete-title")}>
@@ -87,24 +90,28 @@ function View({ p }: { p: Project }) {
 
 function AddUpdate({ p, done }: { p: Project; done: () => Promise<unknown> }) {
   const t = useTranslations("collab");
-  const [stage, setStage] = useState(p.stage);
-  const [kind, setKind] = useState<Schemas["ProjectUpdateInput"]["kind"]>("NOTE");
+  // Nothing chosen means the stage the project is at, even if that moves while this form is open.
+  const [moveTo, setMoveTo] = useState<string | null>(null);
+  const stage = p.track.stages.find((s) => s.code === (moveTo ?? p.stage)) ?? p.track.stages[0]!;
+  const moving = stage.code !== p.stage;
+  const [kind, setKind] = useState<Kind>("NOTE");
   const [body, setBody] = useState("");
   const [link, setLink] = useState("");
   const { busy, error, run } = useAction();
   return (
     <form className="panel grid gap-4" onSubmit={(e) => { e.preventDefault(); void run(async () => {
-      await unwrap(api.POST("/api/v1/projects/{id}/updates", { params: { path: { id: p.id } }, body: { stage: p.mine ? stage : p.stage, kind, body, link: link.trim() } }));
-      setBody(""); setLink("");
+      await unwrap(api.POST("/api/v1/projects/{id}/updates", { params: { path: { id: p.id } }, body: { stage: p.mine && moving ? stage.code : undefined, kind, body, link: link.trim() } }));
+      setBody(""); setLink(""); setKind("NOTE");
       await done();
+      setMoveTo(null);
     }); }}>
       <h2 className="heading">{t("add-update")}</h2>
       <div className="grid gap-4 sm:grid-cols-2">
-        {p.mine && <SelectField label={t("stage")} value={stage} onChange={(e) => setStage(e.target.value as typeof stage)} options={STAGES.map((s, i) => [s, `${i + 1}. ${t(`stage-${s}`)}`] as const)} />}
-        <SelectField label={t("kind")} value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} options={KINDS.map((k) => [k, t(`kind-${k}`)] as const)} />
+        {p.mine && <SelectField label={t("stage")} value={stage.code} onChange={(e) => { setMoveTo(e.target.value); const needs = p.track.stages.find((s) => s.code === e.target.value)?.needsKind; if (needs) setKind(needs as Kind); }} options={p.track.stages.map((s, i) => [s.code, `${i + 1}. ${s.name}`] as const)} />}
+        <SelectField label={t("kind")} value={kind} onChange={(e) => setKind(e.target.value as Kind)} options={(p.track.kinds as Kind[]).map((k) => [k, t(`kind-${k}`)] as const)} />
       </div>
       <TextArea label={t("what-happened")} required maxLength={4000} value={body} onChange={(e) => setBody(e.target.value)} />
-      <TextField label={t("link")} hint={t("link-hint")} type="url" maxLength={500} value={link} error={error?.fields.link} onChange={(e) => setLink(e.target.value)} />
+      <TextField label={t("link")} hint={moving && stage.needsLink ? t("link-needed", { stage: stage.name }) : t("link-hint")} type="url" maxLength={500} value={link} error={error?.fields.link} onChange={(e) => setLink(e.target.value)} />
       <Problem error={error} />
       <button className="btn btn-primary" disabled={busy || !body.trim()}>{t("add-update")}</button>
     </form>

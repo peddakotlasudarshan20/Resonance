@@ -22,21 +22,22 @@ export function MemberPage({ signedIn, myId }: { signedIn: boolean; myId?: strin
   if (!member.data) return <Loading />;
   return (
     <>
-      <ProfileView profile={member.data} />
+      <ProfileView profile={member.data} actions={signedIn && myId !== id && <>
+        <AskButton toId={id} name={member.data.displayName} invite />
+        <span className="flex max-sm:-ms-5 max-sm:w-full sm:ms-auto">
+          <button type="button" className="btn btn-quiet" onClick={() => setAsking("block")}>{t("block")}</button>
+          <button type="button" className="btn btn-quiet" onClick={() => setAsking("report")}>{t("report")}</button>
+        </span>
+      </>} />
       {signedIn && myId !== id && (
-        <div className="mt-10 border-t pt-6">
-          <div className="flex flex-wrap gap-3">
-            <AskButton toId={id} name={member.data.displayName} />
-            <button type="button" className="btn" onClick={() => setAsking("block")}>{t("block")}</button>
-            <button type="button" className="btn" onClick={() => setAsking("report")}>{t("report")}</button>
-          </div>
+        <>
           <Modal open={asking === "block"} onClose={() => setAsking(null)} title={t("block-title", { name: member.data.displayName })}>
             <p>{t("block-text")}</p>
             <Problem error={error} />
-            <button type="button" className="btn btn-danger mt-5" disabled={busy} onClick={() => run(async () => { await unwrap(api.PUT("/api/v1/me/blocks/{userId}", { params: { path: { userId: id } } })); queries.removeQueries({ queryKey: ["member", id] }); router.push("/app/people"); })}>{t("block")}</button>
+            <button type="button" className="btn btn-danger mt-5" disabled={busy} onClick={() => run(async () => { await unwrap(api.PUT("/api/v1/me/blocks/{userId}", { params: { path: { userId: id } } })); queries.removeQueries({ queryKey: ["member", id] }); await Promise.all(["members", "matches", "requests"].map((k) => queries.invalidateQueries({ queryKey: [k] }))); router.push("/app/people"); })}>{t("block")}</button>
           </Modal>
           <ReportDialog open={asking === "report"} onClose={() => setAsking(null)} name={member.data.displayName} subject={{ userId: id }} />
-        </div>
+        </>
       )}
     </>
   );

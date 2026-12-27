@@ -198,4 +198,43 @@ class AccountTest extends ApiTest {
         var modes = db.sql("select mode_n * 100 + mode_m from research_field").query(Integer.class).list();
         assertThat(modes).doesNotHaveDuplicates();
     }
+
+    @Test
+    void aPhotoReachesThePeopleListButOnlyWhereTheProfileDoes() {
+        var a = member("Pictured");
+        var b = member("Viewer");
+        var photo = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
+        var p = profile("Pictured");
+        p.put("photoUrl", photo);
+        a.put("/api/v1/me/profile", p).ok();
+        java.util.function.Function<com.resonance.ApiTest.Result, String> version = r -> {
+            for (var c : r.ok().body().path("items")) if (c.path("id").asString().equals(a.id.toString())) return c.path("photoVersion").asString("");
+            return "not listed";
+        };
+        assertThat(version.apply(b.get("/api/v1/members?q=Pictured"))).hasSize(12);
+        assertThat(b.get("/api/v1/members?q=Pictured").body().toString()).doesNotContain("base64");
+        var ask = "/api/v1/members/photos?ids=" + a.id + "," + b.id;
+        var got = b.get(ask).ok().body();
+        assertThat(got.size()).isOne();
+        assertThat(got.get(0).path("photoUrl").asString()).isEqualTo(photo);
+        assertThat(visitor(ask).ok().body().size()).isZero();
+        a.put("/api/v1/me/blocks/" + b.id, null).ok();
+        assertThat(b.get(ask).ok().body().size()).isZero();
+        assertThat(a.get(ask).ok().body().size()).isOne();
+    }
+
+    @Test
+    void publicationsFollowTheBackgroundSettingAndLinkOnlyToTheWeb() {
+        var a = member("Author");
+        var b = member("Reader");
+        java.util.function.Function<String, java.util.Map<String, Object>> paper = url -> java.util.Map.of("title", "On soil", "authors", "", "venue", "", "url", url);
+        assertThat(a.post("/api/v1/me/publications", paper.apply("javascript:alert(1)")).status()).isGreaterThanOrEqualTo(400);
+        a.post("/api/v1/me/publications", paper.apply("https://example.org/soil")).ok();
+        assertThat(b.get("/api/v1/members/" + a.id).ok().body().path("publications").size()).isOne();
+        var p = profile("Author");
+        p.put("sections", java.util.Map.of("BACKGROUND", "PRIVATE"));
+        a.put("/api/v1/me/profile", p).ok();
+        assertThat(b.get("/api/v1/members/" + a.id).ok().body().path("publications").size()).isZero();
+        assertThat(a.get("/api/v1/members/" + a.id).ok().body().path("publications").size()).isOne();
+    }
 }
