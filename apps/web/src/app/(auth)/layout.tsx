@@ -1,20 +1,25 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { PlateStage } from "@/components/three/plate";
 import { Logo } from "@/components/logo";
+import { STEPS } from "@/content/en/home";
 import { SessionProvider } from "@/lib/session";
 
-const MODES = [{ n: 2, m: 5 }, { n: 3, m: 5 }];
-
+/** The form first, for everyone. Wide screens also have room to say what happens after it. */
 export default function AuthLayout({ children }: { children: ReactNode }) {
+  const t = useTranslations("auth");
   return (
-    <div className="midnight aurora relative isolate min-h-dvh overflow-hidden">
-      <div aria-hidden="true" className="drift" />
-      <PlateStage modes={MODES} className="!absolute top-1/2 left-[29%] hidden aspect-square w-[min(52rem,60vw)] -translate-x-1/2 -translate-y-1/2 lg:block" />
-      <div className="relative mx-auto flex min-h-dvh max-w-[82.5rem] flex-col px-4 pb-10 sm:px-8">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[1.1fr_1fr]">
+      <div className="flex min-h-dvh flex-col px-4 pb-10 sm:px-8">
         <Link href="/" className="inline-flex min-h-20 items-center self-start"><Logo /></Link>
-        <main className="panel my-auto w-full max-w-[31rem] self-center p-6 sm:p-9 lg:mr-4 lg:self-end"><SessionProvider>{children}</SessionProvider></main>
+        <main className="mx-auto my-auto w-full max-w-[27rem] py-6"><SessionProvider>{children}</SessionProvider></main>
       </div>
+      <aside className="band hidden content-center p-12 lg:grid xl:p-16">
+        <h2 className="section-title max-w-[14ch]">{t("next-title")}</h2>
+        <ol className="mt-8 max-w-[30rem]">
+          {STEPS.map((s, i) => <li key={s.title} className="flex gap-4 border-t py-3.5"><span aria-hidden="true" className="w-5 font-bold tabular-nums">{i + 1}</span><span>{s.title}</span></li>)}
+        </ol>
+      </aside>
     </div>
   );
 }

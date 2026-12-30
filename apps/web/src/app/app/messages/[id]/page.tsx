@@ -45,7 +45,7 @@ export default function Workspace() {
     await space.refetch();
   });
   return (
-    <div className="flex h-[calc(100dvh-12rem)] min-h-96 flex-col gap-4 lg:h-[calc(100dvh-5rem)]">
+    <div className="flex h-[calc(100dvh-13.5rem)] min-h-96 flex-col gap-4 lg:h-[calc(100dvh-5rem)]">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 wrap-anywhere">
           <h1 className="heading">{projectTitle ?? (others.map((m) => m.name).join(", ") || t("nobody-left"))}</h1>
@@ -83,7 +83,7 @@ export default function Workspace() {
       <Problem error={error} />
       <form className="flex items-end gap-3" onSubmit={(e) => { e.preventDefault(); send(); }}>
         <label className="grow"><span className="sr-only">{t("write")}</span>
-          <textarea className="input min-h-[46px]!" rows={1} maxLength={4000} placeholder={t("write")} value={text} onChange={(e) => setText(e.target.value)}
+          <textarea className="input block min-h-[46px]!" rows={1} maxLength={4000} placeholder={t("write")} value={text} onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} />
         </label>
         <button className="btn btn-primary" disabled={busy || !text.trim()}>{t("send")}</button>

@@ -45,10 +45,10 @@ function Editor({ me, reference }: { me: Me; reference: Schemas["Reference"] }) 
   const skills = groupedSkills(reference, o("more-skills"));
 
   const section = (key: SectionKey, children: ReactNode) => (
-    <section id={String(key).toLowerCase()} className="panel scroll-mt-6">
+    <section id={String(key).toLowerCase()} className="panel scroll-mt-24 lg:scroll-mt-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <h2 className="heading">{t(`section-${key}`)}</h2>
-        <div className="w-56"><SelectField label={t("who-sees")} value={form.sections[key] ?? "MEMBERS"} onChange={(x) => set({ sections: { ...form.sections, [key]: x.target.value } as ProfileInput["sections"] })} options={(["PUBLIC", "MEMBERS", "PRIVATE"] as const).map((v) => [v, t(`see-${v}`)] as const)} /></div>
+        <div className="w-full sm:w-56"><SelectField label={t("who-sees")} value={form.sections[key] ?? "MEMBERS"} onChange={(x) => set({ sections: { ...form.sections, [key]: x.target.value } as ProfileInput["sections"] })} options={(["PUBLIC", "MEMBERS", "PRIVATE"] as const).map((v) => [v, t(`see-${v}`)] as const)} /></div>
       </div>
       <div className="grid gap-5">{children}</div>
     </section>
@@ -57,6 +57,7 @@ function Editor({ me, reference }: { me: Me; reference: Schemas["Reference"] }) 
   return (
     <form className="grid gap-6" onSubmit={(x) => { x.preventDefault(); void run(async () => { queries.setQueriesData({ queryKey: ["me"] }, await unwrap(api.PUT("/api/v1/me/profile", { body: form }))); await Promise.all(["member", "members", "matches"].map((k) => queries.invalidateQueries({ queryKey: [k] }))); setSaved(true); }); }}>
       <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="title">{t("title")}</h1><Link href={`/app/people/${me.profile!.id}`} className="btn">{t("see-mine")}</Link></div>
+      <nav aria-label={t("jump")} className="flex gap-2 overflow-x-auto pb-1 lg:flex-wrap">{(["SKILLS", "ABOUT", "BACKGROUND", "GOALS", "LOCATION", "AVAILABILITY"] as const).map((k) => <a key={k} href={`#${k.toLowerCase()}`} className="chip shrink-0">{t(`section-${k}`)}</a>)}</nav>
       <section className="panel grid gap-5">
         <div className="flex items-center gap-4">
           <PhotoPicker name={form.displayName} value={form.photoUrl ?? undefined} onChange={(photoUrl) => set({ photoUrl })} />
@@ -92,13 +93,13 @@ function Editor({ me, reference }: { me: Me; reference: Schemas["Reference"] }) 
         <SelectField label={t("availability")} value={form.availability ?? ""} onChange={(x) => set({ availability: x.target.value || undefined })} options={[["", t("not-said")], ...(["FEW_HOURS", "HALF_DAY", "DAY", "MORE", "NOT_NOW"] as const).map((h) => [h, t(`hours-${h}`)] as const)]} />
         <Check label={t("mentoring")} checked={form.openToMentoring ?? false} onChange={(x) => set({ openToMentoring: x.target.checked })} />
       </>)}
-      <p className="panel lift flex flex-wrap items-center justify-between gap-3">{t("portfolio-hint")} <Link href="/app/publications" className="btn">{t("portfolio-link")}</Link></p>
+      <p className="panel pressable flex flex-wrap items-center justify-between gap-3">{t("portfolio-hint")} <Link href="/app/publications" className="btn">{t("portfolio-link")}</Link></p>
       <section className="panel grid gap-5">
         <h2 className="heading">{t("whole")}</h2>
         <SelectField label={t("who-opens")} value={form.visibility} onChange={(x) => set({ visibility: x.target.value })} options={(["PUBLIC", "MEMBERS", "PRIVATE"] as const).map((v) => [v, t(`see-${v}`)] as const)} />
         <Check label={t("discoverable")} hint={t("discoverable-hint")} checked={form.discoverable ?? false} onChange={(x) => set({ discoverable: x.target.checked })} />
       </section>
-      <div className="sticky bottom-[4.6rem] z-20 flex flex-wrap items-center gap-4 rounded-lg border bg-surface p-3 shadow-lg lg:bottom-4">
+      <div className="sticky bottom-[4.6rem] z-20 flex flex-wrap items-center gap-4 rounded-lg border bg-surface p-3 lg:bottom-4">
         <button className="btn btn-primary" disabled={busy}>{busy ? t("saving") : t("save")}</button>
         <span role="status" className={saved ? "text-good" : "font-semibold"}>{saved ? t("saved") : saved === false && t("unsaved")}</span>
         <Problem error={error} />

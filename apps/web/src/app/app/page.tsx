@@ -25,18 +25,16 @@ export default function Home() {
   const counts = [["count-requests", requests?.filter((r) => r.incoming && r.status === "PENDING").length], ["count-unread", spaces?.reduce((n, w) => n + (w.unread ?? 0), 0)], ["count-spaces", spaces?.length]] as const;
   return (
     <>
-      <section className="midnight aurora mb-8 overflow-hidden rounded-lg border">
-        <div className="relative grid items-center gap-x-6 p-6 sm:grid-cols-[1fr_15rem] sm:p-8 lg:grid-cols-[1fr_19rem]">
-          <div>
-            <h1 className="title">{t("hello", { name: me.profile!.displayName.split(" ")[0]! })}</h1>
-            <p className="mt-1 text-muted">{t(`about-${kind}`)}</p>
-            <dl className="mt-6 grid grid-cols-3 gap-2 sm:flex sm:gap-3">
-              {counts.map(([k, n]) => <div key={k} className={`glass flex flex-col-reverse justify-end rounded-md px-2.5 py-2.5 sm:min-w-28 sm:px-4 ${n && k !== "count-spaces" ? "border-primary" : ""}`}><dt className="text-[.82rem] text-muted sm:text-[.9rem]">{t(k)}</dt><dd className="text-[1.45rem] leading-tight font-semibold tabular-nums">{n ?? "\u00a0"}</dd></div>)}
-            </dl>
-            <div className="mt-6 flex flex-wrap gap-3"><Link href="/app/projects/new" className="btn btn-primary">{t("start-project")}</Link><Link href="/app/messages" className="btn">{t("open-messages")}</Link></div>
-          </div>
-          <PlateStage modes={modes} className="mx-auto aspect-square w-full max-w-60 sm:-my-6 lg:max-w-none" />
+      <section className="masthead mb-8 grid items-center gap-x-6 sm:grid-cols-[1fr_13rem] lg:grid-cols-[1fr_17rem]">
+        <div>
+          <h1 className="page-title">{t("hello", { name: me.profile!.displayName.split(" ")[0]! })}</h1>
+          <p className="mt-2 text-muted">{t(`about-${kind}`)}</p>
+          <dl className="mt-5 flex flex-wrap gap-x-7 gap-y-2">
+            {counts.map(([k, n]) => <div key={k} className="flex items-baseline gap-2"><dd className={`text-[1.6rem] leading-none font-bold tabular-nums ${n && k !== "count-spaces" ? "text-need" : ""}`}>{n ?? "\u00a0"}</dd><dt className="order-last text-muted">{t(k)}</dt></div>)}
+          </dl>
+          <div className="mt-6 flex flex-wrap gap-3"><Link href="/app/people" className="btn btn-primary">{t("find-people")}</Link><Link href="/app/projects/new" className="btn">{t("start-project")}</Link></div>
         </div>
+        <PlateStage modes={modes} className="-my-4 hidden aspect-square w-full sm:block" />
       </section>
       {kinds.length > 1 && (
         <fieldset className="mb-7"><legend className="sr-only">{t("choose")}</legend><div className="flex flex-wrap gap-2">

@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { api, unwrap, type Schemas } from "@/lib/api/client";
+import { matcher } from "@/lib/filter";
 import { Problem, useAction } from "./ui";
 
 type Option = { id: string; name: string; group?: string };
@@ -19,12 +20,16 @@ export function TermPicker({ label, hint, options, value, max, onChange, add, sh
   const t = useTranslations("picker");
   const id = useId();
   const [q, setQ] = useState("");
+  const [group, setGroup] = useState("");
   const queries = useQueryClient();
   const { busy, error, run } = useAction();
   const needle = q.trim().toLowerCase();
   const picked = options.filter((o) => value.includes(o.id));
-  const found = options.filter((o) => !value.includes(o.id) && (o.name.toLowerCase().includes(needle) || !!o.group?.toLowerCase().includes(needle)));
-  const list = found.slice(0, needle ? Math.max(shown, 60) : shown);
+  const headings = [...new Set(options.flatMap((o) => o.group ?? []))];
+  // Typing looks everywhere, whichever heading is open.
+  const fits = matcher(needle, options.flatMap((o) => [o.name, o.group ?? ""]));
+  const found = options.filter((o) => !value.includes(o.id) && (needle ? fits(o.name) || (!!o.group && fits(o.group)) : !group || o.group === group));
+  const list = found.slice(0, needle ? Math.max(shown, 80) : shown);
   const groups = [...new Set(list.map((o) => o.group ?? ""))];
   const full = value.length >= max;
   const canAdd = add && needle.length > 1 && !options.some((o) => o.name.toLowerCase() === needle);
@@ -47,11 +52,17 @@ export function TermPicker({ label, hint, options, value, max, onChange, add, sh
       )}
       <input id={id} className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search")} autoComplete="off" maxLength={60}
         onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const first = found[0]; if (needle && first && !full) { onChange([...value, (found.find((o) => o.name.toLowerCase().startsWith(needle)) ?? first).id]); setQ(""); } } }} />
+      {headings.length > 2 && !full && !needle && (
+        <label className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1"><span className="text-muted">{t("groups")}</span>
+          <select className="input sm:w-auto" value={group} onChange={(e) => setGroup(e.target.value)}><option value="">{t("all")} ({options.length})</option>{headings.map((g) => <option key={g} value={g}>{g} ({options.filter((o) => o.group === g).length})</option>)}</select>
+        </label>
+      )}
+      {!full && needle && !list.length && <p className="hint mt-3">{t("none")}</p>}
       {full ? <p className="hint mt-3">{t("full", { max })}</p> : list.length > 0 && (
-        <div className={`mt-3 grid gap-4 ${list.length > 24 ? "max-h-[24rem] overflow-y-auto overscroll-contain rounded-md border p-3" : ""}`}>
+        <div className={`mt-3 grid gap-4 ${list.length > 24 ? "max-h-[26rem] overflow-y-auto rounded-md border p-3" : ""}`}>
           {groups.map((g) => (
             <div key={g} role={g ? "group" : undefined} aria-label={g || undefined}>
-              {g && <p className="mb-2 text-[.92rem] font-semibold text-muted">{g}</p>}
+              {g && <p className="mb-2 font-semibold">{g}</p>}
               <div className="flex flex-wrap gap-2">
                 {list.filter((o) => (o.group ?? "") === g).map((o) => (
                   <button key={o.id} type="button" className="chip" aria-pressed="false" onClick={() => { onChange([...value, o.id]); setQ(""); }}>{o.name}</button>

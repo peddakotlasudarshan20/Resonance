@@ -11,7 +11,7 @@ import { api, ApiError, unwrap } from "@/lib/api/client";
 import { must, readable } from "@/lib/auth-errors";
 import { safeNext } from "@/lib/next-path";
 import { nextStep, useSession } from "@/lib/session";
-import { auth, GOOGLE, pending } from "@/lib/supabase";
+import { auth, GOOGLE, pending, returned } from "@/lib/supabase";
 
 /** Age comes first: someone under 18 is told so before any account, here or at Supabase, exists. */
 export default function Join() {
@@ -28,7 +28,11 @@ export default function Join() {
   const [password, setPassword] = useState("");
   const { busy, error, run } = useAction();
   const heading = useRef<HTMLHeadingElement>(null);
-  const attempt = (work: () => Promise<unknown>) => void run(() => work().catch((e) => { throw readable(e, t); }));
+  // Shown until the next try. Read after mounting, because the server never sees this part of the address.
+  const [came, setCame] = useState<unknown>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { if (returned) setCame(readable(returned, t)); }, [t]);
+  const attempt = (work: () => Promise<unknown>) => { setCame(null); void run(() => work().catch((e) => { throw readable(e, t); })); };
 
   useEffect(() => { if (me?.registered) router.replace(nextStep(me) ?? safeNext(new URLSearchParams(location.search).get("next"))); }, [me, router]);
   useEffect(() => { heading.current?.focus(); }, [step]);
@@ -90,7 +94,7 @@ export default function Join() {
         }}>
           <TextField label={t("email")} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <TextField label={t("password")} hint={t("password-hint")} type="password" autoComplete="new-password" required minLength={10} value={password} onChange={(e) => setPassword(e.target.value)} />
-          <Problem error={error} />
+          <Problem error={error ?? meError ?? came} />
           <button className="btn btn-primary" disabled={busy}>{busy ? t("creating") : t("create")}</button>
         </form>
         <button type="button" className="btn btn-quiet mt-3" onClick={() => setStep("about")}>{t("back")}</button>
@@ -113,7 +117,7 @@ export default function Join() {
         <Check required checked={terms} onChange={(e) => setTerms(e.target.checked)} label={t.rich("accept", {
           terms: (c) => <Link className="link" href="/terms" target="_blank">{c}</Link>, privacy: (c) => <Link className="link" href="/privacy" target="_blank">{c}</Link>,
         })} />
-        <Problem error={error} />
+        <Problem error={error ?? meError ?? came} />
         <button className="btn btn-primary" disabled={busy}>{t("continue")}</button>
       </form>
       <p className="mt-6">{t("have-account")} <Link href="/sign-in" className="link inline-flex min-h-11 items-center">{t("sign-in")}</Link></p>

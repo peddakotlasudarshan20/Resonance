@@ -19,9 +19,9 @@ export function LogoMark({ className = "h-8 w-8", loading = false }: { className
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <LogoMark className="h-9 w-9" />
-      <svg viewBox={`0 ${-wordmark.cap - 60} ${wordmark.w} ${wordmark.cap + 120}`} className="h-[1.2rem] w-auto" fill="currentColor" role="img" aria-label="Resonance">
+    <span className={`inline-flex items-center gap-2 ${className}`}>
+      <LogoMark className="h-8 w-8 text-brass-text sm:h-9 sm:w-9" />
+      <svg viewBox={`0 ${-wordmark.cap - 60} ${wordmark.w} ${wordmark.cap + 120}`} className="h-[1.05rem] w-auto sm:h-[1.2rem]" fill="currentColor" role="img" aria-label="Resonance">
         <path d={wordmark.d} />
       </svg>
     </span>

@@ -1,78 +1,45 @@
 import Link from "next/link";
-import { Fragment } from "react";
 import { useTranslations } from "next-intl";
-import { FieldExplorer } from "@/components/home/field-explorer";
+import { Catalogue } from "@/components/catalogue";
+import { Hero } from "@/components/home/hero";
 import { Journey } from "@/components/home/journey";
-import { Matcher } from "@/components/home/matcher";
-import { Story } from "@/components/home/story";
-import { LogoMark } from "@/components/logo";
-import { Globe } from "@/components/three/globe";
-import { Tilt } from "@/components/tilt";
-import { MATCH } from "@/content/en/home";
+import { Steps } from "@/components/home/steps";
+import { WHO } from "@/content/en/home";
+import catalogue from "@/content/en/topics.json";
+
+const TOTAL = { fields: catalogue.fields.length, topics: catalogue.fields.flatMap((f) => f.topics).length, skills: catalogue.skills.flatMap((g) => g.skills).length };
 
 export default function Home() {
   const t = useTranslations("home");
   return (
     <>
-      <Matcher />
+      <Hero />
+      <section id="how" className="border-t py-14 lg:py-20"><div className="wrap">
+        <h2 className="section-title max-w-[22ch]">{t("steps-title")}</h2>
+        <p className="mt-4 max-w-[60ch] text-muted">{t("steps-lead")}</p>
+        <div className="mt-4"><Steps /></div>
+      </div></section>
 
-      <Story />
-      <FieldExplorer />
+      <section className="bg-raised py-14 lg:py-20"><div className="wrap">
+        <h2 className="section-title max-w-[24ch]">{t("who-title")}</h2>
+        <dl className="mt-8 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+          {WHO.map((w) => <div key={w.who} className="border-t border-edge py-5"><dt className="text-[1.2rem] font-bold">{w.who}</dt><dd className="mt-1 text-muted">{w.gets}</dd></div>)}
+        </dl>
+        <div className="mt-6 flex flex-wrap gap-3"><Link href="/companies" className="btn">{t("industry-more")}</Link><Link href="/universities" className="btn">{t("university-more")}</Link></div>
+      </div></section>
 
-      <section className="overflow-x-clip bg-surface py-16 lg:py-24">
-        <div className="wrap">
-          <div className="grid items-end gap-5 lg:grid-cols-[1.3fr_1fr]">
-            <h2 className="section-title max-w-[22ch]">{t("match-title")}</h2>
-            <p className="text-muted">{t("match-lead")}</p>
-          </div>
-          <div className="mt-10 grid items-stretch gap-5 lg:grid-cols-[1fr_auto_1fr] lg:gap-0">
-            {[MATCH.a, MATCH.b].map((p, i) => (
-              <Fragment key={p.name}>
-                {i === 1 && <div aria-hidden="true" className="grid place-items-center text-primary max-lg:-my-9 lg:-mx-7"><span className="land z-10 grid h-16 w-16 place-items-center rounded-full border-4 border-surface bg-primary text-on-primary"><LogoMark className="h-8 w-8" /></span></div>}
-                <div className={i ? "meet-end" : "meet-start"}><Tilt className="panel lift h-full bg-ground lg:px-10 lg:py-8">
-                  <h3 className="pop text-[1.35rem]">{p.name}</h3>
-                  <p className="text-muted">{p.line}</p>
-                  <dl className="mt-5 grid gap-4">
-                    {([["offers", p.offers], ["needs", p.needs]] as const).map(([k, list]) => (
-                      <div key={k}><dt className="font-semibold">{t(k)}</dt>{list.map((x) => <dd key={x} className={`tag mt-2 mr-2 px-3 py-1 ${k === "offers" ? "border-primary" : "border-dashed border-edge"}`}>{x}</dd>)}</div>
-                    ))}
-                  </dl>
-                </Tilt></div>
-              </Fragment>
-            ))}
-          </div>
-          <p className="mx-auto mt-8 prose-width text-center"><strong>{MATCH.reason[0]}</strong> {MATCH.reason[1]}</p>
-          <p className="mt-3 text-center text-muted">{t("match-note")}</p>
-        </div>
-      </section>
+      <section id="index" className="py-14 lg:py-20"><div className="wrap">
+        <h2 className="section-title max-w-[24ch]">{t("index-title")}</h2>
+        <p className="mt-4 mb-8 max-w-[62ch] text-muted">{t("index-lead", TOTAL)}</p>
+        <Catalogue level="h4" />
+      </div></section>
 
-      <section className="midnight aurora py-16 lg:py-24"><Journey /></section>
+      <section className="border-t py-14 lg:py-20"><div className="wrap"><Journey /></div></section>
 
-      <section className="wrap grid gap-5 py-16 lg:grid-cols-2 lg:py-24">
-        {(["industry", "university"] as const).map((k) => (
-          <div key={k} className="rise"><Tilt className={`tile h-full ${k === "industry" ? "tile-sky" : "tile-coral"}`}>
-            <h2 className="section-title">{t(`${k}-title`)}</h2>
-            <p className="mt-3">{t(`${k}-text`)}</p>
-            <p className="mt-3">{t(`${k}-control`)}</p>
-            <Link href={k === "industry" ? "/companies" : "/universities"} className="btn mt-6">{t(`${k}-more`)}</Link>
-          </Tilt></div>
-        ))}
-      </section>
-
-      <section className="midnight aurora relative overflow-hidden">
-        <div aria-hidden="true" className="drift" />
-        <div className="wrap relative grid items-center gap-10 py-16 lg:grid-cols-2">
-          <figure>
-            <Globe className="mx-auto aspect-square w-full max-w-[480px]" />
-            <figcaption className="mt-3 text-center text-muted">{t("world-note")}</figcaption>
-          </figure>
-          <div>
-            <h2 className="section-title shine">{t("world-title")}</h2>
-            <p className="mt-4 max-w-[46ch] text-muted">{t("world-text")}</p>
-            <Link href="/join" className="btn btn-primary mt-7">{t("join")}</Link>
-          </div>
-        </div>
-      </section>
+      <section className="band"><div className="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-14 lg:py-20">
+        <div><h2 className="section-title max-w-[20ch]">{t("end-title")}</h2><p className="mt-3 max-w-[50ch] text-muted">{t("end-text")}</p></div>
+        <Link href="/join" className="btn btn-primary px-7">{t("join")}</Link>
+      </div></section>
     </>
   );
 }

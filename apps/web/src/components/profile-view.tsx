@@ -24,24 +24,24 @@ export function ProfileView({ profile: p, actions }: { profile: Schemas["Profile
   const lists: [string, Schemas["Named"][] | undefined][] = [[people("offers"), p.skills?.offers], [people("needs"), p.skills?.needs]];
   return (
     <article>
-      <header className="midnight aurora flex flex-wrap items-center gap-x-6 gap-y-5 rounded-lg border p-6 sm:p-8">
+      <header className="masthead flex flex-wrap items-center gap-x-6 gap-y-5">
         {p.photoUrl ? <Photo name={p.displayName} src={p.photoUrl} className="h-28 w-28" /> : <Signature fields={p.fields} className="h-28 w-28" />}
         <div className="min-w-0 grow basis-64">
           <h1 className="title break-words">{p.displayName}</h1>
           {p.headline && <p className="mt-1 text-[1.05rem]">{p.headline}</p>}
-          {p.identities.length > 0 && <p className="mt-1 text-muted">{p.identities.map((i) => i.name).join(" · ")}</p>}
+          {p.identities.length > 0 && <p className="mt-1 text-muted">{p.identities.map((i) => i.name).join(", ")}</p>}
           <p className="mt-1 text-muted">{[...p.fields, ...p.subtopics].map((f) => f.name).join(", ")}</p>
         </div>
         {actions && <div className="flex w-full flex-wrap items-center gap-3">{actions}</div>}
       </header>
       {(p.badges.length > 0 || p.affiliations.length > 0) && (
         <ul className="mt-6 grid gap-2">
-          {p.badges.map((b) => <li key={b.kind} className="notice border-good"><strong>{people(`badge-${b.kind}`)}, {month(b.checkedAt!)}.</strong> {b.basis}</li>)}
-          {p.affiliations.map((a) => <li key={a.organisationSlug} className="notice border-good"><strong>{t("confirmed-by", { name: a.organisationName ?? "" })}, {month(a.confirmedAt!)}.</strong> {a.title}</li>)}
+          {p.badges.map((b) => <li key={b.kind} className="notice notice-good"><strong>{people(`badge-${b.kind}`)}, {month(b.checkedAt!)}.</strong> {b.basis}</li>)}
+          {p.affiliations.map((a) => <li key={a.organisationSlug} className="notice notice-good"><strong>{t("confirmed-by", { name: a.organisationName ?? "" })}, {month(a.confirmedAt!)}.</strong> {a.title}</li>)}
         </ul>
       )}
       <dl className="mt-8 grid gap-6 md:grid-cols-2">
-        {lists.map(([k, v], i) => v && v.length > 0 && <div key={k} className="panel"><dt className="font-semibold">{k}</dt><dd className="mt-3 flex flex-wrap gap-2">{v.map((s) => <span key={s.id} className={`tag ${i ? "border-dashed border-edge" : "border-brass"}`}>{s.name}</span>)}</dd></div>)}
+        {lists.map(([k, v], i) => v && v.length > 0 && <div key={k} className="panel"><dt className="font-semibold">{k}</dt><dd className="mt-3 flex flex-wrap gap-2">{v.map((s) => <span key={s.id} className={`tag ${i ? "tag-need" : "tag-can"}`}>{s.name}</span>)}</dd></div>)}
         {p.skills?.helpNeeded && <div className="md:col-span-2"><dt className="font-semibold">{t("help")}</dt><dd className="whitespace-pre-line break-words">{p.skills.helpNeeded}</dd></div>}
         {parts.map(([k, v]) => v && <div key={k} className={v.length > 90 ? "md:col-span-2" : ""}><dt className="font-semibold">{k}</dt><dd className="whitespace-pre-line break-words">{v}</dd></div>)}
         {p.availability?.openToMentoring && <div><dt className="font-semibold">{t("mentoring")}</dt><dd>{t("mentoring-yes")}</dd></div>}
@@ -51,7 +51,7 @@ export function ProfileView({ profile: p, actions }: { profile: Schemas["Profile
           <ul className="mt-3 grid gap-3">{p.publications.map((x) => (
             <li key={x.id} className="border-t pt-3 wrap-anywhere">
               <p className="font-semibold">{x.url ? <a href={x.url} target="_blank" rel="noopener noreferrer nofollow" className="link">{x.title}</a> : x.title}</p>
-              <p className="text-muted">{[x.authors, x.venue, x.year].filter(Boolean).join(" · ")}</p>
+              <p className="text-muted">{[x.authors, x.venue, x.year].filter(Boolean).join(", ")}</p>
             </li>
           ))}</ul>
         </section>

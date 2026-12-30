@@ -7,7 +7,7 @@ import type { Schemas } from "@/lib/api/client";
 export function StageBar({ step, steps, className = "" }: { step: number; steps: number; className?: string }) {
   return (
     <span aria-hidden="true" className={`flex gap-1 ${className}`}>
-      {Array.from({ length: steps }, (_, i) => <span key={i} className={`h-2 grow rounded-full ${i < step ? "bg-brass" : "bg-raised"}`} />)}
+      {Array.from({ length: steps }, (_, i) => <span key={i} className={`h-2 grow rounded-[2px] ${i < step ? "bg-primary" : "bg-line"}`} />)}
     </span>
   );
 }

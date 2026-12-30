@@ -8,7 +8,7 @@ import { LogoMark } from "./logo";
 
 export function Loading({ label }: { label?: string }) {
   const t = useTranslations("ui");
-  return <div role="status" className="grid place-items-center gap-3 py-16 text-muted"><LogoMark loading className="h-12 w-12 text-primary" /><span>{label ?? t("loading")}</span></div>;
+  return <div role="status" className="grid place-items-center gap-3 py-16 text-muted"><LogoMark loading className="h-11 w-11 text-primary" /><span>{label ?? t("loading")}</span></div>;
 }
 
 export function Problem({ error, retry }: { error: unknown; retry?: () => void }) {
@@ -23,7 +23,7 @@ export function Problem({ error, retry }: { error: unknown; retry?: () => void }
 }
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
-  return <div className="rounded-lg border border-dashed border-edge p-6"><p className="font-semibold">{title}</p>{children && <div className="mt-1 text-muted">{children}</div>}</div>;
+  return <div className="rounded-lg bg-raised p-6"><p className="font-semibold">{title}</p>{children && <div className="mt-1 text-muted">{children}</div>}</div>;
 }
 
 type FieldProps = { label: string; hint?: string; error?: string; children?: never };
@@ -95,10 +95,10 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   return (
     <Radix.Root open={open} onOpenChange={(o) => !o && onClose()}>
       <Radix.Portal>
-        <Radix.Overlay className="fixed inset-0 z-40 bg-black/55" />
-        <Radix.Content aria-describedby={undefined} className="fixed inset-x-3 bottom-3 z-50 mx-auto max-h-[92dvh] max-w-lg overflow-auto rounded-lg border bg-surface p-6 shadow-2xl sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2">
+        <Radix.Overlay className="fixed inset-0 z-40 bg-black/50" />
+        <Radix.Content aria-describedby={undefined} className="fixed inset-x-3 bottom-3 z-50 mx-auto max-h-[92dvh] max-w-lg overflow-auto rounded-lg border bg-surface p-5 sm:p-6 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2">
           <div className="mb-4 flex items-start justify-between gap-4">
-            <Radix.Title className="heading">{title}</Radix.Title>
+            <Radix.Title className="text-[1.4rem]">{title}</Radix.Title>
             <Radix.Close className="btn btn-quiet -mt-2 -mr-3">{t("close")}</Radix.Close>
           </div>
           {children}

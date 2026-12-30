@@ -16,12 +16,12 @@ export function StillPlate({ modes, className = "", settle = 1 }: { modes: reado
     <svg viewBox="-6 -6 112 112" className={className} aria-hidden="true">
       <defs>
         <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#2c5a88" /><stop offset=".45" stopColor="#10305a" /><stop offset="1" stopColor="#1f4a78" />
+          <stop offset="0" stopColor="#2f47c4" /><stop offset=".45" stopColor="#1c2f8f" /><stop offset="1" stopColor="#2a40b5" />
         </linearGradient>
       </defs>
-      <rect x="-4" y="-4" width="108" height="108" rx="2" fill="url(#steel)" stroke="var(--silver)" strokeOpacity=".5" strokeWidth=".6" />
+      <rect x="-4" y="-4" width="108" height="108" rx="2" fill="url(#steel)" stroke="var(--plate)" strokeWidth=".6" />
       {/* A dotted line reads as grains, at the cost of one path. */}
-      <path d={figurePath(modes)} fill="none" stroke="var(--brass)" strokeWidth={0.9 + (1 - settle) * 5} strokeOpacity={0.35 + settle * 0.65} strokeLinecap="round" strokeDasharray="0 1.15" />
+      <path d={figurePath(modes)} fill="none" stroke="var(--sand)" strokeWidth={0.9 + (1 - settle) * 5} strokeOpacity={0.35 + settle * 0.65} strokeLinecap="round" strokeDasharray="0 1.15" />
     </svg>
   );
 }

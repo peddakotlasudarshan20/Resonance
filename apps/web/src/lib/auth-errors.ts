@@ -5,13 +5,15 @@ const KNOWN: Record<string, string> = {
   user_already_exists: "taken", email_exists: "taken", weak_password: "weak", same_password: "same",
   validation_failed: "email", email_address_invalid: "email", email_address_not_authorized: "mail", email_not_confirmed: "unconfirmed",
   over_request_rate_limit: "slow", over_email_send_rate_limit: "mail-slow", otp_expired: "expired",
+  unexpected_failure: "server", provider_cancelled: "cancelled", provider_failed: "provider", signup_disabled: "server",
 };
 
 /** Supabase speaks in codes; people do not. Never says whether an address has an account at sign-in. */
 export function readable(e: unknown, t: (key: string) => string): ApiError {
   if (e instanceof ApiError) return e;
-  const { code = "", name } = e as { code?: string; name?: string };
-  const key = name === "AuthRetryableFetchError" ? "offline" : KNOWN[code] ?? "other";
+  const { code = "", name, status } = e as { code?: string; name?: string; status?: number };
+  // The library uses one name for "no answer" and for "the server failed", but only the second has a status.
+  const key = name === "AuthRetryableFetchError" ? (status ? "server" : "offline") : KNOWN[code] ?? "other";
   return new ApiError(0, code, t(`error-${key}`));
 }
 
