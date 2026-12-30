@@ -19,6 +19,8 @@ These are screenshots of the real application. The people and projects in them a
 | ![Project with stages](docs/screens/project.webp) **Project.** Stages that suit the work, with evidence where a claim is made. | ![Workspace](docs/screens/workspace.webp) **Workspace.** Private chat, tasks, notes, files and voice notes. |
 | ![Communities in the dark theme](docs/screens/communities-dark.webp) **Communities.** One for every field. | ![Opportunities in the dark theme](docs/screens/opportunities-dark.webp) **Opportunities.** Only from organisations that were checked. |
 
+![Skill Circles](docs/screens/circles.webp)
+
 ![Sign in](docs/screens/sign-in.webp)
 
 ![Administration](docs/screens/administration-dark.webp)
@@ -32,6 +34,7 @@ These are screenshots of the real application. The people and projects in them a
 | Accounts | Google, email and password, or a code by email; a code by phone once a text-message service is connected; email confirmation, password recovery, data download, account deletion |
 | Profiles | Several roles, skills, needs, publications, and separate privacy for each section |
 | Matching | People whose skills complete yours, with the reason in plain words |
+| Skill Circles | Finds three people who cannot swap skills in pairs but can as a ring. Each gives one skill and gets one. When all three say yes, a workspace opens with their promises as tasks |
 | Projects | Eight kinds of work, each with its own stages. A stage that makes a claim needs a link to evidence. Related projects are pointed out to both sides |
 | Workspaces | Chat, tasks, shared notes, files up to 4 MB, voice notes |
 | Communities | Questions, discussions, progress and papers, with comments and "useful" marks |

@@ -22,3 +22,8 @@ export type Task = { id: string; title: string; assigneeId?: string; assigneeNam
 export type Note = { id: string; title: string; body: string; editorName?: string; updatedAt: string; version: number };
 export type FileView = { id: string; name: string; size: number; uploaderName?: string; mine: boolean; createdAt: string };
 export type Tools = { tasks: Task[]; notes: Note[]; files: FileView[] };
+
+/** In giving order, the reader first: each gives `skill` to the next, and the last gives to the reader. */
+export type Seat = { id: string; name: string; headline: string; skill: string; joined: boolean };
+export type Circle = { id?: string; status: "SUGGESTED" | "OPEN" | "CLOSED"; seats: Seat[]; workspaceId?: string; createdAt?: string };
+export type Circles = { open: Circle[]; suggested: Circle[] };

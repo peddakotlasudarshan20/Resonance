@@ -24,7 +24,7 @@ jobs:
         run: ./gradlew test --console=plain --tests '*CollaborationTest' --tests '*OrganisationTest'
       - name: Research network tests
         if: always()
-        run: ./gradlew test --console=plain --tests '*NetworkTest'
+        run: ./gradlew test --console=plain --tests '*NetworkTest' --tests '*CircleTest'
   web:
     name: Website types, lint, unit tests and build
     runs-on: ubuntu-latest

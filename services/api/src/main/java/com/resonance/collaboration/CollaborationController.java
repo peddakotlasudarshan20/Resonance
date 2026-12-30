@@ -17,21 +17,38 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1")
 public class CollaborationController {
     public record Created(@jakarta.validation.constraints.NotNull UUID id) {}
+    public record Joined(UUID workspaceId) {}
 
     private final CollaborationService collaboration;
     private final ProjectService projects;
     private final ProfileReader profiles;
     private final Access access;
+    private final CircleService circles;
 
-    public CollaborationController(CollaborationService collaboration, ProjectService projects, ProfileReader profiles, Access access) {
+    public CollaborationController(CollaborationService collaboration, ProjectService projects, ProfileReader profiles, Access access, CircleService circles) {
         this.collaboration = collaboration;
         this.projects = projects;
         this.profiles = profiles;
         this.access = access;
+        this.circles = circles;
     }
 
     @GetMapping("/me/matches")
     public List<Match> matches() { return profiles.matches(access.member()); }
+
+    @GetMapping("/circles")
+    public CircleService.Circles circles() { return circles.circles(); }
+
+    @PostMapping("/circles")
+    public Created startCircle(@Valid @RequestBody CircleService.CircleInput in) { return new Created(circles.start(in)); }
+
+    /** The workspace, once everyone has said yes. */
+    @PostMapping("/circles/{id}/join")
+    public Joined joinCircle(@PathVariable UUID id) { return new Joined(circles.join(id)); }
+
+    @PostMapping("/circles/{id}/leave")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void leaveCircle(@PathVariable UUID id) { circles.leave(id); }
 
     @GetMapping("/requests")
     public List<RequestView> requests() { return collaboration.requests(); }

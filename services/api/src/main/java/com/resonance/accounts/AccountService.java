@@ -191,6 +191,7 @@ public class AccountService {
         out.put("projects", rows("select p.title, p.problem, p.description, p.objective, p.stage, p.visibility, p.created_at from project_member m join project p on p.id = m.project_id where m.user_id = ?", me.id()));
         out.put("projectUpdates", rows("select project_id, stage, kind, body, link, created_at from project_update where author_id = ?", me.id()));
         out.put("requestsYouSent", rows("select to_id, project_id, message, status, created_at from collaboration_request where from_id = ?", me.id()));
+        out.put("skillCircles", rows("select c.status, s.name as skill_you_give, m.joined_at, c.created_at from circle_member m join circle c on c.id = m.circle_id join skill s on s.id = m.skill_id where m.user_id = ?", me.id()));
         out.put("messagesYouSent", rows("select workspace_id, body, created_at from message where author_id = ? order by created_at", me.id()));
         out.put("publications", rows("select title, authors, venue, year, url, kind, summary from user_publication where user_id = ?", me.id()));
         out.put("achievements", rows("select title, description, year from user_achievement where user_id = ?", me.id()));

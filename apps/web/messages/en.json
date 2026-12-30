@@ -312,7 +312,8 @@
     "opportunities": "Opportunities",
     "papers": "Papers",
     "search-all": "Search people, projects, papers and more",
-    "notices": "Notifications"
+    "notices": "Notifications",
+    "circles": "Skill Circles"
   },
   "dashboard": {
     "hello": "Hello, {name}",
@@ -1033,6 +1034,45 @@
     "notice-FILE": "<b>{name}</b> shared <b>{subject}</b>.",
     "qr": "Show my QR code",
     "qr-title": "Meet in person",
-    "qr-text": "In a classroom, a lab or at a conference, let the other person scan this. It opens your profile, and they can ask to work with you."
+    "qr-text": "In a classroom, a lab or at a conference, let the other person scan this. It opens your profile, and they can ask to work with you.",
+    "notice-CIRCLE": "<b>{name}</b> started a Skill Circle with you in it.",
+    "notice-CIRCLE_JOINED": "<b>{name}</b> said yes to your Skill Circle.",
+    "notice-CIRCLE_CLOSED": "<b>{name}</b> completed your Skill Circle. Your workspace is open.",
+    "notice-CIRCLE_ENDED": "A Skill Circle you said yes to will not go ahead."
+  },
+  "circles": {
+    "title": "Skill Circles",
+    "lead": "Sometimes no two people can help each other, but three can. You give one skill, you get one, and everyone gains.",
+    "yours": "Your circles",
+    "possible": "Circles you could complete",
+    "could": "You three complete a circle",
+    "asked": "{yes, plural, one {1 person has} other {# people have}} said yes. Will you?",
+    "waiting-title": "{yes} of 3 have said yes",
+    "waiting-for": "Waiting for {names}. A circle stays open for 14 days.",
+    "closed": "Your circle is complete",
+    "you-give": "from you to <to></to>",
+    "gives-you": "from <from></from> to you",
+    "gives": "from <from></from> to <to></to>",
+    "start": "Start this circle",
+    "join": "Yes, I will help",
+    "complete": "Say yes and complete it",
+    "no": "Not this time",
+    "withdraw": "Take back my yes",
+    "open-workspace": "Open your workspace",
+    "none": "No circle fits just now",
+    "none-text": "New members can complete one at any time. The more skills and needs you list, the more circles are possible.",
+    "tell-us": "Add something you can do and something you need",
+    "add-skills": "Go to your profile",
+    "nudge-asked": "A Skill Circle needs your answer",
+    "nudge-could": "You could complete a Skill Circle",
+    "nudge-with": "With {a} and {b}",
+    "story-title": "When two are not enough, three can be",
+    "story-text": "None of these three can swap with another. Together they can: each gives one skill and gets one. Resonance finds such circles for you. Press each name to say yes.",
+    "can": "can do",
+    "needs": "needs",
+    "say-yes": "Say yes",
+    "said-yes": "Said yes",
+    "story-try": "{yes, plural, =0 {Three dashed lines, three possible gifts.} one {One yes. Two to go.} other {Two have said yes. One more closes the ring.}}",
+    "story-done": "The circle is complete. A private workspace opens with each promise written down."
   }
 }
