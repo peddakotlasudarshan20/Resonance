@@ -10,7 +10,7 @@ import { MemberCard } from "./member-card";
 import { Empty, Loading, Problem } from "./ui";
 
 /** People whose skills complete yours, each with the reason. */
-export function Matches({ me }: { me: Me }) {
+export function Matches({ me, most = 12, narrow = false }: { me: Me; most?: number; narrow?: boolean }) {
   const t = useTranslations("collab");
   const format = useFormatter();
   const found = useQuery({ queryKey: ["matches"], refetchInterval: 30_000, queryFn: () => unwrap(api.GET("/api/v1/me/matches")) });
@@ -22,8 +22,8 @@ export function Matches({ me }: { me: Me }) {
     return <Empty title={said ? t("no-match") : t("tell-us")}>{said ? t("no-match-text") : <Link className="link" href="/app/profile">{t("add-skills")}</Link>}</Empty>;
   }
   return (
-    <ul className="grid grid-cols-1 gap-x-5 gap-y-8 xl:grid-cols-2">
-      {found.data.map(({ member, theyCanHelpWith, youCanHelpWith, sharedFields }) => (
+    <ul className={`grid grid-cols-1 gap-x-5 gap-y-8 ${narrow ? "md:grid-cols-2 xl:grid-cols-1" : "xl:grid-cols-2"}`}>
+      {found.data.slice(0, most).map(({ member, theyCanHelpWith, youCanHelpWith, sharedFields }) => (
         <li key={member.id} className="grid content-start gap-3">
           <MemberCard member={member} href={`/app/people/${member.id}`} photo={photos[member.id]} />
           <div className="flex flex-wrap items-center justify-between gap-3 px-1">

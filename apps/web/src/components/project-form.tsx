@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Schemas } from "@/lib/api/client";
 import { groupedSkills, useReference } from "@/lib/reference";
 import { TermPicker } from "./term-picker";
-import { Loading, Problem, SelectField, TextArea, TextField, useAction } from "./ui";
+import { Check, Loading, Problem, SelectField, TextArea, TextField, useAction } from "./ui";
 
 export type ProjectInput = Schemas["ProjectInput"];
 export const EMPTY: ProjectInput = { title: "", problem: "", description: "", objective: "", visibility: "MEMBERS", skillIds: [] };
@@ -39,6 +39,7 @@ export function ProjectForm({ start, action, onSave }: { start: ProjectInput; ac
       <TextArea label={t("objective")} maxLength={2000} value={form.objective} onChange={(x) => set({ objective: x.target.value })} />
       <TermPicker label={t("skills-needed")} options={groupedSkills(reference.data, t("more-skills"))} value={form.skillIds} max={12} add={{ kind: "SKILL" }} onChange={(skillIds) => set({ skillIds })} />
       <SelectField label={t("who-sees")} hint={t("who-sees-hint")} value={form.visibility} onChange={(x) => set({ visibility: x.target.value })} options={[["MEMBERS", t("see-MEMBERS")], ["TEAM", t("see-TEAM")]]} />
+      {form.visibility === "MEMBERS" && <Check label={t("industry")} hint={t("industry-hint")} checked={form.industryOpen ?? false} onChange={(x) => set({ industryOpen: x.target.checked })} />}
       <Problem error={error} />
       <button className="btn btn-primary" disabled={busy}>{action}</button>
     </form>

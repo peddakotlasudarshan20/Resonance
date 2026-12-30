@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import { OrganisationNetwork } from "@/components/network/organisation";
 import { Loading, Modal, Pager, Problem, SelectField, TextArea, TextField, useAction } from "@/components/ui";
 import { api, unwrap, type Schemas } from "@/lib/api/client";
 import { countries } from "@/lib/countries";
@@ -29,6 +30,7 @@ export default function Workspace() {
         <p className="mt-1 text-muted">{o.typeName}. {d("you-are", { role: d(`role-${o.myRole}`) })}</p>
         {o.verifiedAt && <p className="mt-2 flex flex-wrap gap-4"><span className="text-good">{d("verified")}</span><Link href={`/organisations/${o.slug}`} className="link">{t("public-page")}</Link></p>}
       </header>
+      {atLeast(o.myRole, "MANAGER") && <OrganisationNetwork slug={o.slug} verified={!!o.verifiedAt} industry={o.categoryCode !== "INSTITUTION"} />}
       <Members org={o} />
       {atLeast(o.myRole, "MANAGER") && <Invite org={o} />}
       {!o.verifiedAt && atLeast(o.myRole, "ADMIN") && <Verify org={o} />}

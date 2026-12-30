@@ -43,7 +43,9 @@ public final class CollabDtos {
             /** Left out: a new project starts on the track of its field, and an existing one stays where it is. */
             @Size(max = 40) String track,
             @NotNull @Pattern(regexp = "MEMBERS|TEAM") String visibility,
-            @NotNull @Size(max = 12, message = "Choose up to 12.") List<@NotNull UUID> skillIds) {}
+            @NotNull @Size(max = 12, message = "Choose up to 12.") List<@NotNull UUID> skillIds,
+            /** Whether checked companies and laboratories in this field may hear about its milestones. Left out: no. */
+            Boolean industryOpen) {}
     /** Without a stage, the update is about the stage the project is at. */
     public record ProjectUpdateInput(@Size(max = 40) String stage, @NotNull Kind kind, @NotBlank(message = "Say what happened.") @Size(max = 4000) String body,
                               @NotNull @Size(max = 500) @Pattern(regexp = "|https?://\\S+", message = "Start the link with https://") String link) {}
@@ -56,5 +58,5 @@ public final class CollabDtos {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ProjectView(@NotNull UUID id, @NotNull String title, @NotNull String problem, @NotNull String description, @NotNull String objective, @NotNull String stage, @NotNull Track track,
                               @NotNull String visibility, FieldRef field, @NotNull UUID ownerId, @NotNull List<Named> skills, @NotNull List<Named> team,
-                              @NotNull List<UpdateView> updates, boolean mine, boolean onTeam, UUID workspaceId, @NotNull OffsetDateTime createdAt) {}
+                              @NotNull List<UpdateView> updates, boolean mine, boolean onTeam, boolean industryOpen, UUID workspaceId, @NotNull OffsetDateTime createdAt) {}
 }

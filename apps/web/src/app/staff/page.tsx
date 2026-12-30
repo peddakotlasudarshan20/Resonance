@@ -8,7 +8,7 @@ import { api, unwrap, type Schemas } from "@/lib/api/client";
 import { countryName } from "@/lib/countries";
 import { toCsv } from "@/lib/csv";
 
-const NUMBERS = ["registered", "emailConfirmed", "verifiedPeople", "activeToday", "activeLast30Days", "newInRange", "suspended", "organisations", "verifiedOrganisations"] as const;
+const NUMBERS = ["registered", "emailConfirmed", "verifiedPeople", "activeToday", "activeLast30Days", "newInRange", "suspended", "onlineNow", "projects", "collaborations", "publications", "posts", "opportunities", "organisations", "verifiedOrganisations"] as const;
 
 function Bars({ title, rows, empty }: { title: string; rows: Schemas["Count"][]; empty: string }) {
   const top = Math.max(1, ...rows.map((r) => r.count ?? 0));
@@ -51,7 +51,7 @@ export default function Figures() {
         <div role="img" aria-label={t("per-day-label", { count: f.newInRange ?? 0 })} className="flex h-32 items-end gap-px border-b">{days.map((d) => <span key={d.name} title={`${d.name}: ${d.count}`} className="min-w-0 grow rounded-t-sm bg-primary" style={{ height: d.count ? `${Math.max(4, (d.count / top) * 100)}%` : 0 }} />)}</div>
         <p className="mt-1 flex justify-between text-muted"><span>{days[0]?.name}</span><span>{days.at(-1)?.name}</span></p></section>
       <div className="grid gap-6 md:grid-cols-2"><Bars title={t("countries")} rows={lands} empty={t("nothing")} /><Bars title={t("fields")} rows={f.fields} empty={t("nothing")} /><Bars title={t("identities")} rows={f.identities} empty={t("nothing")} /><Bars title={t("org-types")} rows={f.organisationTypes} empty={t("nothing")} /></div>
-      <p className="notice">{t("not-measured")} {f.notMeasuredYet.join(", ")}.</p>
+      <Bars title={t("project-stages")} rows={f.projectStages} empty={t("nothing")} />
     </div>
   );
 }

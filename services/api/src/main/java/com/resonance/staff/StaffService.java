@@ -196,6 +196,13 @@ public class StaffService {
                 count("select count(*) from app_user where status = 'SUSPENDED'"),
                 count("select count(*) from organisation"),
                 count("select count(*) from organisation where verified_at is not null"),
+                count("select count(*) from project"),
+                count("select count(*) from workspace w where (select count(*) from workspace_member m where m.workspace_id = w.id) > 1"),
+                count("select count(*) from user_publication"),
+                count("select count(*) from post"),
+                count("select count(*) from opportunity"),
+                // Presence is written at most every 15 minutes, so this is as close to "now" as is honest.
+                count("select count(*) from app_user where last_seen_at > ?", time.now().minusMinutes(16)),
                 counts("""
                         select to_char(d.day, 'YYYY-MM-DD') as name, count(u.id) as count
                         from generate_series(?::date, ?::date, interval '1 day') as d(day)
@@ -204,7 +211,7 @@ public class StaffService {
                 counts("select f.name, count(*) as count from user_field uf join research_field f on f.id = uf.field_id group by f.name order by 2 desc, 1 limit 50"),
                 counts("select t.name, count(*) as count from user_identity ui join identity_type t on t.code = ui.identity_code group by t.name order by 2 desc, 1"),
                 counts("select t.name, count(*) as count from organisation o join organisation_type t on t.code = o.type_code group by t.name order by 2 desc, 1"),
-                List.of("Online now", "Projects by stage", "Collaborations", "Groups", "Publications"));
+                counts("select s.name, count(*) as count from project p join project_stage s on s.code = p.stage group by s.name order by 2 desc, 1 limit 50"));
     }
 
     @Transactional(readOnly = true)

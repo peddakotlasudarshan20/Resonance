@@ -5,9 +5,9 @@
  */
 const live = process.env.NODE_ENV === "production";
 
-export const LIVE_SITE = "https://resonance-connect.vercel.app";
+export const LIVE_SITE = "https://resonance2k27.vercel.app";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || (live ? LIVE_SITE : "http://localhost:3000");
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || (live ? "https://resonance-api-xi.vercel.app" : "http://localhost:8080");
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || (live ? "https://resonance-api-lge2.onrender.com" : "http://localhost:8080");
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://bstttmebroiewbhopgyh.supabase.co";
 /** The "publishable" key. Never the secret one. */
 export const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY || "sb_publishable_ujNF4gUVjjHYlbuduFtxJQ_h0roVuaL";

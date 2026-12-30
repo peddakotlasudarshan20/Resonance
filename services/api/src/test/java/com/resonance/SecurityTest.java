@@ -15,7 +15,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 
 class SecurityTest extends ApiTest {
     private static final Set<String> PUBLIC = Set.of("/api/v1/status", "/api/v1/reference", "/api/v1/members", "/api/v1/members/photos", "/api/v1/members/{id}",
-            "/api/v1/organisations", "/api/v1/organisations/{slug}");
+            "/api/v1/organisations", "/api/v1/organisations/{slug}", "/api/v1/organisations/{slug}/network", "/api/v1/communities", "/api/v1/opportunities");
     private static final Set<String> STAFF_WITHOUT_MFA = Set.of("/api/v1/staff/mfa", "/api/v1/staff/mfa/enrol", "/api/v1/staff/mfa/verify", "/api/v1/staff/invitations/accept");
 
     @Autowired @Qualifier("requestMappingHandlerMapping") RequestMappingHandlerMapping mappings;

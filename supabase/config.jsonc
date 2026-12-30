@@ -7,8 +7,8 @@
   "api": { "enabled": false },
   "auth": {
     "enabled": true,
-    "site_url": "https://resonance-connect.vercel.app",
-    "additional_redirect_urls": ["https://resonance-connect.vercel.app/**", "http://localhost:3000/**"],
+    "site_url": "https://resonance2k27.vercel.app",
+    "additional_redirect_urls": ["https://resonance2k27.vercel.app/**", "https://resonance-connect.vercel.app/**", "http://localhost:3000/**"],
     "jwt_expiry": 3600,
     "enable_signup": true,
     "enable_anonymous_sign_ins": false,

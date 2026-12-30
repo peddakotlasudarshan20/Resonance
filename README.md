@@ -1,12 +1,90 @@
 # Resonance
 
-Connect Minds. Discover Knowledge. Build Together.
+**Connect Minds. Discover Knowledge. Build Together.**
 
-A platform where people with ideas find the skills they are missing. The website is Next.js, the API is Java and Spring Boot, and Supabase handles sign-in and holds the data.
+Someone has the theory. Someone else has the lab. Resonance introduces people whose skills complete each other, in every field of knowledge, and gives them a private place to build what they could not build alone.
+
+Website: https://resonance2k27.vercel.app
+
+![Front page: grains scattered in space, with the headline "Find the person your idea is missing"](docs/screens/home.webp)
+
+## Screens
+
+These are screenshots of the real application. The people and projects in them are sample data.
+
+| | |
+| --- | --- |
+| ![The grains gather into the figure of one field](docs/screens/figure.webp) **One field finds its figure.** The 3D story moves as you scroll. | ![Two fields join](docs/screens/two-fields.webp) **Two fields join.** Blue is what a person can do, orange is what they look for. |
+| ![Home, with the feed and suggestions](docs/screens/feed.webp) **Home.** Questions, progress and opportunities from your fields. | ![People](docs/screens/people.webp) **People.** What each person can do and what they need. |
+| ![Project with stages](docs/screens/project.webp) **Project.** Stages that suit the work, with evidence where a claim is made. | ![Workspace](docs/screens/workspace.webp) **Workspace.** Private chat, tasks, notes, files and voice notes. |
+| ![Communities in the dark theme](docs/screens/communities-dark.webp) **Communities.** One for every field. | ![Opportunities in the dark theme](docs/screens/opportunities-dark.webp) **Opportunities.** Only from organisations that were checked. |
+
+![Administration](docs/screens/administration-dark.webp)
+
+![Home, workspace and opportunities on a phone](docs/screens/phone.webp)
+
+## What it does
+
+| Area | Features |
+| --- | --- |
+| Accounts | Email or Google, email confirmation, password recovery, data download, account deletion |
+| Profiles | Several roles, skills, needs, publications, and separate privacy for each section |
+| Matching | People whose skills complete yours, with the reason in plain words |
+| Projects | Eight kinds of work, each with its own stages. A stage that makes a claim needs a link to evidence. Related projects are pointed out to both sides |
+| Workspaces | Chat, tasks, shared notes, files up to 4 MB, voice notes |
+| Communities | Questions, discussions, progress and papers, with comments and "useful" marks |
+| Opportunities | Internships, jobs, open problems, hackathons, conferences and training from verified organisations |
+| Papers | Members' papers, reports and articles, searchable by title, author and topic |
+| Industry | Verified companies hear about milestones in their fields, only if the team agrees |
+| Meeting in person | A QR code for each member's profile |
+| Search and notifications | One search over everything; one list of what needs you |
+| Index | 17 fields, 358 topics and 455 skills, technologies and job roles |
+| Administration | Verification, reports, appeals, suspensions, figures, and a tamper-evident audit log |
+| Every device | Phone to desktop; light, dark and black-and-white themes; can be installed from the browser |
+
+Not built yet: working together nearby without internet, native Android and iPhone apps, Hindi and Telugu, notifications by email or phone, sign-in by phone number, and document checks through a government service.
+
+## How it is built
+
+```mermaid
+flowchart LR
+  B[Browser] --> V[Website<br/>Next.js on Vercel]
+  B -->|sign in| S[Supabase Auth]
+  B -->|requests with a sign-in token| A[API<br/>Spring Boot on Render]
+  A -->|checks who may see what| D[(PostgreSQL<br/>on Supabase)]
+```
+
+| Part | Technology | Runs on |
+| --- | --- | --- |
+| Website | Next.js 16, React 19, TypeScript, Tailwind CSS 4, Three.js | Vercel, project `resonance2k27` |
+| API | Java 25, Spring Boot 4, Flyway | Render, service `resonance-api` |
+| Database | PostgreSQL 17, private schema `resonance` | Supabase, project `resonance`, Mumbai |
+| Sign-in | Supabase Auth with email and Google | Supabase |
+| Optional | Firebase App Check against automated traffic | Firebase, project `resonance-77beb`, off by default |
+
+The browser never talks to the database. Supabase's own data API is off, and the API decides who may see what.
+
+## Settings
+
+Real values never go into Git. `.env` files are ignored, and [`.env.example`](.env.example) explains every setting.
+
+**Website (Vercel).** Nothing is required. The addresses and the publishable key are public by nature and are in `apps/web/src/lib/public-config.ts`.
+
+**API (Render).** [`render.yaml`](render.yaml) sets everything except two secrets. Enter them in Render > `resonance-api` > Environment:
+
+| Name | Value |
+| --- | --- |
+| `DATABASE_PASSWORD` | Supabase > Project Settings > Database |
+| `MFA_ENCRYPTION_KEY` | The same key as before, or existing authenticator set-ups stop working. For a new installation: `openssl rand -base64 32` |
+
+**Sign-in (Supabase).** Under Authentication > URL Configuration, Site URL is the website and Redirect URLs contains `https://resonance2k27.vercel.app/**`. The mail server is under Authentication > Emails > SMTP.
 
 ## Start it on your computer
 
 You need [Node.js 24](https://nodejs.org) and [JDK 25](https://adoptium.net).
+
+1. Copy `.env.example` to `.resonance/api.env` in your home folder. Keep the API part and fill in the two secrets.
+2. Then run:
 
 ```bash
 npm install
@@ -14,83 +92,48 @@ npm run setup
 npm run dev
 ```
 
-There is one database, the live one, so what you change locally is real. Its address and password are read from `.resonance/api.env` in your home folder, never from this repository. The file needs `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`, `DATABASE_SCHEMA` and `MFA_ENCRYPTION_KEY`.
+The website opens at http://localhost:3000. It uses the live database, so what you change is real.
+
+## Deploy
+
+A push to `main` deploys both parts. The API applies new database migrations when it starts. On Render's free plan it sleeps when nobody uses it, and the first request then takes about a minute.
+
+If the website moves to another address, add the address in two places: `WEB_ORIGIN` in `render.yaml`, and Redirect URLs in Supabase.
 
 ## The first administrator
 
-Join on the website and confirm your email address. Then run this once; it refuses to make a second owner:
+Join on the website, confirm your email address, and run this once. It refuses to make a second owner.
 
 ```bash
 npm run founder -- you@example.com
 ```
 
-Open the administration area at `/staff` and set up an authenticator app when it asks.
-
-## What works today
-
-- Joining with email, email confirmation, password recovery, and a kind refusal for under-18s
-- Profiles with several roles, and a separate privacy setting for each section
-- An index of 17 fields, 358 topics and 455 skills, technologies and job roles, searchable the way people type
-- Finding people by name, field and skill; blocking and reporting
-- Suggestions that find people whose skills complete yours, and say why
-- Collaboration requests that show where they stand on both sides, and a private workspace with chat once someone accepts
-- Projects with a team, and stages that suit the kind of work: the development life cycle for software, theory to publication for research, and six more. Stages that make a claim need a link to evidence
-- Workspaces for companies, universities and laboratories: invitations, roles, verification
-- An interface that fits phones, tablets and computers and can be installed as an app from the browser, and lists that refresh themselves every 10 to 30 seconds (an open chat every 2.5)
-- An administration area with invitations, authenticator codes, suspension, appeals, figures and a tamper-evident log
-
-Files, publications, communities, the feed, opportunities, company alerts and offline use are not built yet.
-
-## Where it runs
-
-| Part | Where |
-| --- | --- |
-| Website | Vercel, project `resonance-connect`, from `apps/web` |
-| API | Vercel, project `resonance-api`, from the `Dockerfile` in `services/api` |
-| Sign-in and data | Supabase, project `resonance`, Mumbai |
-| Files (not built yet) | Firebase, project `resonance-77beb` |
-
-Deploy each one from its folder with `npx vercel deploy --prod`. The API applies new database migrations when it starts.
-
-Deploy the API first, then the website: the website expects the newest database migrations.
-
-If the website moves to another address, sign-in works there only after the address is added in two places: `WEB_ORIGIN` on the API, and Supabase > Authentication > URL Configuration > Redirect URLs.
-
-Sign-in settings live in `supabase/config.jsonc`: preview with `npm run supabase:diff`, apply with `npm run supabase:push`. Supabase's built-in email reaches only the project's own team, about two messages an hour, so real members need an SMTP provider under Authentication > Emails.
-
-The API's tables are in a private `resonance` schema, and Supabase's own data API is off. Keep it that way: the API is what checks who may see what.
+Administration is at `/staff` and asks for a code from an authenticator app.
 
 ## Tests
 
+GitHub runs these on every push to `main` and `sudarshan`:
+
 ```bash
 cd services/api && ./gradlew test
+cd apps/web && npm run typecheck && npm run lint && npm test && npm run build
 ```
 
-```bash
-cd apps/web && npm run typecheck && npm run lint && npm test
-```
-
-The browser tests use a throwaway copy with its own empty database, which needs Docker and is erased when it stops. They never touch the live project.
+Browser tests use a throwaway copy with an empty database and need Docker:
 
 ```bash
 npm run test:stack
-```
-
-Then, in a second terminal:
-
-```bash
+# in a second terminal
 npm run demo && cd apps/web && npm run e2e
 ```
 
-## Where things are
+## Folders
 
 | Folder | What it holds |
 | --- | --- |
 | `apps/web` | The website |
 | `services/api` | The API and database migrations |
-| `firebase` | Access rules for files |
 | `supabase` | Sign-in settings |
-| `scripts` | Local start, test copy, first owner |
-| `docs` | The API description |
-
-Every setting is explained in `.env.example`.
+| `firebase` | Optional Firebase rules |
+| `scripts` | Local start, test copy, first administrator |
+| `docs` | API description and screenshots |

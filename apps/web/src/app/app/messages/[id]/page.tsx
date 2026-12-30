@@ -5,13 +5,17 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { Fragment, useEffect, useRef, useState } from "react";
+import { WorkspaceTools } from "@/components/network/workspace-tools";
 import { Loading, Modal, Problem, useAction } from "@/components/ui";
 import { api, unwrap, type Schemas } from "@/lib/api/client";
 import { mergeMessages } from "@/lib/collab";
 import { useMe } from "@/lib/session";
 
+const TABS = ["chat", "tasks", "notes", "files"] as const;
+
 export default function Workspace() {
   const t = useTranslations("collab");
+  const w = useTranslations("tools");
   const format = useFormatter();
   const router = useRouter();
   const queries = useQueryClient();
@@ -19,6 +23,9 @@ export default function Workspace() {
   const myId = useMe().profile!.id;
   const [text, setText] = useState("");
   const [leaving, setLeaving] = useState(false);
+  const [tab, setTab] = useState<(typeof TABS)[number]>("chat");
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { const from = new URLSearchParams(location.search).get("tab") as (typeof TABS)[number]; if (TABS.includes(from)) setTab(from); }, []);
   const { busy, error, run } = useAction();
   const end = useRef<HTMLDivElement>(null);
   const path = { params: { path: { id } } };
@@ -45,7 +52,7 @@ export default function Workspace() {
     await space.refetch();
   });
   return (
-    <div className="flex h-[calc(100dvh-13.5rem)] min-h-96 flex-col gap-4 lg:h-[calc(100dvh-5rem)]">
+    <div className={`flex flex-col gap-4 ${tab === "chat" ? "h-[calc(100dvh-13.5rem)] min-h-[30rem] lg:h-[calc(100dvh-9.5rem)]" : ""}`}>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 wrap-anywhere">
           <h1 className="heading">{projectTitle ?? (others.map((m) => m.name).join(", ") || t("nobody-left"))}</h1>
@@ -57,6 +64,9 @@ export default function Workspace() {
           <button type="button" className="btn btn-quiet" onClick={() => setLeaving(true)}>{t("leave")}</button>
         </div>
       </header>
+      <div role="tablist" aria-label={w("tools")} className="flex gap-1 border-b">{TABS.map((k) => <button key={k} type="button" role="tab" id={`tab-${k}`} aria-selected={tab === k} aria-controls="tab-panel" onClick={() => setTab(k)} className="min-h-11 cursor-pointer px-4 text-muted hover:text-ink aria-selected:font-semibold aria-selected:text-ink aria-selected:shadow-[inset_0_-3px_0_var(--primary)]">{w(k)}</button>)}</div>
+      {tab !== "chat" && <div role="tabpanel" id="tab-panel" aria-labelledby={`tab-${tab}`}><WorkspaceTools space={id} tab={tab} members={members} /></div>}
+      {tab === "chat" && <div role="tabpanel" id="tab-panel" aria-labelledby="tab-chat" className="flex min-h-0 grow flex-col gap-4">
       <div role="log" aria-label={t("messages")} tabIndex={0} className="panel min-h-0 grow overflow-y-auto">
         {!messages.length && <p className="text-muted">{t("say-hello")}</p>}
         <ul className="grid gap-1.5">
@@ -88,6 +98,7 @@ export default function Workspace() {
         </label>
         <button className="btn btn-primary" disabled={busy || !text.trim()}>{t("send")}</button>
       </form>
+      </div>}
       <Modal open={leaving} onClose={() => setLeaving(false)} title={t("leave")}>
         <p>{projectId ? t("leave-project") : t("leave-text")}</p>
         <Problem error={error} />

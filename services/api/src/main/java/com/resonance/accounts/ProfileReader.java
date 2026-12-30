@@ -228,7 +228,7 @@ public class ProfileReader {
     }
 
     List<Publication> publications(UUID id) {
-        return db.sql("select id, title, authors, venue, year, url from user_publication where user_id = ? order by coalesce(year, 0) desc, created_at desc")
+        return db.sql("select id, title, authors, venue, year, url, kind, summary from user_publication where user_id = ? order by coalesce(year, 0) desc, created_at desc")
                 .param(id).query(Publication.class).list();
     }
 

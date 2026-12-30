@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { PageHead } from "./prose-page";
 
-export function NotOpenYet({ kind }: { kind: "projects" | "communities" | "opportunities" }) {
+export function NotOpenYet({ kind }: { kind: "projects" }) {
   const t = useTranslations("soon");
   return (
     <>

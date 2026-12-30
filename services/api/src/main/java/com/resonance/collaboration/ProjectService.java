@@ -8,6 +8,7 @@ import com.resonance.common.ApiException;
 import com.resonance.common.Page;
 import com.resonance.common.Time;
 import com.resonance.common.Tracks;
+import com.resonance.network.Notifier;
 import com.resonance.security.Access;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -28,7 +29,7 @@ public class ProjectService {
               or (p.visibility = 'MEMBERS' and o.status = 'ACTIVE'
                   and not exists (select 1 from user_block b where (b.user_id = :me and b.blocked_id = o.id) or (b.user_id = o.id and b.blocked_id = :me))))""";
 
-    record Row(UUID id, String title, String problem, String description, String objective, String stage, String visibility, UUID fieldId, UUID ownerId, OffsetDateTime createdAt) {}
+    record Row(UUID id, String title, String problem, String description, String objective, String stage, String visibility, UUID fieldId, UUID ownerId, boolean industryOpen, OffsetDateTime createdAt) {}
     record CardRow(UUID id, String title, String problem, String stage, String visibility, String fieldName, String fieldSlug, UUID ownerId, String ownerName, int people, OffsetDateTime updatedAt) {}
     record SkillRow(UUID projectId, String name) {}
     record UpdateRow(UUID id, String authorName, String stage, Kind kind, String body, String link, OffsetDateTime createdAt) {}
@@ -37,12 +38,14 @@ public class ProjectService {
     private final JdbcClient db;
     private final Time time;
     private final Tracks tracks;
+    private final Notifier notifier;
 
-    public ProjectService(Access access, JdbcClient db, Time time, Tracks tracks) {
+    public ProjectService(Access access, JdbcClient db, Time time, Tracks tracks, Notifier notifier) {
         this.access = access;
         this.db = db;
         this.time = time;
         this.tracks = tracks;
+        this.notifier = notifier;
     }
 
     @Transactional(readOnly = true)
@@ -94,7 +97,7 @@ public class ProjectService {
                         select u.id, a.display_name as author_name, u.stage, u.kind, u.body, u.link, u.created_at
                         from project_update u left join app_user a on a.id = u.author_id where u.project_id = ? order by u.created_at desc limit 200""").param(id).query(UpdateRow.class).list().stream()
                         .map(u -> new UpdateView(u.id, u.authorName, u.stage, tracks.place(u.stage).stage().name(), u.kind, u.body, u.link, u.createdAt)).toList(),
-                p.ownerId.equals(me), onTeam,
+                p.ownerId.equals(me), onTeam, p.industryOpen,
                 onTeam ? db.sql("select w.id from workspace w join workspace_member m on m.workspace_id = w.id and m.user_id = ? where w.project_id = ?").params(me, id).query(UUID.class).optional().orElse(null) : null,
                 p.createdAt);
     }
@@ -110,10 +113,17 @@ public class ProjectService {
         var fieldId = field(in.fieldId(), me);
         String track = chosen(in.track()) ? in.track()
                 : fieldId == null ? "RESEARCH" : db.sql("select track_code from research_field where id = ?").param(fieldId).query(String.class).single();
-        db.sql("insert into project (id, owner_id, field_id, title, problem, description, objective, stage, visibility, created_at, updated_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-                .params(id, me, fieldId, in.title().strip(), in.problem().strip(), in.description().strip(), in.objective().strip(), first(track), in.visibility(), now, now).update();
+        db.sql("insert into project (id, owner_id, field_id, title, problem, description, objective, stage, visibility, industry_open, created_at, updated_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                .params(id, me, fieldId, in.title().strip(), in.problem().strip(), in.description().strip(), in.objective().strip(), first(track), in.visibility(), shared(in), now, now).update();
         db.sql("insert into project_member values (?, ?, ?)").params(id, me, now).update();
         skills(id, me, in.skillIds());
+        if (in.visibility().equals("MEMBERS")) {
+            // Both sides hear that related work exists. It never says that one is a copy of the other.
+            for (var r : relatedRows(id, me, true, 3)) {
+                notifier.tell(List.of(r.ownerId), "RELATED", me, in.title().strip(), "/app/projects/" + id);
+                db.sql("insert into notice (id, user_id, kind, actor_id, subject, path, created_at) values (?, ?, 'RELATED', ?, ?, ?, ?)").params(UUID.randomUUID(), me, r.ownerId, r.title, "/app/projects/" + r.id, now).update();
+            }
+        }
         return id;
     }
 
@@ -124,8 +134,8 @@ public class ProjectService {
         var p = owned(id, me);
         // Another track has other stages, so the project starts again at its first one. What was recorded stays in the history.
         String stage = !chosen(in.track()) || in.track().equals(tracks.place(p.stage).track().code()) ? p.stage : first(in.track());
-        db.sql("update project set field_id = ?, title = ?, problem = ?, description = ?, objective = ?, stage = ?, visibility = ?, updated_at = ? where id = ?")
-                .params(field(in.fieldId(), me), in.title().strip(), in.problem().strip(), in.description().strip(), in.objective().strip(), stage, in.visibility(), time.now(), id).update();
+        db.sql("update project set field_id = ?, title = ?, problem = ?, description = ?, objective = ?, stage = ?, visibility = ?, industry_open = ?, updated_at = ? where id = ?")
+                .params(field(in.fieldId(), me), in.title().strip(), in.problem().strip(), in.description().strip(), in.objective().strip(), stage, in.visibility(), shared(in), time.now(), id).update();
         db.sql("delete from project_skill where project_id = ?").param(id).update();
         skills(id, me, in.skillIds());
     }
@@ -155,10 +165,48 @@ public class ProjectService {
         var now = time.now();
         db.sql("insert into project_update values (?, ?, ?, ?, ?, ?, ?, ?)").params(UUID.randomUUID(), id, me, to.stage().code(), in.kind().name(), in.body().strip(), in.link(), now).update();
         db.sql("update project set stage = ?, updated_at = ? where id = ?").params(to.stage().code(), now, id).update();
+        String path = "/app/projects/" + id;
+        notifier.tell(db.sql("select user_id from project_member where project_id = ?").param(id).query(UUID.class).list(), "PROJECT_UPDATE", me, p.title, path);
+        // Only a stage backed by evidence, only when the team opened the project to industry, and only to those who asked about this field.
+        if (to != from && to.stage().needsLink() && p.industryOpen && p.visibility.equals("MEMBERS")) {
+            notifier.tell(db.sql("""
+                    select distinct m.user_id from organisation o join organisation_type t on t.code = o.type_code join organisation_field f on f.organisation_id = o.id
+                    join organisation_member m on m.organisation_id = o.id and m.role in ('OWNER', 'ADMIN', 'MANAGER')
+                    where o.verified_at is not null and t.category_code in ('COMPANY', 'RESEARCH_ORG') and f.field_id = ?
+                      and not exists (select 1 from project_member pm where pm.project_id = ? and pm.user_id = m.user_id) limit 500""").params(p.fieldId, id).query(UUID.class).list(),
+                    "MILESTONE", me, p.title + ": " + to.stage().name(), path);
+        }
     }
 
+    /** Open projects on nearby subjects: the same field with a similar title, or several of the same skills. */
+    @Transactional(readOnly = true)
+    public List<ProjectCard> related(UUID id) {
+        var me = access.member().id();
+        visible(id, me);
+        return relatedRows(id, me, false, 4).stream().map(r -> {
+            var at = tracks.place(r.stage);
+            return new ProjectCard(r.id, r.title, r.problem, r.stage, at.stage().name(), at.step(), at.track().stages().size(), at.track().name(), r.visibility, r.fieldName, r.fieldSlug, r.ownerId, r.ownerName, List.of(), r.people, r.updatedAt);
+        }).toList();
+    }
+
+    private List<CardRow> relatedRows(UUID id, UUID me, boolean close, int most) {
+        return db.sql("""
+                select * from (
+                  select p.id, p.title, p.problem, p.stage, p.visibility, f.name as field_name, f.slug as field_slug, p.owner_id, o.display_name as owner_name,
+                         (select count(*) from project_member c where c.project_id = p.id)::int as people, p.updated_at,
+                         similarity(p.title, x.title) * 3 + (case when p.field_id = x.field_id then 1 else 0 end)
+                           + (select count(*) from project_skill a join project_skill b on b.skill_id = a.skill_id and b.project_id = x.id where a.project_id = p.id) * 0.5 as score,
+                         similarity(p.title, x.title) as alike
+                  from project x join project p on p.id <> x.id join app_user o on o.id = p.owner_id left join research_field f on f.id = p.field_id
+                  where x.id = :id and p.owner_id <> x.owner_id and (p.field_id = x.field_id or p.title % x.title) and""" + VISIBLE + """
+                ) c where not :close or alike > 0.35 order by score desc, updated_at desc limit :most""")
+                .param("id", id).param("me", me).param("close", close).param("most", most).query(CardRow.class).list();
+    }
+
+    private static boolean shared(ProjectInput in) { return Boolean.TRUE.equals(in.industryOpen()) && in.visibility().equals("MEMBERS"); }
+
     Row visible(UUID id, UUID me) {
-        return db.sql("select p.id, p.title, p.problem, p.description, p.objective, p.stage, p.visibility, p.field_id, p.owner_id, p.created_at from project p join app_user o on o.id = p.owner_id where p.id = :id and" + VISIBLE)
+        return db.sql("select p.id, p.title, p.problem, p.description, p.objective, p.stage, p.visibility, p.field_id, p.owner_id, p.industry_open, p.created_at from project p join app_user o on o.id = p.owner_id where p.id = :id and" + VISIBLE)
                 .param("id", id).param("me", me).query(Row.class).optional().orElseThrow(() -> ApiException.notFound("That project"));
     }
 

@@ -19,7 +19,7 @@ export const PAGES = {
     sections: [
       { heading: "What you can do here", list: ["Student or beginner: find a mentor, a lab or a teammate, and build a record of real work.", "Professor, scientist or mentor: find students and partners, and show that you are open to mentoring.", "Developer or engineer: offer your skills to research that needs them.", "Company or startup: open an official page, invite your team and find people by exact skill.", "University or laboratory: open an official page, confirm who your people are and manage their roles."] },
       { heading: "How you stay in control", list: ["You choose who sees each part of your profile: everyone, members only, or nobody.", "You can block or report anyone. A person reads every report.", "You can download or delete your data in Settings."] },
-      { heading: "What comes next", list: ["Sharing files and papers inside a workspace.", "Email notifications.", "Communities and opportunities."] },
+      { heading: "What comes next", list: ["Notifications by email and phone.", "Hindi and Telugu.", "Apps for Android and iPhone, and working together nearby without internet."] },
     ],
   },
   security: {
@@ -98,7 +98,7 @@ export const PAGES = {
       { heading: "I am a student and I also work for a company. Do I need two accounts?", text: ["No. Keep one account and choose every role that fits in your profile. Your company's workspace is separate, and you can switch to it after signing in."] },
       { heading: "How do I add my company, university or lab?", text: ["Sign in, open Organisations and choose Create an organisation. You become its owner and can invite colleagues by email. They use their own accounts. It appears in public lists once we have verified it."] },
       { heading: "I left an organisation. What happens to my account?", text: ["Nothing. You lose access to that workspace and keep everything that is yours."] },
-      { heading: "I cannot sign in", list: ["If you joined with Google, choose Continue with Google. There is no password to type.", "If you joined with an email address, confirm it first with the link we sent you.", "If the password is refused, choose Forgot your password.", "Make sure the address in your browser is resonance-connect.vercel.app."] },
+      { heading: "I cannot sign in", list: ["If you joined with Google, choose Continue with Google. There is no password to type.", "If you joined with an email address, confirm it first with the link we sent you.", "If the password is refused, choose Forgot your password.", "Make sure the address in your browser is resonance2k27.vercel.app."] },
       { heading: "I did not get the confirmation email", text: ["Look in spam first. Then sign in and choose Send it again."] },
       { heading: "My technology or topic is not in the list", text: ["Search for it on your profile first. If it really is missing, choose Add. You can use it at once, and we check it before we offer it to everyone."] },
       { heading: "I forgot my password", text: ["Choose Forgot your password on the sign-in page. If you joined with Google, use the Google button instead."] },

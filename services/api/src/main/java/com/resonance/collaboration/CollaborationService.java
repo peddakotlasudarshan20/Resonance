@@ -6,6 +6,7 @@ import com.resonance.accounts.ProfileDtos.Named;
 import com.resonance.accounts.ProfileReader;
 import com.resonance.common.ApiException;
 import com.resonance.common.Time;
+import com.resonance.network.Notifier;
 import com.resonance.security.Access;
 import java.util.Collections;
 import java.util.List;
@@ -31,13 +32,15 @@ public class CollaborationService {
     private final ProfileReader profiles;
     private final JdbcClient db;
     private final Time time;
+    private final Notifier notifier;
 
-    public CollaborationService(Access access, ProjectService projects, ProfileReader profiles, JdbcClient db, Time time) {
+    public CollaborationService(Access access, ProjectService projects, ProfileReader profiles, JdbcClient db, Time time, Notifier notifier) {
         this.access = access;
         this.projects = projects;
         this.profiles = profiles;
         this.db = db;
         this.time = time;
+        this.notifier = notifier;
     }
 
     /** About a project it is either the owner inviting someone, or someone asking the owner to join. */
@@ -73,6 +76,7 @@ public class CollaborationService {
         } catch (DuplicateKeyException e) {
             throw ApiException.conflict("ALREADY_SENT", "You have already asked. Wait for their answer.");
         }
+        notifier.tell(List.of(in.toId()), "REQUEST", me, "", "/app/messages");
     }
 
     @Transactional(readOnly = true)
@@ -107,6 +111,7 @@ public class CollaborationService {
         if (!allowed) throw ApiException.conflict("UNAVAILABLE", "This person is no longer available.");
         var space = r.projectId == null ? pairOrNew(r.fromId, me) : joinProject(r);
         decide(id, "ACCEPTED", space);
+        notifier.tell(List.of(r.fromId), "ACCEPTED", me, "", "/app/messages/" + space);
         // A question asked in both directions is answered once. Requests from before that was refused can still exist.
         db.sql("update collaboration_request set status = 'ACCEPTED', workspace_id = ?, decided_at = ? where from_id = ? and to_id = ? and project_id is not distinct from ? and status = 'PENDING'")
                 .params(java.util.Arrays.asList(space, time.now(), me, r.fromId, r.projectId)).update();

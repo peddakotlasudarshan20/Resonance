@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { api, unwrap } from "@/lib/api/client";
 import { AskButton } from "./ask";
+import { MeetInPerson } from "./network/meet-qr";
 import { ProfileView } from "./profile-view";
 import { ReportDialog } from "./report-dialog";
 import { Loading, Modal, Problem, useAction } from "./ui";
@@ -22,7 +23,7 @@ export function MemberPage({ signedIn, myId }: { signedIn: boolean; myId?: strin
   if (!member.data) return <Loading />;
   return (
     <>
-      <ProfileView profile={member.data} actions={signedIn && myId !== id && <>
+      <ProfileView profile={member.data} actions={signedIn && myId === id ? <MeetInPerson id={id} /> : signedIn && <>
         <AskButton toId={id} name={member.data.displayName} invite />
         <span className="flex max-sm:-ms-5 max-sm:w-full sm:ms-auto">
           <button type="button" className="btn btn-quiet" onClick={() => setAsking("block")}>{t("block")}</button>

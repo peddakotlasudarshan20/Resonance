@@ -39,9 +39,11 @@ public class PortfolioService {
         var title = in.title().strip();
         var authors = in.authors().strip();
         var venue = in.venue().strip();
-        db.sql("insert into user_publication (id, user_id, title, authors, venue, year, url, created_at) values (?, ?, ?, ?, ?, ?, ?, ?)")
-                .params(id, me, title, authors, venue, in.year(), in.url(), time.now()).update();
-        return new Publication(id, title, authors, venue, in.year(), in.url());
+        var kind = in.kind() == null ? "PAPER" : in.kind();
+        var summary = in.summary() == null ? "" : in.summary().strip();
+        db.sql("insert into user_publication (id, user_id, title, authors, venue, year, url, kind, summary, created_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                .params(id, me, title, authors, venue, in.year(), in.url(), kind, summary, time.now()).update();
+        return new Publication(id, title, authors, venue, in.year(), in.url(), kind, summary);
     }
 
     @Transactional
