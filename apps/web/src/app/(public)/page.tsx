@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Catalogue } from "@/components/catalogue";
+import { CircleStory } from "@/components/home/circle-story";
 import { Compare } from "@/components/home/compare";
 import { Journey } from "@/components/home/journey";
 import { JourneyScene } from "@/components/home/journey-scene";
@@ -29,6 +30,8 @@ export default function Home() {
         <p className="mt-5 mb-14 max-w-[56ch] text-[1.1rem] text-muted lg:mb-20">{t("steps-lead")}</p>
         <Steps />
       </div></section>
+
+      <section className="bg-raised py-16 lg:py-24"><div className="wrap"><CircleStory /></div></section>
 
       <section className="night lamp py-16 lg:py-28"><div className="wrap"><Meeting /></div></section>
 

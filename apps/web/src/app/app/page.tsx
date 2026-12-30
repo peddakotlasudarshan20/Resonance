@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Invitations, ProfileSteps, YourProjects } from "@/components/dashboards";
+import { CircleNudge } from "@/components/circles";
 import { Matches } from "@/components/matches";
 import { Feed } from "@/components/network/feed";
 import { useRequests, useWorkspaces } from "@/lib/collab";
@@ -24,7 +25,7 @@ export default function Home() {
         <ul className="flex flex-wrap gap-x-6 gap-y-1">{counts.map(([k, n]) => <li key={k}><Link href="/app/messages" className="flex min-h-11 items-baseline gap-1.5 pt-1.5 hover:underline"><span className={`text-[1.25rem] font-semibold tabular-nums ${n && k !== "count-spaces" ? "text-need" : ""}`}>{n ?? "\u00a0"}</span> <span className="text-muted">{t(k)}</span></Link></li>)}</ul>
       </div>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-        <div className="grid content-start gap-6"><Invitations me={me} /><div className="xl:hidden"><ProfileSteps me={me} /></div><Feed /></div>
+        <div className="grid content-start gap-6"><Invitations me={me} /><CircleNudge /><div className="xl:hidden"><ProfileSteps me={me} /></div><Feed /></div>
         <aside className="grid content-start gap-6">
           <div className="max-xl:hidden"><ProfileSteps me={me} /></div>
           <section><div className="mb-3 flex items-center justify-between gap-3"><h2 className="heading">{t("who-can-help")}</h2><Link href="/app/people" className="link inline-flex min-h-11 items-center">{t("find-people")}</Link></div><Matches me={me} most={3} narrow /></section>

@@ -149,6 +149,11 @@
 }
 .glimpse { transform: perspective(1500px) rotateY(-14deg) rotateX(5deg); transform-origin: right center; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
 .glimpse:hover { transform: none; }
+/* An arc of a Skill Circle draws itself when its person says yes; a finished ring turns once. */
+@keyframes arc { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.ring-arc { stroke-dasharray: 1; animation: arc .7s cubic-bezier(.3, .7, .2, 1); }
+@keyframes ring-turn { from { transform: rotate(-120deg); } }
+.ring-closed { animation: ring-turn 1s cubic-bezier(.2, .8, .2, 1); transform-origin: 50% 50%; }
 /* What answers a choice of the reader comes forward from the plate. */
 @keyframes come { from { transform: translateY(10px); opacity: .2; } }
 .come { animation: come .35s cubic-bezier(.2, .8, .2, 1); }

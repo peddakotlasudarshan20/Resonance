@@ -20,13 +20,14 @@ const ICONS = {
   papers: "M6 2h9l5 5v15H6zM15 2v5h5M9 13h6M9 17h6M9 9h2",
   communities: "M3 5h13v9H9l-4 3.500V14H3zM19 9h2v8h-2v3l-3.500-3H11",
   opportunities: "M12 3l2.600 5.600 6.100.700-4.500 4.200 1.200 6.100L12 16.600 6.600 19.600l1.200-6.100L3.300 9.300l6.100-.700z",
+  circles: "M12 3.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM5.500 15a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM18.500 15a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM15.500 7c2 1 3.300 2.800 3.600 5M15 19.500a8 8 0 0 1-6 0M4.900 12c.300-2.200 1.600-4 3.600-5",
   search: "M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L21 21",
   bell: "M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4",
   profile: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4.500 3.500-7 8-7s8 2.500 8 7",
   menu: "M4 7h16M4 12h16M4 17h16",
   settings: "M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM9 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z",
 } as const;
-const NAV = [["home", "/app"], ["people", "/app/people"], ["projects", "/app/projects"], ["messages", "/app/messages"], ["communities", "/app/communities"], ["opportunities", "/app/opportunities"], ["papers", "/app/papers"], ["organisations", "/app/organisations"], ["profile", "/app/profile"], ["settings", "/app/settings"]] as const;
+const NAV = [["home", "/app"], ["people", "/app/people"], ["projects", "/app/projects"], ["messages", "/app/messages"], ["circles", "/app/circles"], ["communities", "/app/communities"], ["opportunities", "/app/opportunities"], ["papers", "/app/papers"], ["organisations", "/app/organisations"], ["profile", "/app/profile"], ["settings", "/app/settings"]] as const;
 /** The four used most sit at the bottom of a phone; everything else is one tap away in the menu. */
 const BAR = NAV.slice(0, 4);
 const REST = NAV.slice(4);
