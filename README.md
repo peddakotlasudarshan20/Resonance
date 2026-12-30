@@ -19,6 +19,8 @@ These are screenshots of the real application. The people and projects in them a
 | ![Project with stages](docs/screens/project.webp) **Project.** Stages that suit the work, with evidence where a claim is made. | ![Workspace](docs/screens/workspace.webp) **Workspace.** Private chat, tasks, notes, files and voice notes. |
 | ![Communities in the dark theme](docs/screens/communities-dark.webp) **Communities.** One for every field. | ![Opportunities in the dark theme](docs/screens/opportunities-dark.webp) **Opportunities.** Only from organisations that were checked. |
 
+![Sign in](docs/screens/sign-in.webp)
+
 ![Administration](docs/screens/administration-dark.webp)
 
 ![Home, workspace and opportunities on a phone](docs/screens/phone.webp)
@@ -27,7 +29,7 @@ These are screenshots of the real application. The people and projects in them a
 
 | Area | Features |
 | --- | --- |
-| Accounts | Email or Google, email confirmation, password recovery, data download, account deletion |
+| Accounts | Google, email and password, or a code by email; a code by phone once a text-message service is connected; email confirmation, password recovery, data download, account deletion |
 | Profiles | Several roles, skills, needs, publications, and separate privacy for each section |
 | Matching | People whose skills complete yours, with the reason in plain words |
 | Projects | Eight kinds of work, each with its own stages. A stage that makes a claim needs a link to evidence. Related projects are pointed out to both sides |
@@ -42,7 +44,7 @@ These are screenshots of the real application. The people and projects in them a
 | Administration | Verification, reports, appeals, suspensions, figures, and a tamper-evident audit log |
 | Every device | Phone to desktop; light, dark and black-and-white themes; can be installed from the browser |
 
-Not built yet: working together nearby without internet, native Android and iPhone apps, Hindi and Telugu, notifications by email or phone, sign-in by phone number, and document checks through a government service.
+Not built yet: working together nearby without internet, native Android and iPhone apps, Hindi and Telugu, notifications by email or phone, and document checks through a government service.
 
 ## How it is built
 
@@ -77,7 +79,9 @@ Real values never go into Git. `.env` files are ignored, and [`.env.example`](.e
 | `DATABASE_PASSWORD` | Supabase > Project Settings > Database |
 | `MFA_ENCRYPTION_KEY` | The same key as before, or existing authenticator set-ups stop working. For a new installation: `openssl rand -base64 32` |
 
-**Sign-in (Supabase).** Under Authentication > URL Configuration, Site URL is the website and Redirect URLs contains `https://resonance2k27.vercel.app/**`. The mail server is under Authentication > Emails > SMTP.
+**Sign-in (Supabase).** Under Authentication > URL Configuration, Site URL is the website and Redirect URLs contains `https://resonance2k27.vercel.app/**`. The mail server is under Authentication > Emails > SMTP. For codes by email, the "Magic link" template must contain `{{ .Token }}`.
+
+**Codes by phone.** Text messages need a paid service such as Twilio. In Supabase, open Authentication > Sign In / Providers > Phone, turn it on and enter the service's details. The "Continue with phone" button then appears on the website by itself.
 
 ## Start it on your computer
 

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -12,6 +13,22 @@ import { CHAPTERS } from "@/content/en/home";
 
 const GrainsScene = dynamic(() => import("@/components/three/grains-scene"), { ssr: false });
 const EVERYTHING = [...new Set([...catalogue.skills.flatMap((g) => g.skills), ...catalogue.fields.flatMap((f) => f.topics)])].sort((a, b) => a.localeCompare(b));
+
+/** The product itself, seen in the first second: one suggestion exactly as members get it, over the real people page. */
+function Glimpse() {
+  const t = useTranslations("home");
+  return (
+    <figure className="relative max-lg:hidden">
+      <div className="screen glimpse"><Image src="/screens/people.webp" width={1280} height={800} priority alt={t("glimpse-alt")} sizes="620px" className="h-auto w-full" /></div>
+      <figcaption className="come absolute -bottom-14 -left-4 w-[20rem] rounded-lg border bg-surface p-5 shadow-[0_30px_60px_-20px_#000]">
+        <p className="heading font-semibold">{t("glimpse-title")}</p>
+        <p className="mt-3 flex items-center justify-between gap-3"><span>{t("glimpse-need")}</span><span className="tag tag-need">AWS</span></p>
+        <p className="mt-2 flex items-center justify-between gap-3"><span>{t("glimpse-can")}</span><span className="tag tag-can">AWS</span></p>
+        <p className="mt-3 border-t pt-3 text-muted">{t("glimpse-why")}</p>
+      </figcaption>
+    </figure>
+  );
+}
 
 /**
  * The front page opens on scattered grains. Scrolling gathers them into the figure of one field, joins two fields, turns
@@ -48,7 +65,7 @@ export function JourneyScene() {
         <ol className="absolute top-1/2 right-5 grid -translate-y-1/2 gap-3 max-lg:hidden">{[0, ...CHAPTERS].map((_, i) => <li key={i} className={`h-9 w-[3px] rounded-full transition-colors ${i === at ? "bg-[#ff9b52]" : "bg-[#232d4d]"}`} />)}</ol>
       </div>
       <div className="relative -mt-[100svh]">
-        <div className="wrap flex min-h-svh flex-col justify-end pt-24 pb-10 lg:justify-center lg:pb-16">
+        <div className="wrap grid min-h-svh items-end gap-10 pt-24 pb-10 lg:grid-cols-[1.02fr_1fr] lg:items-center lg:pb-14"><div>
           <h1 className="display max-w-[13ch]">{t("headline")}</h1>
           <p className="mt-5 max-w-[42ch] text-[1.14rem] text-muted">{t("lead")}</p>
           <form className="mt-8 flex max-w-[34rem] flex-wrap gap-3" onSubmit={(e) => { e.preventDefault(); router.push(`/explore/researchers${need.trim() ? `?q=${encodeURIComponent(need.trim())}` : ""}`); }}>
@@ -59,9 +76,9 @@ export function JourneyScene() {
             <button className="btn btn-primary self-end px-6 max-sm:grow">{t("find")}</button>
           </form>
           <p className="mt-4 text-muted">{t("find-note")} <Link href="/join" className="link inline-flex min-h-11 items-center">{t("join")}</Link></p>
-        </div>
+        </div><Glimpse /></div>
         {CHAPTERS.map((c) => (
-          <div key={c.title} className="wrap flex min-h-svh items-end pb-16 lg:items-center lg:pb-0">
+          <div key={c.title} className="wrap flex min-h-[72svh] items-end pb-14 lg:items-center lg:pb-0">
             <div className="max-w-[31rem] max-lg:rounded-lg max-lg:bg-[#070b1a]/80 max-lg:p-5">
               <h2 className="section-title">{c.title}</h2>
               <p className="mt-4 text-[1.1rem] text-muted">{c.text}</p>

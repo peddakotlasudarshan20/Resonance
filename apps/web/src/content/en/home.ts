@@ -15,12 +15,12 @@ export const STEPS = [
 ] as const;
 
 export const WHO = [
-  { who: "Students and beginners", gets: "Find a mentor, a lab or a teammate, and build a record of real work." },
-  { who: "Researchers and professors", gets: "Find partners and students who bring the skill your work is missing." },
-  { who: "Developers and engineers", gets: "Offer your skills to research that needs software, cloud, hardware or data." },
-  { who: "Companies and startups", gets: "Publish problems and internships, and hear about milestones that teams agreed to share." },
-  { who: "Universities and colleges", gets: "Give departments one home, confirm your people and announce events." },
-  { who: "Laboratories and foundations", gets: "Show what you can test or fund, and hear from people with a question." },
+  { who: "Students and beginners", gets: "Find a mentor, a lab or a teammate, and build a record of real work.", href: "/how-it-works" },
+  { who: "Researchers and professors", gets: "Find partners and students who bring the skill your work is missing.", href: "/explore/researchers" },
+  { who: "Developers and engineers", gets: "Offer your skills to research that needs software, cloud, hardware or data.", href: "/fields" },
+  { who: "Companies and startups", gets: "Publish problems and internships, and hear about milestones that teams agreed to share.", href: "/companies" },
+  { who: "Universities and colleges", gets: "Give departments one home, confirm your people and announce events.", href: "/universities" },
+  { who: "Laboratories and foundations", gets: "Show what you can test or fund, and hear from people with a question.", href: "/opportunities" },
 ] as const;
 
 export const MEETINGS = [

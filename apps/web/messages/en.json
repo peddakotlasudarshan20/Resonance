@@ -18,7 +18,8 @@
     "communities": "Communities",
     "companies": "Companies",
     "universities": "Universities",
-    "opportunities": "Opportunities"
+    "opportunities": "Opportunities",
+    "open-app": "Open Resonance"
   },
   "footer": {
     "tagline": "Find the person your idea is missing.",
@@ -67,7 +68,11 @@
     "lost": "There is nothing at this address",
     "lost-text": "The page may have moved, or the link may be incomplete.",
     "broke": "This page stopped working",
-    "broke-text": "It is our fault, not yours. Trying again often helps."
+    "broke-text": "It is our fault, not yours. Trying again often helps.",
+    "waking": "Resonance is waking up",
+    "waking-text": "The server rests when nobody is here. It takes about a minute, and this page continues by itself.",
+    "still-asleep": "This is taking longer than usual",
+    "still-asleep-text": "Check your connection and try again."
   },
   "home": {
     "journey-title": "See honestly how far a project is",
@@ -106,7 +111,12 @@
     "compare-need": "What you need",
     "yes": "yes",
     "partly": "partly",
-    "no": "no"
+    "no": "no",
+    "glimpse-alt": "The people page: each person with what they can do and what they look for",
+    "glimpse-title": "Why you two fit",
+    "glimpse-need": "Lakshmi looks for",
+    "glimpse-can": "You can do",
+    "glimpse-why": "She tests soil. You run cloud servers. An example."
   },
   "topics": {
     "title": "Every field, technology and skill",
@@ -196,7 +206,27 @@
     "next-title": "What happens after you join",
     "error-server": "The sign-in service had a problem, often while sending an email. Use Continue with Google, or try again in a few minutes.",
     "error-cancelled": "Google sign-in was closed before it finished. Try again, or use your email address.",
-    "error-provider": "Google could not finish signing you in. Try again, or use your email address."
+    "error-provider": "Google could not finish signing you in. Try again, or use your email address.",
+    "with-phone": "Continue with phone",
+    "with-code": "Email me a code instead",
+    "code-title-email": "Sign in with a code",
+    "code-title-phone": "Continue with your phone",
+    "code-lead-email": "No password needed. We send a code to your email address.",
+    "code-lead-phone": "We send a code by text message.",
+    "phone": "Phone number",
+    "phone-hint": "Outside India, start with + and your country code.",
+    "code-send": "Send the code",
+    "code-sending": "Sending",
+    "code-enter": "Enter the code",
+    "code-sent-email": "If <b>{to}</b> has an account, a code is on its way. Look in spam too. The link in the same email also works.",
+    "code-sent-phone": "We sent a code to <b>{to}</b>.",
+    "code": "Code",
+    "code-again": "Send a new code",
+    "code-again-in": "New code in {seconds} s",
+    "code-change": "Change the address",
+    "error-phone": "Enter a full phone number, for example +91 98765 43210.",
+    "error-sms": "The text message could not be sent. Use Google or your email address instead.",
+    "error-sms-slow": "Too many codes were asked for. Wait a minute and try again."
   },
   "onboarding": {
     "step": "Question {n} of 4",

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -16,9 +17,10 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       </div>
       <aside className="night lamp hidden content-center p-12 lg:grid xl:p-16">
         <h2 className="section-title max-w-[14ch]">{t("next-title")}</h2>
-        <ol className="mt-8 max-w-[30rem]">
-          {STEPS.map((s, i) => <li key={s.title} className="flex gap-4 border-t py-3.5"><span aria-hidden="true" className="w-5 font-bold tabular-nums">{i + 1}</span><span>{s.title}</span></li>)}
+        <ol className="mt-7 max-w-[30rem]">
+          {STEPS.slice(0, 3).map((s, i) => <li key={s.title} className="flex gap-4 border-t py-3"><span aria-hidden="true" className="w-5 font-bold tabular-nums">{i + 1}</span><span>{s.title}</span></li>)}
         </ol>
+        <div className="screen glimpse mt-8 max-w-[40rem]"><Image src="/screens/feed.webp" width={1280} height={800} alt={STEPS[4].alt} sizes="600px" className="h-auto w-full" /></div>
       </aside>
     </div>
   );
