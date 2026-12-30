@@ -1,5 +1,6 @@
 package com.resonance.collaboration;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.resonance.common.ApiException;
 import com.resonance.common.Time;
 import com.resonance.network.Notifier;
@@ -33,6 +34,7 @@ public class CircleService {
     public record CircleInput(@NotNull UUID secondId, @NotNull UUID thirdId) {}
     /** In giving order, the reader first: each gives {@code skill} to the next, and the last gives to the reader. */
     public record Seat(@NotNull UUID id, @NotNull String name, @NotNull String headline, @NotNull String skill, boolean joined) {}
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public record CircleView(UUID id, @NotNull String status, @NotNull List<Seat> seats, UUID workspaceId, OffsetDateTime createdAt) {}
     public record Circles(@NotNull List<CircleView> open, @NotNull List<CircleView> suggested) {}
 

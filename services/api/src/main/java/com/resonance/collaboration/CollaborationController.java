@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1")
 public class CollaborationController {
     public record Created(@jakarta.validation.constraints.NotNull UUID id) {}
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
     public record Joined(UUID workspaceId) {}
 
     private final CollaborationService collaboration;
