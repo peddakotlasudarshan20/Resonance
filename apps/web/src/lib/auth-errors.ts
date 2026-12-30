@@ -5,6 +5,7 @@ const KNOWN: Record<string, string> = {
   user_already_exists: "taken", email_exists: "taken", weak_password: "weak", same_password: "same",
   validation_failed: "email", email_address_invalid: "email", email_address_not_authorized: "mail", email_not_confirmed: "unconfirmed",
   over_request_rate_limit: "slow", over_email_send_rate_limit: "mail-slow", otp_expired: "expired",
+  phone_invalid: "phone", phone_provider_disabled: "sms", sms_send_failed: "sms", over_sms_send_rate_limit: "sms-slow",
   unexpected_failure: "server", provider_cancelled: "cancelled", provider_failed: "provider", signup_disabled: "server",
 };
 

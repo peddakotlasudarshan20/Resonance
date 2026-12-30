@@ -18,6 +18,12 @@ export default function Home() {
     <>
       <JourneyScene />
       <Stream />
+      <section className="bg-raised py-14 lg:py-20"><div className="wrap">
+        <h2 className="section-title max-w-[24ch]">{t("who-title")}</h2>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {WHO.map((w) => <li key={w.who}><Link href={w.href} className="panel pressable group flex h-full flex-col"><span className="text-[1.2rem] font-semibold group-hover:underline">{w.who}</span><span className="mt-1.5 text-muted">{w.gets}</span></Link></li>)}
+        </ul>
+      </div></section>
       <section id="how" className="overflow-x-clip py-16 lg:py-28"><div className="wrap">
         <h2 className="section-title max-w-[16ch]">{t("steps-title")}</h2>
         <p className="mt-5 mb-14 max-w-[56ch] text-[1.1rem] text-muted lg:mb-20">{t("steps-lead")}</p>
@@ -25,14 +31,6 @@ export default function Home() {
       </div></section>
 
       <section className="night lamp py-16 lg:py-28"><div className="wrap"><Meeting /></div></section>
-
-      <section className="bg-raised py-16 lg:py-24"><div className="wrap">
-        <h2 className="section-title max-w-[24ch]">{t("who-title")}</h2>
-        <dl className="mt-10 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-          {WHO.map((w) => <div key={w.who} className="border-t border-edge py-6"><dt className="text-[1.2rem] font-semibold">{w.who}</dt><dd className="mt-1.5 text-muted">{w.gets}</dd></div>)}
-        </dl>
-        <div className="mt-6 flex flex-wrap gap-3"><Link href="/opportunities" className="btn">{t("opportunities-more")}</Link><Link href="/companies" className="btn">{t("industry-more")}</Link><Link href="/universities" className="btn">{t("university-more")}</Link></div>
-      </div></section>
 
       <section className="py-16 lg:py-24"><div className="wrap">
         <h2 className="section-title max-w-[20ch]">{t("compare-title")}</h2>

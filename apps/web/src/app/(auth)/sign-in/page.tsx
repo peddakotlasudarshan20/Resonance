@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { CodeSignIn, PhoneButton, type CodeBy } from "@/components/code-sign-in";
 import { GoogleButton } from "@/components/google-button";
-import { Loading, Problem, TextField, useAction } from "@/components/ui";
+import { Loading, Problem, Waking, TextField, useAction } from "@/components/ui";
 import { must, readable } from "@/lib/auth-errors";
 import { safeNext } from "@/lib/next-path";
 import { nextStep, useSession } from "@/lib/session";
@@ -14,7 +15,8 @@ import { auth, GOOGLE, pending, returned } from "@/lib/supabase";
 export default function SignIn() {
   const t = useTranslations("auth");
   const router = useRouter();
-  const { user, me, error: meError } = useSession();
+  const { user, me, error: meError, refresh } = useSession();
+  const [by, setBy] = useState<CodeBy | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { busy, error, run } = useAction();
@@ -44,12 +46,16 @@ export default function SignIn() {
   // The password was right. What is left is fetching the account, which can take a moment when nobody has visited for a while.
   if (user && !meError) return <Loading label={t("opening")} />;
 
+  if (user && meError?.code === "OFFLINE") return <Waking retry={() => void refresh()} />;
+  if (by) return <CodeSignIn by={by} onBack={() => setBy(null)} />;
+
   return (
     <>
       <h1 className="title">{t("sign-in-title")}</h1>
       <p className="mt-2 mb-7 text-muted">{t("sign-in-lead")}</p>
       {GOOGLE && <>
         <GoogleButton disabled={busy} run={attempt} />
+        <PhoneButton disabled={busy} onClick={() => setBy("phone")} />
         <p className="my-5 text-center text-muted">{t("or-email")}</p>
       </>}
       <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); attempt(signIn); }}>
@@ -58,7 +64,8 @@ export default function SignIn() {
         <Problem error={error ?? meError ?? came} />
         <button className="btn btn-primary" disabled={busy}>{busy ? t("signing-in") : t("sign-in")}</button>
       </form>
-      <p className="mt-5"><Link href="/reset-password" className="link inline-flex min-h-11 items-center">{t("forgot")}</Link></p>
+      <button type="button" className="btn mt-3 w-full" disabled={busy} onClick={() => setBy("email")}>{t("with-code")}</button>
+      <p className="mt-4"><Link href="/reset-password" className="link inline-flex min-h-11 items-center">{t("forgot")}</Link></p>
       <p>{t("new-here")} <Link href="/join" className="link inline-flex min-h-11 items-center">{t("join")}</Link></p>
     </>
   );

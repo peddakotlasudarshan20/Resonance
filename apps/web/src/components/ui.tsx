@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Dialog as Radix } from "radix-ui";
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import type { ApiError } from "@/lib/api/client";
 import { LogoMark } from "./logo";
 
@@ -14,10 +14,30 @@ export function Loading({ label }: { label?: string }) {
 export function Problem({ error, retry }: { error: unknown; retry?: () => void }) {
   const t = useTranslations("ui");
   if (!error) return null;
+  if ((error as ApiError).code === "OFFLINE" && retry) return <Waking retry={retry} message={(error as ApiError).message} />;
   return (
     <div role="alert" className="notice notice-danger">
       <p>{(error as ApiError).message}</p>
       {retry && <button type="button" className="btn mt-3" onClick={retry}>{t("retry")}</button>}
+    </div>
+  );
+}
+
+/** The server sleeps when nobody is here and needs about a minute to start. The page keeps trying, so nobody has to. */
+export function Waking({ retry, message }: { retry: () => void; message?: string }) {
+  const t = useTranslations("ui");
+  const [tries, setTries] = useState(0);
+  const again = useRef(retry);
+  useEffect(() => { again.current = retry; });
+  useEffect(() => {
+    const timer = setInterval(() => { setTries((n) => n + 1); again.current(); }, 7000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <div role="status" className="panel flex flex-wrap items-center gap-x-5 gap-y-3">
+      <LogoMark loading className="h-10 w-10 shrink-0 text-primary" />
+      <div className="min-w-0 grow basis-60"><p className="font-semibold">{tries > 25 ? t("still-asleep") : t("waking")}</p><p className="mt-0.5 text-muted">{tries > 25 ? message ?? t("still-asleep-text") : t("waking-text")}</p></div>
+      {tries > 25 && <button type="button" className="btn" onClick={retry}>{t("retry")}</button>}
     </div>
   );
 }

@@ -23,6 +23,7 @@ import org.springframework.stereotype.Component;
  * Checks the token's signature with the project's public keys, then reads the account and session from Supabase's own
  * tables, which share our database. So a deleted account or an ended session stops working at once, whether an address
  * is confirmed never comes from a claim, and this service needs no Supabase secret key.
+ * Someone who joined by phone has no email address: the confirmed number stands in its place.
  */
 @Component
 public class SupabaseIdentityProvider implements IdentityProvider {
@@ -61,7 +62,8 @@ public class SupabaseIdentityProvider implements IdentityProvider {
             return null; // Any other failure means the keys could not be fetched, and must not look like a bad token.
         }
         return db.sql("""
-                select u.id, u.email, u.email_confirmed_at is not null as confirmed, s.created_at as signed_in
+                select u.id, coalesce(nullif(u.email, ''), '+' || nullif(ltrim(u.phone, '+'), '')) as email,
+                       case when nullif(u.email, '') is null then u.phone_confirmed_at else u.email_confirmed_at end is not null as confirmed, s.created_at as signed_in
                 from auth.users u join auth.sessions s on s.user_id = u.id
                 where u.id = ? and s.id = ? and u.deleted_at is null and (u.banned_until is null or u.banned_until < now())""")
                 .params(user, session).query(SupabaseIdentityProvider::identity).optional().orElse(null);

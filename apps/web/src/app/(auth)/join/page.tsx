@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { CodeSignIn, PhoneButton } from "@/components/code-sign-in";
 import { GoogleButton } from "@/components/google-button";
-import { Check, Loading, Problem, TextField, useAction } from "@/components/ui";
+import { Check, Loading, Problem, Waking, TextField, useAction } from "@/components/ui";
 import { isAdult } from "@/lib/age";
 import { api, ApiError, unwrap } from "@/lib/api/client";
 import { must, readable } from "@/lib/auth-errors";
@@ -18,7 +19,7 @@ export default function Join() {
   const t = useTranslations("auth");
   const router = useRouter();
   const { user, me, error: meError, refresh, leave } = useSession();
-  const [step, setStep] = useState<"about" | "sign-in" | "young">("about");
+  const [step, setStep] = useState<"about" | "sign-in" | "phone" | "young">("about");
   const [typed, setName] = useState<string | null>(null);
   // Google already told us the name; it stays editable.
   const name = typed ?? (user?.user_metadata.full_name as string | undefined) ?? "";
@@ -61,6 +62,10 @@ export default function Join() {
 
   if (user === undefined || me?.registered || (user && !me && !meError)) return <Loading label={user ? t("opening") : undefined} />;
 
+  if (user && meError?.code === "OFFLINE") return <Waking retry={() => void refresh()} />;
+  const remember = () => pending.set({ email: "", name: name.trim(), born });
+  if (step === "phone" && !user) return <CodeSignIn by="phone" before={remember} onBack={() => setStep("sign-in")} />;
+
   if (step === "young") {
     return (
       <>
@@ -78,7 +83,8 @@ export default function Join() {
         <h1 ref={heading} tabIndex={-1} className="title outline-none">{t("choose-sign-in")}</h1>
         <p className="mt-2 mb-7 text-muted">{t("choose-lead", { name: name.trim() })}</p>
         {GOOGLE && <>
-          <GoogleButton disabled={busy} run={attempt} before={() => pending.set({ email: "", name: name.trim(), born })} />
+          <GoogleButton disabled={busy} run={attempt} before={remember} />
+          <PhoneButton disabled={busy} onClick={() => setStep("phone")} />
           <p className="my-5 text-center text-muted">{t("or-email")}</p>
         </>}
         <form className="grid gap-4" onSubmit={(e) => {

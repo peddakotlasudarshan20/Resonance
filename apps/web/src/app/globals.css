@@ -147,6 +147,8 @@
   .stand, .lean-l, .lean-r { animation: stand ease-out both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
   .lean-l { animation-name: lean-l; } .lean-r { animation-name: lean-r; }
 }
+.glimpse { transform: perspective(1500px) rotateY(-14deg) rotateX(5deg); transform-origin: right center; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.glimpse:hover { transform: none; }
 /* What answers a choice of the reader comes forward from the plate. */
 @keyframes come { from { transform: translateY(10px); opacity: .2; } }
 .come { animation: come .35s cubic-bezier(.2, .8, .2, 1); }
