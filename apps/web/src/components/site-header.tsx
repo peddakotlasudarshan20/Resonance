@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useRef } from "react";
 import { Logo } from "./logo";
 
-const LINKS = ["/how-it-works", "/fields", "/explore/researchers", "/companies", "/universities"] as const;
+const LINKS = ["/how-it-works", "/fields", "/explore/researchers", "/communities", "/opportunities", "/companies", "/universities"] as const;
 
 export function SiteHeader() {
   const t = useTranslations("nav");
@@ -19,14 +19,14 @@ export function SiteHeader() {
     </Link>
   ));
   return (
-    <header className="sticky top-0 z-40 border-b bg-ground">
+    <header className={`sticky top-0 z-40 border-b ${path === "/" ? "night bg-[#070b1a]!" : "bg-ground/90 backdrop-blur-md"}`}>
       <a href="#main" className="btn skip">{t("skip")}</a>
       <div className="wrap flex min-h-[4.25rem] items-center gap-2 sm:gap-3">
         <Link href="/" className="mr-auto flex min-h-11 shrink-0 items-center"><Logo /></Link>
-        <nav aria-label={t("main")} className="mr-4 hidden gap-6 lg:flex">{items}</nav>
+        <nav aria-label={t("main")} className="mr-4 hidden gap-5 xl:flex">{items}</nav>
         <Link href="/sign-in" className="btn whitespace-nowrap max-[29rem]:hidden">{t("sign-in")}</Link>
         <Link href="/join" className="btn btn-primary whitespace-nowrap max-sm:px-3 max-[21rem]:hidden">{t("join-short")}</Link>
-        <button type="button" className="btn btn-quiet -mr-2 px-2.5 lg:hidden" onClick={() => menu.current?.showModal()}>
+        <button type="button" className="btn btn-quiet -mr-2 px-2.5 xl:hidden" onClick={() => menu.current?.showModal()}>
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
           <span className="sr-only">{t("menu")}</span>
         </button>

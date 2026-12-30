@@ -14,7 +14,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <Link href="/" className="inline-flex min-h-20 items-center self-start"><Logo /></Link>
         <main className="mx-auto my-auto w-full max-w-[27rem] py-6"><SessionProvider>{children}</SessionProvider></main>
       </div>
-      <aside className="band hidden content-center p-12 lg:grid xl:p-16">
+      <aside className="night lamp hidden content-center p-12 lg:grid xl:p-16">
         <h2 className="section-title max-w-[14ch]">{t("next-title")}</h2>
         <ol className="mt-8 max-w-[30rem]">
           {STEPS.map((s, i) => <li key={s.title} className="flex gap-4 border-t py-3.5"><span aria-hidden="true" className="w-5 font-bold tabular-nums">{i + 1}</span><span>{s.title}</span></li>)}

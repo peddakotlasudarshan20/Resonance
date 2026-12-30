@@ -2,46 +2,36 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
-import { Dashboard, Invitations, type DashboardKind } from "@/components/dashboards";
-import { PlateStage } from "@/components/three/plate";
+import { Invitations, ProfileSteps, YourProjects } from "@/components/dashboards";
+import { Matches } from "@/components/matches";
+import { Feed } from "@/components/network/feed";
 import { useRequests, useWorkspaces } from "@/lib/collab";
-import { modeOf } from "@/lib/fields";
+import { useCommunities } from "@/lib/network";
 import { useMe } from "@/lib/session";
 
-/** Someone with several roles gets a tab for each kind of dashboard; the main role opens first. */
+/** What is new on the left, what is yours on the right. On a phone, what waits for an answer comes first. */
 export default function Home() {
   const t = useTranslations("dashboard");
   const me = useMe();
-  const kinds = [...new Set(me.profile!.identities.map((i) => i.dashboard as DashboardKind))];
-  if (!kinds.length) kinds.push("INDIVIDUAL");
-  const [chosen, setChosen] = useState<DashboardKind | null>(null);
-  const kind = chosen && kinds.includes(chosen) ? chosen : kinds[0]!;
-  const { fields } = me.profile!;
   const requests = useRequests().data, spaces = useWorkspaces().data;
-  // Your own figure: the first two fields you chose, sounding together.
-  const modes = useMemo(() => (fields.length ? fields.slice(0, 2).map((f) => ({ n: f.modeN!, m: f.modeM! })) : [modeOf("physics")]), [fields]);
-  // What is going on, not what you typed into your profile. Blank until known, because a zero would be a claim.
+  const joined = useCommunities().data?.filter((c) => c.joined) ?? [];
+  // Blank until known, because a zero would be a claim.
   const counts = [["count-requests", requests?.filter((r) => r.incoming && r.status === "PENDING").length], ["count-unread", spaces?.reduce((n, w) => n + (w.unread ?? 0), 0)], ["count-spaces", spaces?.length]] as const;
   return (
     <>
-      <section className="masthead mb-8 grid items-center gap-x-6 sm:grid-cols-[1fr_13rem] lg:grid-cols-[1fr_17rem]">
-        <div>
-          <h1 className="page-title">{t("hello", { name: me.profile!.displayName.split(" ")[0]! })}</h1>
-          <p className="mt-2 text-muted">{t(`about-${kind}`)}</p>
-          <dl className="mt-5 flex flex-wrap gap-x-7 gap-y-2">
-            {counts.map(([k, n]) => <div key={k} className="flex items-baseline gap-2"><dd className={`text-[1.6rem] leading-none font-bold tabular-nums ${n && k !== "count-spaces" ? "text-need" : ""}`}>{n ?? "\u00a0"}</dd><dt className="order-last text-muted">{t(k)}</dt></div>)}
-          </dl>
-          <div className="mt-6 flex flex-wrap gap-3"><Link href="/app/people" className="btn btn-primary">{t("find-people")}</Link><Link href="/app/projects/new" className="btn">{t("start-project")}</Link></div>
-        </div>
-        <PlateStage modes={modes} className="-my-4 hidden aspect-square w-full sm:block" />
-      </section>
-      {kinds.length > 1 && (
-        <fieldset className="mb-7"><legend className="sr-only">{t("choose")}</legend><div className="flex flex-wrap gap-2">
-          {kinds.map((k) => <label key={k} className="chip"><input type="radio" name="dashboard" className="sr-only" checked={k === kind} onChange={() => setChosen(k)} />{t(`tab-${k}`)}</label>)}
-        </div></fieldset>
-      )}
-      <div className="grid gap-9"><Invitations me={me} /><Dashboard me={me} kind={kind} /></div>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <h1 className="title">{t("hello", { name: me.profile!.displayName.split(" ")[0]! })}</h1>
+        <ul className="flex flex-wrap gap-x-6 gap-y-1">{counts.map(([k, n]) => <li key={k}><Link href="/app/messages" className="flex min-h-11 items-baseline gap-1.5 pt-1.5 hover:underline"><span className={`text-[1.25rem] font-semibold tabular-nums ${n && k !== "count-spaces" ? "text-need" : ""}`}>{n ?? "\u00a0"}</span> <span className="text-muted">{t(k)}</span></Link></li>)}</ul>
+      </div>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        <div className="grid content-start gap-6"><Invitations me={me} /><div className="xl:hidden"><ProfileSteps me={me} /></div><Feed /></div>
+        <aside className="grid content-start gap-6">
+          <div className="max-xl:hidden"><ProfileSteps me={me} /></div>
+          <section><div className="mb-3 flex items-center justify-between gap-3"><h2 className="heading">{t("who-can-help")}</h2><Link href="/app/people" className="link inline-flex min-h-11 items-center">{t("find-people")}</Link></div><Matches me={me} most={3} narrow /></section>
+          <YourProjects />
+          {joined.length > 0 && <section className="panel"><h2 className="heading">{t("your-communities")}</h2><ul className="mt-2">{joined.slice(0, 6).map((c) => <li key={c.id}><Link href={`/app/communities/${c.slug}`} className="link inline-flex min-h-11 items-center">{c.name}</Link></li>)}</ul></section>}
+        </aside>
+      </div>
     </>
   );
 }

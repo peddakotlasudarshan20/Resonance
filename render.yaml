@@ -1,0 +1,20 @@
+# Render blueprint for the API. The database is Supabase, so none is made here.
+# `sync: false` marks a secret: it is typed once in Render > resonance-api > Environment and is never in Git.
+services:
+  - type: web
+    name: resonance-api
+    runtime: docker
+    rootDir: services/api
+    plan: free
+    region: singapore
+    healthCheckPath: /actuator/health
+    envVars:
+      - { key: RESONANCE_ENV, value: production }
+      - { key: SUPABASE_URL, value: "https://bstttmebroiewbhopgyh.supabase.co" }
+      - { key: DATABASE_URL, value: "jdbc:postgresql://aws-0-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require" }
+      - { key: DATABASE_USER, value: postgres.bstttmebroiewbhopgyh }
+      - { key: DATABASE_SCHEMA, value: resonance }
+      - { key: DATABASE_POOL, value: "4" }
+      - { key: WEB_ORIGIN, value: "https://resonance2k27.vercel.app,https://resonance-connect.vercel.app" }
+      - { key: DATABASE_PASSWORD, sync: false }
+      - { key: MFA_ENCRYPTION_KEY, sync: false }

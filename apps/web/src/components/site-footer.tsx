@@ -5,7 +5,7 @@ import { Logo } from "./logo";
 import { ThemeSwitch } from "./theme-switch";
 
 const GROUPS = {
-  platform: ["/about", "/how-it-works", "/fields", "/explore/researchers", "/companies", "/universities"],
+  platform: ["/about", "/how-it-works", "/fields", "/explore/researchers", "/communities", "/opportunities", "/companies", "/universities"],
   trust: ["/help", "/privacy", "/terms", "/guidelines", "/copyright", "/research-integrity", "/security"],
 } as const;
 

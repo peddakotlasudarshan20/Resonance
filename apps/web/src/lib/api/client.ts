@@ -1,8 +1,9 @@
 import createClient from "openapi-fetch";
 import { API_URL, LIVE_SITE, SITE_URL } from "../public-config";
-import type { components, paths } from "./schema";
+import type { paths } from "./schema";
+import type { Schemas } from "./schema-types";
 
-export type Schemas = components["schemas"];
+export type { Schemas };
 export type Me = Schemas["Me"];
 
 /** A refusal from the API, with the code the interface acts on. */
@@ -47,6 +48,33 @@ export async function unwrap<T>(call: Promise<Reply<T>>): Promise<T> {
   if (reply.response.ok) return reply.data as T;
   const p = (reply.error ?? {}) as { code?: string; detail?: string; fields?: Record<string, string> };
   throw new ApiError(reply.response.status, p.code ?? "UNKNOWN", p.detail ?? "Something went wrong. Please try again.", p.fields);
+}
+
+/** The same request, sign-in and errors as `api`, for the parts described in ./network.ts. */
+export async function call<T = void>(method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
+  return unwrap<T>(raw(method, path, body instanceof Blob ? body : body === undefined ? undefined : JSON.stringify(body), body instanceof Blob ? "application/octet-stream" : "application/json").then(async (response) => {
+    const text = await response.text();
+    const parsed = text ? JSON.parse(text) as unknown : undefined;
+    return response.ok ? { data: parsed as T, response } : { error: parsed, response };
+  }));
+}
+
+/** Files arrive through a request with the member's token, because a plain link could not carry one. */
+export async function download(path: string): Promise<Blob> {
+  const response = await raw("GET", path).catch(() => null);
+  if (!response?.ok) throw new ApiError(response?.status ?? 0, "FILE", "That file could not be opened. Try again.");
+  return response.blob();
+}
+
+async function raw(method: string, path: string, body?: BodyInit, type?: string): Promise<Response> {
+  const headers = new Headers();
+  if (body !== undefined && type) headers.set("Content-Type", type);
+  const token = await idToken?.();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const check = await appCheck?.();
+  if (check) headers.set("X-Firebase-AppCheck", check);
+  if (staffToken && path.startsWith("/staff")) headers.set("X-Staff-Session", staffToken);
+  return fetch(`${API_URL}/api/v1${path}`, { method, headers, body });
 }
 
 let woken = false;

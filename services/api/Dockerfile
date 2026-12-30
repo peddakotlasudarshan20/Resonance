@@ -1,4 +1,4 @@
-# The API as Vercel runs it, and any other container host can. Build from this folder: docker build -t resonance-api .
+# The API as Render runs it, and any other container host can. Build from this folder: docker build -t resonance-api .
 FROM eclipse-temurin:25-jdk AS build
 WORKDIR /src
 COPY gradlew settings.gradle.kts build.gradle.kts ./

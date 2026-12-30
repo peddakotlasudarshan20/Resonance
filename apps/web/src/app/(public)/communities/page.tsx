@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { NotOpenYet } from "@/components/not-open-yet";
+import { CommunityList } from "@/components/network/communities";
+import { PageHead } from "@/components/prose-page";
+import { PublicQueries } from "@/components/public-queries";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: (await getTranslations("soon"))("communities-title") };
+  return { title: (await getTranslations("network"))("communities") };
 }
 
 export default function Page() {
-  return <NotOpenYet kind="communities" />;
+  const t = useTranslations("network");
+  return <><PageHead title={t("communities")} intro={t("communities-text")} /><div className="bg-raised"><div className="wrap py-12"><PublicQueries><CommunityList member={false} /></PublicQueries></div></div></>;
 }

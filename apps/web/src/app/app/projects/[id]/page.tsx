@@ -9,7 +9,7 @@ import { AskButton } from "@/components/ask";
 import { ProjectForm } from "@/components/project-form";
 import { StageBar, StageList } from "@/components/stages";
 import { Loading, Modal, Problem, SelectField, TextArea, TextField, useAction } from "@/components/ui";
-import { api, unwrap, type Schemas } from "@/lib/api/client";
+import { api, call, unwrap, type Schemas } from "@/lib/api/client";
 
 type Project = Schemas["ProjectView"];
 type Kind = Schemas["ProjectUpdateInput"]["kind"];
@@ -39,6 +39,7 @@ function View({ p }: { p: Project }) {
         <h1 className="title mt-1">{p.title}</h1>
         <p className="mt-4 font-semibold text-brass-text">{t("stage-now", { n: at + 1, total: stages.length, stage: stages[at]!.name })}</p>
         <StageBar step={at + 1} steps={stages.length} className="mt-2" />
+        {p.industryOpen && p.onTeam && <p className="mt-2">{t("industry-on")}</p>}
         <p className="mt-2 text-muted">{stages[at]!.needsLink ? t("claimed") : t("not-proven")}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           {p.workspaceId && <Link href={`/app/messages/${p.workspaceId}`} className="btn btn-primary">{t("open-workspace")}</Link>}
@@ -71,12 +72,13 @@ function View({ p }: { p: Project }) {
         <aside className="grid content-start gap-6">
           <section className="panel"><h2 className="heading">{t("journey")}</h2><StageList project={p} /></section>
           <section className="panel"><h2 className="heading">{t("team")}</h2><ul className="mt-2">{p.team.map((m) => <li key={m.id}><Link href={`/app/people/${m.id}`} className="link inline-flex min-h-11 items-center">{m.name}</Link>{m.id === p.ownerId && <span className="text-muted"> {t("owner")}</span>}</li>)}</ul></section>
+          <Related id={p.id} />
           {p.skills.length > 0 && <section className="panel"><h2 className="heading">{t("looking-for")}</h2><ul className="mt-3 flex flex-wrap gap-2">{p.skills.map((s) => <li key={s.id} className="tag tag-need">{s.name}</li>)}</ul></section>}
         </aside>
       </div>
 
       <Modal open={dialog === "edit"} onClose={() => setDialog(null)} title={t("edit")}>
-        <ProjectForm action={t("save")} start={{ track: p.track.code, title: p.title, problem: p.problem, description: p.description, objective: p.objective, visibility: p.visibility, fieldId: p.field?.id, skillIds: p.skills.map((s) => s.id!) }}
+        <ProjectForm action={t("save")} start={{ track: p.track.code, title: p.title, problem: p.problem, description: p.description, objective: p.objective, visibility: p.visibility, industryOpen: p.industryOpen, fieldId: p.field?.id, skillIds: p.skills.map((s) => s.id!) }}
           onSave={async (body) => { await unwrap(api.PUT("/api/v1/projects/{id}", { ...path, body })); await refresh(); setDialog(null); }} />
       </Modal>
       <Modal open={dialog === "delete"} onClose={() => setDialog(null)} title={t("delete-title")}>
@@ -86,6 +88,14 @@ function View({ p }: { p: Project }) {
       </Modal>
     </div>
   );
+}
+
+/** Pointing at nearby work is an introduction. It never says that one is a copy of the other. */
+function Related({ id }: { id: string }) {
+  const t = useTranslations("collab");
+  const list = useQuery({ queryKey: ["project", id, "related"], queryFn: () => call<Schemas["ProjectCard"][]>("GET", `/projects/${id}/related`) });
+  if (!list.data?.length) return null;
+  return <section className="panel"><h2 className="heading">{t("related")}</h2><p className="text-[.95rem] text-muted">{t("related-text")}</p><ul className="mt-2">{list.data.map((r) => <li key={r.id} className="border-t py-2.5"><Link href={`/app/projects/${r.id}`} className="link">{r.title}</Link><span className="block text-[.95rem] text-muted">{t("by", { name: r.ownerName })}, {r.stageName}</span></li>)}</ul></section>;
 }
 
 function AddUpdate({ p, done }: { p: Project; done: () => Promise<unknown> }) {

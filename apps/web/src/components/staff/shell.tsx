@@ -57,9 +57,9 @@ function Allowed({ children }: { children: ReactNode }) {
 export function StaffShell({ children }: { children: ReactNode }) {
   const t = useTranslations("staff");
   return (
-    <>
-      <header className="border-b bg-raised"><div className="wrap flex min-h-16 items-center gap-3"><LogoMark className="h-9 w-9 text-primary" /><p className="grow font-semibold">{t("area")}</p><Link href="/app" className="btn">{t("leave")}</Link></div></header>
+    <div className="desk min-h-dvh">
+      <header className="border-b bg-surface"><div className="wrap flex min-h-16 items-center gap-3"><LogoMark className="h-9 w-9 text-primary" /><p className="grow font-semibold">{t("area")}</p><Link href="/app" className="btn">{t("leave")}</Link></div></header>
       <main id="main" className="wrap py-8"><Gate><Allowed>{children}</Allowed></Gate></main>
-    </>
+    </div>
   );
 }

@@ -1097,6 +1097,7 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         ProjectInput: {
+            industryOpen?: boolean;
             title: string;
             problem: string;
             description: string;
@@ -1292,6 +1293,8 @@ export interface components {
             availability?: components["schemas"]["Availability"];
         };
         Publication: {
+            kind: "PAPER" | "REVIEW" | "CONFERENCE" | "ARTICLE" | "REPORT" | "OTHER";
+            summary: string;
             /** Format: uuid */
             id: string;
             title: string;
@@ -1425,6 +1428,8 @@ export interface components {
             url: string;
         };
         PublicationInput: {
+            kind?: "PAPER" | "REVIEW" | "CONFERENCE" | "ARTICLE" | "REPORT" | "OTHER";
+            summary?: string;
             title: string;
             authors: string;
             venue: string;
@@ -1613,7 +1618,14 @@ export interface components {
             fields: components["schemas"]["Count"][];
             identities: components["schemas"]["Count"][];
             organisationTypes: components["schemas"]["Count"][];
-            notMeasuredYet: string[];
+            projectStages: components["schemas"]["Count"][];
+            /** Format: int64 */
+            projects?: number;
+            collaborations?: number;
+            publications?: number;
+            posts?: number;
+            opportunities?: number;
+            onlineNow?: number;
         };
         Entry: {
             /** Format: int64 */
@@ -1787,6 +1799,7 @@ export interface components {
             updatedAt: string;
         };
         ProjectView: {
+            industryOpen?: boolean;
             /** Format: uuid */
             id: string;
             title: string;
