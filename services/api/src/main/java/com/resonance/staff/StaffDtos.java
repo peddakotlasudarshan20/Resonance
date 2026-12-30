@@ -35,8 +35,8 @@ public final class StaffDtos {
 
     public record Count(@NotNull String name, long count) {}
     public record Figures(long registered, long emailConfirmed, long verifiedPeople, long activeToday, long activeLast30Days, long newInRange, long suspended,
-                          long organisations, long verifiedOrganisations, @NotNull List<Count> registrationsByDay, @NotNull List<Count> countries, @NotNull List<Count> fields,
-                          @NotNull List<Count> identities, @NotNull List<Count> organisationTypes, @NotNull List<String> notMeasuredYet) {}
+                          long organisations, long verifiedOrganisations, long projects, long collaborations, long publications, long posts, long opportunities, long onlineNow, @NotNull List<Count> registrationsByDay, @NotNull List<Count> countries, @NotNull List<Count> fields,
+                          @NotNull List<Count> identities, @NotNull List<Count> organisationTypes, @NotNull List<Count> projectStages) {}
 
     public record Queues(long reports, long appeals, long verification, long terms) {}
 }

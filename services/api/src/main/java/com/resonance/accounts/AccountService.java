@@ -192,6 +192,12 @@ public class AccountService {
         out.put("projectUpdates", rows("select project_id, stage, kind, body, link, created_at from project_update where author_id = ?", me.id()));
         out.put("requestsYouSent", rows("select to_id, project_id, message, status, created_at from collaboration_request where from_id = ?", me.id()));
         out.put("messagesYouSent", rows("select workspace_id, body, created_at from message where author_id = ? order by created_at", me.id()));
+        out.put("publications", rows("select title, authors, venue, year, url, kind, summary from user_publication where user_id = ?", me.id()));
+        out.put("achievements", rows("select title, description, year from user_achievement where user_id = ?", me.id()));
+        out.put("posts", rows("select kind, title, body, link, created_at from post where author_id = ?", me.id()));
+        out.put("comments", rows("select post_id, body, created_at from post_comment where author_id = ?", me.id()));
+        out.put("opportunitiesYouAnswered", rows("select o.title, i.message, i.created_at from opportunity_interest i join opportunity o on o.id = i.opportunity_id where i.user_id = ?", me.id()));
+        out.put("filesYouShared", rows("select name, size, created_at from workspace_file where uploader_id = ?", me.id()));
         out.put("activeDays", rows("select day from daily_activity where user_id = ? order by day", me.id()));
         return out;
     }

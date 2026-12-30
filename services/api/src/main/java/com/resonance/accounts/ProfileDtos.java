@@ -56,7 +56,7 @@ public final class ProfileDtos {
     public record Badge(String kind, OffsetDateTime checkedAt, String basis) {}
     public record Affiliation(String organisationSlug, String organisationName, String title, OffsetDateTime confirmedAt) {}
 
-    public record Publication(@NotNull UUID id, @NotNull String title, @NotNull String authors, @NotNull String venue, Integer year, String url) {}
+    public record Publication(@NotNull UUID id, @NotNull String title, @NotNull String authors, @NotNull String venue, Integer year, String url, @NotNull String kind, @NotNull String summary) {}
     public record Achievement(@NotNull UUID id, @NotNull String title, @NotNull String description, Integer year) {}
 
     public record PublicationInput(
@@ -64,7 +64,8 @@ public final class ProfileDtos {
             @NotNull @Size(max = 500) String authors,
             @NotNull @Size(max = 300) String venue,
             @jakarta.validation.constraints.Min(1900) @jakarta.validation.constraints.Max(2100) Integer year,
-            @Size(max = 500) @Pattern(regexp = "|https?://\\S+", message = "Start the link with https://") String url) {}
+            @Size(max = 500) @Pattern(regexp = "|https?://\\S+", message = "Start the link with https://") String url,
+            @Pattern(regexp = "PAPER|REVIEW|CONFERENCE|ARTICLE|REPORT|OTHER") String kind, @Size(max = 3000) String summary) {}
 
     public record AchievementInput(
             @NotBlank(message = "Enter a title.") @Size(max = 200) String title,

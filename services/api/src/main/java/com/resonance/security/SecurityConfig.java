@@ -24,7 +24,7 @@ public class SecurityConfig {
     /** Readable without signing in. Everything else, including any route added later, needs a token. */
     public static final String[] PUBLIC_GET = {
         "/api/v1/status", "/api/v1/reference", "/api/v1/members", "/api/v1/members/photos", "/api/v1/members/*",
-        "/api/v1/organisations", "/api/v1/organisations/*", "/actuator/health/**", "/v3/api-docs/**"
+        "/api/v1/organisations", "/api/v1/organisations/*", "/api/v1/organisations/*/network", "/api/v1/communities", "/api/v1/opportunities", "/actuator/health/**", "/v3/api-docs/**"
     };
 
     @Bean
