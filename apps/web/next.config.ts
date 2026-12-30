@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { API_URL, SUPABASE_URL } from "./src/lib/public-config";
 
-const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 // Only for App Check, which is off until a site key is set.
 const check = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ? "https://www.google.com https://www.gstatic.com https://*.googleapis.com" : "";
 const dev = process.env.NODE_ENV === "development";
@@ -14,7 +13,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://lh3.googleusercontent.com",
   "font-src 'self'",
-  `connect-src 'self' ${api} ${supabase} ${check}${dev ? " ws:" : ""}`,
+  `connect-src 'self' ${API_URL} ${SUPABASE_URL} ${check}${dev ? " ws:" : ""}`,
   check ? "frame-src https://www.google.com" : "frame-src 'none'",
   "worker-src 'self' blob:",
   "object-src 'none'",

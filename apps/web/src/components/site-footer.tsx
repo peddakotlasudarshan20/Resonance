@@ -5,7 +5,7 @@ import { Logo } from "./logo";
 import { ThemeSwitch } from "./theme-switch";
 
 const GROUPS = {
-  platform: ["/about", "/how-it-works", "/fields", "/explore/researchers", "/communities", "/companies", "/universities"],
+  platform: ["/about", "/how-it-works", "/fields", "/explore/researchers", "/companies", "/universities"],
   trust: ["/help", "/privacy", "/terms", "/guidelines", "/copyright", "/research-integrity", "/security"],
 } as const;
 
@@ -22,7 +22,7 @@ export function ContactLines() {
 export function SiteFooter() {
   const t = useTranslations("footer");
   return (
-    <footer className="midnight border-t">
+    <footer className="border-t bg-raised">
       <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
         <div>
           <Logo />
@@ -31,7 +31,7 @@ export function SiteFooter() {
         </div>
         {Object.entries(GROUPS).map(([group, links]) => (
           <nav key={group} aria-label={t(group)}>
-            <h2 className="mb-2 text-base">{t(group)}</h2>
+            <h2 className="mb-2 text-[1.1rem]">{t(group)}</h2>
             <ul>
               {links.map((href) => <li key={href}><Link href={href} className="flex min-h-11 items-center text-muted hover:text-ink hover:underline">{t(href.slice(1).replace("/", "-"))}</Link></li>)}
               {group === "trust" && <li><a href="mailto:resonanceinnovation11@gmail.com?subject=Problem%20on%20Resonance" className="flex min-h-11 items-center text-muted hover:text-ink hover:underline">{t("report")}</a></li>}

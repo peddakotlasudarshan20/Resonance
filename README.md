@@ -30,12 +30,13 @@ Open the administration area at `/staff` and set up an authenticator app when it
 
 - Joining with email, email confirmation, password recovery, and a kind refusal for under-18s
 - Profiles with several roles, and a separate privacy setting for each section
+- An index of 17 fields, 358 topics and 455 skills, technologies and job roles, searchable the way people type
 - Finding people by name, field and skill; blocking and reporting
 - Suggestions that find people whose skills complete yours, and say why
 - Collaboration requests that show where they stand on both sides, and a private workspace with chat once someone accepts
 - Projects with a team, and stages that suit the kind of work: the development life cycle for software, theory to publication for research, and six more. Stages that make a claim need a link to evidence
 - Workspaces for companies, universities and laboratories: invitations, roles, verification
-- A 3D interface that can be installed as an app from the browser, and lists that refresh themselves every 10 to 30 seconds (an open chat every 2.5)
+- An interface that fits phones, tablets and computers and can be installed as an app from the browser, and lists that refresh themselves every 10 to 30 seconds (an open chat every 2.5)
 - An administration area with invitations, authenticator codes, suspension, appeals, figures and a tamper-evident log
 
 Files, publications, communities, the feed, opportunities, company alerts and offline use are not built yet.
@@ -50,6 +51,10 @@ Files, publications, communities, the feed, opportunities, company alerts and of
 | Files (not built yet) | Firebase, project `resonance-77beb` |
 
 Deploy each one from its folder with `npx vercel deploy --prod`. The API applies new database migrations when it starts.
+
+Deploy the API first, then the website: the website expects the newest database migrations.
+
+If the website moves to another address, sign-in works there only after the address is added in two places: `WEB_ORIGIN` on the API, and Supabase > Authentication > URL Configuration > Redirect URLs.
 
 Sign-in settings live in `supabase/config.jsonc`: preview with `npm run supabase:diff`, apply with `npm run supabase:push`. Supabase's built-in email reaches only the project's own team, about two messages an hour, so real members need an SMTP provider under Authentication > Emails.
 

@@ -24,7 +24,7 @@ export function Matches({ me }: { me: Me }) {
   return (
     <ul className="grid grid-cols-1 gap-x-5 gap-y-8 xl:grid-cols-2">
       {found.data.map(({ member, theyCanHelpWith, youCanHelpWith, sharedFields }) => (
-        <li key={member.id} className="grid grid-rows-[1fr_auto] gap-3">
+        <li key={member.id} className="grid content-start gap-3">
           <MemberCard member={member} href={`/app/people/${member.id}`} photo={photos[member.id]} />
           <div className="flex flex-wrap items-center justify-between gap-3 px-1">
             <ul className="grid grow basis-60 gap-0.5 wrap-anywhere">

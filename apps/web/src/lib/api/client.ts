@@ -1,4 +1,5 @@
 import createClient from "openapi-fetch";
+import { API_URL, LIVE_SITE, SITE_URL } from "../public-config";
 import type { components, paths } from "./schema";
 
 export type Schemas = components["schemas"];
@@ -18,7 +19,7 @@ export const setStaffToken = (token: string | null) => { staffToken = token; };
 let appCheck: (() => Promise<string | null>) | null = null;
 export const setAppCheckSource = (source: typeof appCheck) => { appCheck = source; };
 
-export const api = createClient<paths>({ baseUrl: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080" });
+export const api = createClient<paths>({ baseUrl: API_URL });
 
 api.use({
   async onRequest({ request }) {
@@ -39,7 +40,9 @@ export async function unwrap<T>(call: Promise<Reply<T>>): Promise<T> {
   try {
     reply = await call;
   } catch {
-    throw new ApiError(0, "OFFLINE", "We could not reach Resonance. Check your connection and try again.");
+    // The API answers only the addresses it knows, and a refusal looks to a browser like no answer at all.
+    const copy = typeof location !== "undefined" && location.origin !== SITE_URL && location.hostname !== "localhost";
+    throw new ApiError(0, "OFFLINE", copy ? `This is a copy of Resonance that is not connected. Use ${LIVE_SITE} instead.` : "We could not reach Resonance. Check your connection and try again.");
   }
   if (reply.response.ok) return reply.data as T;
   const p = (reply.error ?? {}) as { code?: string; detail?: string; fields?: Record<string, string> };

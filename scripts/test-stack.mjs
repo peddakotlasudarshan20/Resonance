@@ -24,7 +24,7 @@ const { run, stop } = runner(() => cli("stop", "--no-backup"));
 const keys = JSON.parse(must(cli("status", "-o", "json"), "Reading the test keys"));
 writeFileSync(`${TEST.folder}/keys.json`, JSON.stringify(keys));
 
-const web = { NEXT_PUBLIC_API_URL: TEST.api, NEXT_PUBLIC_SITE_URL: TEST.web, NEXT_PUBLIC_SUPABASE_URL: TEST.supabase, NEXT_PUBLIC_SUPABASE_KEY: keys.PUBLISHABLE_KEY ?? keys.ANON_KEY, NEXT_DIST_DIR: ".next-test" };
+const web = { NEXT_PUBLIC_API_URL: TEST.api, NEXT_PUBLIC_SITE_URL: TEST.web, NEXT_PUBLIC_SUPABASE_URL: TEST.supabase, NEXT_PUBLIC_SUPABASE_KEY: keys.PUBLISHABLE_KEY ?? keys.ANON_KEY, NEXT_PUBLIC_GOOGLE_SIGN_IN: "false", NEXT_DIST_DIR: ".next-test" };
 const next = `${ROOT}/apps/web/node_modules/next/dist/bin/next`;
 run("The API", GRADLE, ["bootRun", "--console=plain", "-q"], `${ROOT}/services/api`, testApiEnv);
 if (spawnSync(process.execPath, [next, "build"], { cwd: `${ROOT}/apps/web`, stdio: "inherit", env: { ...process.env, ...web } }).status !== 0) stop(1);

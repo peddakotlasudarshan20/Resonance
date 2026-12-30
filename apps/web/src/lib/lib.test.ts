@@ -6,7 +6,9 @@ import tracks from "../content/en/tracks.json";
 import { isAdult } from "./age";
 import { mergeMessages, standing } from "./collab";
 import { toCsv } from "./csv";
+import { readable } from "./auth-errors";
 import { FIELDS } from "./fields";
+import { matcher } from "./filter";
 import { combined, displacement, figurePath } from "./figure";
 import { atLeast, canInvite, canManage, ROLES } from "./org-roles";
 import { safeNext } from "./next-path";
@@ -29,7 +31,7 @@ describe("figures", () => {
 });
 
 it("offers the same topics and skills as the database", () => {
-  const sql = readFileSync(new URL("../../../../services/api/src/main/resources/db/migration/V6__full_catalogue.sql", import.meta.url), "utf8");
+  const sql = ["V6__full_catalogue", "V9__more_technologies"].map((f) => readFileSync(new URL(`../../../../services/api/src/main/resources/db/migration/${f}.sql`, import.meta.url), "utf8")).join("\n");
   const q = (s: string) => `'${s.replaceAll("'", "''")}'`;
   for (const f of catalogue.fields) for (const topic of f.topics) expect(sql).toContain(`(${q(f.name)}, ${q(topic)})`);
   for (const g of catalogue.skills) for (const skill of g.skills) expect(sql).toContain(`(${q(g.group)}, ${q(skill)})`);
@@ -93,4 +95,24 @@ describe("standing with one person", () => {
 it("adds new messages once and in order", () => {
   const m = (id: string, second: number) => ({ id, createdAt: `2027-01-01T10:00:0${second}Z` });
   expect(mergeMessages([m("a", 1), m("c", 3)], [m("c", 3), m("b", 2), m("d", 4)]).map((x) => x.id)).toEqual(["a", "b", "c", "d"]);
+});
+
+describe("searching the catalogue", () => {
+  const everything = [...catalogue.skills.flatMap((g) => g.skills), ...catalogue.fields.flatMap((f) => f.topics)];
+  const find = (q: string) => everything.filter(matcher(q, everything));
+  it("finds the exact thing, in any order of words", () => {
+    expect(find("aws devops engineer")).toEqual(["AWS DevOps engineer"]);
+    expect(find("development web")).toContain("Web development");
+    expect(find("c++")).toEqual(["C++"]);
+  });
+  it("falls back to any of the words when nothing has them all", () => {
+    expect(find("learn aws devops course")).toEqual(expect.arrayContaining(["AWS", "DevOps"]));
+    expect(find("zzzz")).toEqual([]);
+  });
+});
+
+it("tells a failed mail server from a lost connection", () => {
+  const t = (k: string) => k;
+  expect(readable({ name: "AuthRetryableFetchError", status: 500 }, t).message).toBe("error-server");
+  expect(readable({ name: "AuthRetryableFetchError", status: 0 }, t).message).toBe("error-offline");
 });

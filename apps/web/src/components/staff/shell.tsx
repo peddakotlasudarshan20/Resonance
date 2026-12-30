@@ -28,7 +28,7 @@ function Tabs() {
     <nav aria-label={t("area")} className="mb-8 border-b">
       <ul className="flex gap-1 overflow-x-auto pb-px">
         {TABS.filter(([, , p]) => me.staffPermissions.includes(p)).map(([k, href]) => (
-          <li key={k}><Link href={href} aria-current={path === href ? "page" : undefined} className="flex min-h-12 items-center gap-2 px-3 whitespace-nowrap text-muted hover:text-ink aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_-3px_0_var(--brass)]">{t(k)}{count(k) > 0 && <span className="tag border-brass">{count(k)}</span>}</Link></li>
+          <li key={k}><Link href={href} aria-current={path === href ? "page" : undefined} className="flex min-h-12 items-center gap-2 px-3 whitespace-nowrap text-muted hover:text-ink aria-[current=page]:text-ink aria-[current=page]:shadow-[inset_0_-3px_0_var(--brass)]">{t(k)}{count(k) > 0 && <span className="tag tag-need">{count(k)}</span>}</Link></li>
         ))}
       </ul>
     </nav>
@@ -58,7 +58,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
   const t = useTranslations("staff");
   return (
     <>
-      <header className="midnight border-b"><div className="wrap flex min-h-16 items-center gap-3"><LogoMark className="h-9 w-9" /><p className="grow font-semibold">{t("area")}</p><Link href="/app" className="btn">{t("leave")}</Link></div></header>
+      <header className="border-b bg-raised"><div className="wrap flex min-h-16 items-center gap-3"><LogoMark className="h-9 w-9 text-primary" /><p className="grow font-semibold">{t("area")}</p><Link href="/app" className="btn">{t("leave")}</Link></div></header>
       <main id="main" className="wrap py-8"><Gate><Allowed>{children}</Allowed></Gate></main>
     </>
   );

@@ -1,22 +1,22 @@
-/** Who you are, who completes the work, and what the two of you could do. */
-export const PAIRINGS = [
-  { from: "Theoretical physicist", to: "Experimental physicist", result: "test a theoretical model" },
-  { from: "Mathematician", to: "Physics researcher", result: "develop the equations a problem is waiting for" },
-  { from: "Hardware developer", to: "Software developer", result: "build a complete system" },
-  { from: "Electronics student", to: "Biomedical researcher", result: "develop medical electronics" },
-  { from: "Chemist", to: "Computational researcher", result: "study chemical models by computation" },
-  { from: "Entrepreneur", to: "Product developer", result: "turn research into a product" },
-] as const;
-
 export const STEPS = [
-  { title: "Say what you can do, and what you need", text: "A field, a few skills and the help you are missing. Beginners are welcome: no degree, no publication." },
-  { title: "See who completes you", text: "Resonance finds people who offer what you need or need what you offer, and tells you why in plain words." },
-  { title: "Ask, and work in private", text: "Send a request with one clear purpose. If they accept, a private workspace opens for the two of you. Nobody else can read it, our staff included." },
-  { title: "Show the work for what it is", text: "Open a project, build a team and record each step. An idea, a simulation and an experiment are never shown as the same thing." },
+  { title: "Say what you can do and what you need", text: "Join with Google or your email. Choose your fields, your skills and the help you are looking for. Beginners are welcome: no degree and no publication needed." },
+  { title: "See who fits, and why", text: "Your home page lists people who can do what you need, or need what you can do, and says why in plain words. You can also search everyone by name, field or skill." },
+  { title: "Ask them to work with you", text: "Write one clear message about what you would like to do together. They accept or decline. Nothing opens until they say yes." },
+  { title: "Talk in a private workspace", text: "Once they accept, a chat opens for the two of you. Nobody else can read it, and that includes our staff." },
+  { title: "Build a project and show how far it is", text: "Start a project, add your team and move it through its stages. Stages that claim a result need a link to the evidence." },
 ] as const;
 
+/** An example pair, named as an example where it is shown. */
 export const MATCH = {
-  a: { name: "Ananya", line: "Theoretical physicist, final year", offers: ["Mathematical modelling", "Optics"], needs: ["Experimental design", "Laboratory techniques"] },
-  b: { name: "Joseph", line: "Laboratory instructor", offers: ["Experimental design", "Laboratory techniques"], needs: ["Mathematical modelling"] },
-  reason: ["Each has what the other needs.", "Ananya needs experimental design and laboratory techniques, and Joseph offers both. Joseph needs a model, and Ananya builds them."],
+  a: { name: "Ananya", line: "Theoretical physicist", offers: ["Mathematical modelling"], needs: ["Laboratory techniques"] },
+  b: { name: "Joseph", line: "Laboratory instructor", offers: ["Laboratory techniques"], needs: ["Mathematical modelling"] },
 } as const;
+
+export const WHO = [
+  { who: "Students and beginners", gets: "Find a mentor, a lab or a teammate, and build a record of real work." },
+  { who: "Researchers and professors", gets: "Find partners and students who bring the skill your work is missing." },
+  { who: "Developers and engineers", gets: "Offer your skills to research that needs software, cloud, hardware or data." },
+  { who: "Companies and startups", gets: "Open an official page, invite your team and search for people by exact skill." },
+  { who: "Universities and colleges", gets: "Give departments one home and confirm who your people are." },
+  { who: "Laboratories and foundations", gets: "Show what you can test or fund, and hear from people with a question." },
+] as const;

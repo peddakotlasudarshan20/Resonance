@@ -34,8 +34,8 @@ function View({ p }: { p: Project }) {
   const path = { params: { path: { id: p.id } } };
   return (
     <div className="grid gap-8 wrap-anywhere">
-      <header className="midnight aurora rounded-lg border p-6 sm:p-8">
-        <p className="text-muted">{[p.field?.name, p.track.name, t(`see-${p.visibility as "MEMBERS" | "TEAM"}`)].filter(Boolean).join(" · ")}</p>
+      <header className="masthead">
+        <p className="text-muted">{[p.field?.name, p.track.name, t(`see-${p.visibility as "MEMBERS" | "TEAM"}`)].filter(Boolean).join(", ")}</p>
         <h1 className="title mt-1">{p.title}</h1>
         <p className="mt-4 font-semibold text-brass-text">{t("stage-now", { n: at + 1, total: stages.length, stage: stages[at]!.name })}</p>
         <StageBar step={at + 1} steps={stages.length} className="mt-2" />
@@ -71,7 +71,7 @@ function View({ p }: { p: Project }) {
         <aside className="grid content-start gap-6">
           <section className="panel"><h2 className="heading">{t("journey")}</h2><StageList project={p} /></section>
           <section className="panel"><h2 className="heading">{t("team")}</h2><ul className="mt-2">{p.team.map((m) => <li key={m.id}><Link href={`/app/people/${m.id}`} className="link inline-flex min-h-11 items-center">{m.name}</Link>{m.id === p.ownerId && <span className="text-muted"> {t("owner")}</span>}</li>)}</ul></section>
-          {p.skills.length > 0 && <section className="panel"><h2 className="heading">{t("looking-for")}</h2><ul className="mt-3 flex flex-wrap gap-2">{p.skills.map((s) => <li key={s.id} className="tag">{s.name}</li>)}</ul></section>}
+          {p.skills.length > 0 && <section className="panel"><h2 className="heading">{t("looking-for")}</h2><ul className="mt-3 flex flex-wrap gap-2">{p.skills.map((s) => <li key={s.id} className="tag tag-need">{s.name}</li>)}</ul></section>}
         </aside>
       </div>
 

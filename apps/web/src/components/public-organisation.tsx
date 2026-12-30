@@ -18,16 +18,16 @@ export function PublicOrganisation() {
   const o = org.data;
   return (
     <>
-      <div className="midnight aurora"><div className="wrap pt-36 pb-14">
-        <h1 className="display">{o.name}</h1>
+      <div className="border-b bg-raised"><div className="wrap py-10 lg:py-16">
+        <h1 className="page-title">{o.name}</h1>
         <p className="mt-3 text-[1rem] text-muted">{o.typeName}, {countryName(o.country, locale)}</p>
-        {o.verifiedAt && <p className="mt-5"><span className="tag border-brass text-brass-text">{t("official", { date: format.dateTime(new Date(o.verifiedAt), { month: "long", year: "numeric" }) })}</span></p>}
+        {o.verifiedAt && <p className="mt-5"><span className="tag tag-can">{t("official", { date: format.dateTime(new Date(o.verifiedAt), { month: "long", year: "numeric" }) })}</span></p>}
       </div></div>
       <div className="wrap prose-width grid gap-6 py-12 max-lg:max-w-none">
         {o.summary && <p className="text-[1.05rem]">{o.summary}</p>}
         {o.about && <p className="whitespace-pre-line">{o.about}</p>}
         {o.website && <p><a className="link break-all" href={o.website} rel="noopener noreferrer nofollow" target="_blank">{o.website}</a></p>}
-        {o.verifiedBasis && <p className="notice border-good"><strong>{t("checked")}</strong> {o.verifiedBasis}</p>}
+        {o.verifiedBasis && <p className="notice notice-good"><strong>{t("checked")}</strong> {o.verifiedBasis}</p>}
       </div>
     </>
   );

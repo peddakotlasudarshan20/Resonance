@@ -22,7 +22,7 @@ function Requests({ list }: { list: Schemas["RequestView"][] }) {
     await Promise.all([queries.invalidateQueries({ queryKey: ["requests"] }), queries.invalidateQueries({ queryKey: ["workspaces"] }), queries.invalidateQueries({ queryKey: ["matches"] })]);
   });
   return (
-    <ul className="grid gap-3">
+    <ul className="grid grid-cols-1 gap-3">
       {list.map((r) => (
         <li key={r.id} className="panel wrap-anywhere">
           <p className="font-semibold"><Link href={`/app/people/${r.otherId}`} className="hover:underline">{r.otherName}</Link></p>
@@ -57,9 +57,9 @@ export default function Messages() {
       <section>
         <h2 className="heading mb-3">{t("workspaces")}</h2>
         {!spaces.data.length ? <Empty title={t("no-workspaces")}><p>{t("no-workspaces-text")}</p><Link href="/app/people" className="btn mt-4">{t("find-people")}</Link></Empty> : (
-          <ul className="grid gap-3">
+          <ul className="grid grid-cols-1 gap-3">
             {spaces.data.map((w) => (
-              <li key={w.id}><Link href={`/app/messages/${w.id}`} className="panel lift flex items-center gap-4">
+              <li key={w.id}><Link href={`/app/messages/${w.id}`} className="panel pressable flex items-center gap-4">
                 <span className="min-w-0 grow">
                   <span className="block truncate font-semibold">{w.projectTitle ?? (w.people || t("nobody-left"))}</span>
                   {w.projectTitle && <span className="block truncate text-muted">{w.people}</span>}

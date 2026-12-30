@@ -9,7 +9,7 @@ import { Loading, Problem, TextField, useAction } from "@/components/ui";
 import { must, readable } from "@/lib/auth-errors";
 import { safeNext } from "@/lib/next-path";
 import { nextStep, useSession } from "@/lib/session";
-import { auth, GOOGLE, pending } from "@/lib/supabase";
+import { auth, GOOGLE, pending, returned } from "@/lib/supabase";
 
 export default function SignIn() {
   const t = useTranslations("auth");
@@ -18,7 +18,11 @@ export default function SignIn() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { busy, error, run } = useAction();
-  const attempt = (work: () => Promise<unknown>) => void run(() => work().catch((e) => { throw readable(e, t); }));
+  // Shown until the next try. Read after mounting, because the server never sees this part of the address.
+  const [came, setCame] = useState<unknown>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { if (returned) setCame(readable(returned, t)); }, [t]);
+  const attempt = (work: () => Promise<unknown>) => { setCame(null); void run(() => work().catch((e) => { throw readable(e, t); })); };
 
   const signIn = async () => {
     const address = email.trim();
@@ -51,7 +55,7 @@ export default function SignIn() {
       <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); attempt(signIn); }}>
         <TextField label={t("email")} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <TextField label={t("password")} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        <Problem error={error ?? meError} />
+        <Problem error={error ?? meError ?? came} />
         <button className="btn btn-primary" disabled={busy}>{busy ? t("signing-in") : t("sign-in")}</button>
       </form>
       <p className="mt-5"><Link href="/reset-password" className="link inline-flex min-h-11 items-center">{t("forgot")}</Link></p>
